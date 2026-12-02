@@ -1,5 +1,6 @@
 name = "lax-logic"
 version = "0.1.0"
+license = "Apache-2.0"
 keywords = ["math"]
 defaultTargets = ["LaxLogic", "FRJGbu", "SubTab"]
 
