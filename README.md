@@ -224,3 +224,8 @@ scripts/laxrun.sh help           # the CLI
 | `docs/status-ledger.md` | the generated proof-status record |
 | `docs/github-with-claude-tutorial.md` | **how the repository is run**: branches, worktrees, PRs, merging, Pages, permissions |
 | `docs/search-manual.md` | proof and countermodel search |
+
+## Licence
+
+Copyright 2025-2026 Matthew Fairtlough and contributors. Licensed under the
+Apache License, Version 2.0: see [`LICENSE`](LICENSE).
