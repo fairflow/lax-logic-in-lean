@@ -5710,3 +5710,31 @@ was pinned here: `Certify.Fixpoint`, and lint rules R3 and R4 as revised).
   view where `impR` and `boxR` drop formulas; a countermodel of the current
   goal from `solve`, from the tactic; the tutorial.  Not started.
 * `ofCert (cert d) s _ = d`, the other round trip: OPEN, not attempted.
+
+## 2026-12-17 — constant circuits and Medvedev's logic of singleton problems (F&M 1997, §7.2)
+
+Branch `medvedev-circuits` (durable, by agreement with Matthew the same day).
+
+**What.**  `LaxLogic/PLL/Semantics/Circuits.lean`, in the library.  The last
+paragraph of §7.2 says, without proof, that in a constant circuit `◯M` is
+equivalent to `M`, and that validity in all constant circuits, and in the
+lattices `(℘(𝔹ⁿ), ⊇)` under regular valuations, is Medvedev's logic of
+singleton problems.
+
+PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the file:
+* `constant_somehow_iff`: `◯M` and `M` hold at the same worlds of a constant
+  circuit.
+* `lattices_iff_singleton`: the claim for the lattices, as printed.
+* `constantCircuits_iff_singleton`: the claim for circuits, with `a = 0` read
+  as `¬(a = 1)`.
+* `constantCircuits_of_singleton`: one inclusion, for every reading.
+* `finiteProblem_iff_schematic`: a formula is in `ML` (finite problems) iff all
+  its substitution instances are in the singleton logic.
+
+REFUTED: the claim for circuits with `a = 1` and `a = 0` as independent
+constants `p`, `q`.  `¬(p ∧ q)` is valid in all constant circuits and is not in
+the singleton logic (`literal_reading_refuted`).
+
+**Sources.**  The Bamberg preprint of the 1997 paper.  The definition of a
+finite problem is from secondary sources: Medvedev 1966 and Miglioli et al.
+1989 were not consulted, and nothing here concerns the axiomatisation `F_cl`.

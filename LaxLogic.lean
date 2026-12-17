@@ -87,6 +87,7 @@ import LaxLogic.Belief.Realisability
 import LaxLogic.PLL.Semantics.ConfluentComplete
 import LaxLogic.Belief.NucleusJoin
 import LaxLogic.PLL.Semantics.Countermodel
+import LaxLogic.PLL.Semantics.Circuits
 import LaxLogic.PLL.SemUI.SemUI
 import LaxLogic.PLL.SemUI.SemUICtx
 import LaxLogic.PLL.SemUI.SemUIRes
