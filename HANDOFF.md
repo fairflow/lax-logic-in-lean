@@ -5751,3 +5751,42 @@ the singleton logic (`literal_reading_refuted`).
 **Sources.**  The Bamberg preprint of the 1997 paper.  The definition of a
 finite problem is from secondary sources: Medvedev 1966 and Miglioli et al.
 1989 were not consulted, and nothing here concerns the axiomatisation `F_cl`.
+
+## 2026-12-17 (afternoon) — the logic of all circuits
+
+Same branch.  Request: define the semantics with unbounded delays, find an
+axiomatisation or show there is none, settle completeness and decidability.
+
+**Definition.**  `UnboundedValid φ` (`CircuitLogic.lean`): one solution of `φ`,
+delays included, works for every execution.  Equivalently `φ` is valid in all
+circuits (`unboundedValid_iff`).  `SchemValid φ` (`CircuitSchematic.lean`): all
+substitution instances of `φ` are `UnboundedValid`.  The two differ
+(`not_substitution_closed`), and they behave in opposite ways.
+
+PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the files:
+* `cirD_iff`: PLL with the seven axiom schemas `CAx` (side conditions: no `∨`,
+  or no `∨` and no `◯`) is sound and complete for `UnboundedValid`.
+* `unboundedValid_iff_frames`, `decUnboundedValid`: finite frames, and a decision
+  procedure that runs.
+* `unboundedValid_iff_universal`: one circuit, all executions, is enough.
+* `disjunction_property`.
+* `schemValid_iff_finiteProblem`: on `◯`-free formulas `SchemValid` is `ML`.
+* `schemValid_iff_frames` (`CircuitSchematicFrames.lean`): `SchemValid`, with
+  `◯`, is the logic of the finite models `upModel 𝒱`.
+* `erase_axiomatises`: erasing `◯` turns axiom schemas for `SchemValid` over PLL
+  into axiom schemas for `ML` over IPC.
+* `not_schemValid_iff`: `φ` fails iff some instance fails, and validity of an
+  instance is decidable.
+
+CONDITIONAL on cited theorems that are not in Lean:
+* `SchemValid` has no finite list of axiom schemas over PLL
+  (`schemValid_not_finitely_axiomatised`; hypothesis `mss` is Maksimova,
+  Skvortsov and Shehtman, Dokl. Akad. Nauk 245.5 (1979)).
+* `SchemValid` is undecidable and has no r.e. axiomatisation, if `ML` is
+  undecidable (arXiv 2609.11576, Pawlowski; arXiv 2609.13359, Almeida and
+  Knudstorp; both preprints of September 2026, not checked here).  The reduction
+  is the identity on `◯`-free formulas; this step is on paper only.
+
+OPEN: whether the seven schemas are independent; the complexity of
+`UnboundedValid` (the procedure runs through all pairs of sets of subsets of the
+atoms); an explicit infinite axiomatisation of `SchemValid`, if `ML` has one.

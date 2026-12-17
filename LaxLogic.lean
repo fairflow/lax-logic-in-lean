@@ -89,6 +89,11 @@ import LaxLogic.Belief.NucleusJoin
 import LaxLogic.PLL.Semantics.Countermodel
 import LaxLogic.PLL.Semantics.Circuits
 import LaxLogic.PLL.Semantics.CircuitsLax
+import LaxLogic.PLL.Semantics.CircuitLogic
+import LaxLogic.PLL.Semantics.CircuitFrames
+import LaxLogic.PLL.Semantics.CircuitComplete
+import LaxLogic.PLL.Semantics.CircuitSchematic
+import LaxLogic.PLL.Semantics.CircuitSchematicFrames
 import LaxLogic.PLL.SemUI.SemUI
 import LaxLogic.PLL.SemUI.SemUICtx
 import LaxLogic.PLL.SemUI.SemUIRes
