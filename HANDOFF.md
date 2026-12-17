@@ -5736,6 +5736,14 @@ PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the file:
 * `finiteProblem_of_derivable`: `ML` contains every theorem of PLL with `◯` read
   as the identity, so every theorem of IPC.
 
+`LaxLogic/PLL/Semantics/CircuitsLax.lean` does the rest of §7.2, with time:
+the refinement semantics and Propositions 7.4 and 7.5 (`circuitValid_iff`,
+`prop_7_4`, `prop_7_5`); `◯A` is `∃ t ∀ V` and `¬¬A` is `∀ V ∃ t`; `◯` is
+eliminable when there are finitely many executions (`somehow_eliminable`) and
+not definable once a step can come arbitrarily late (`somehow_not_definable`);
+of the three schemas of Figure 3, circuits validate two and refute the third
+(`unitDelay_refutes`).
+
 REFUTED: the claim for circuits with `a = 1` and `a = 0` as independent
 constants `p`, `q`.  `¬(p ∧ q)` is valid in all constant circuits and is not in
 the singleton logic (`literal_reading_refuted`).
