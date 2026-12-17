@@ -17,7 +17,8 @@ This file states and proves them over the repository's `ConstraintModel`:
 `lattices_iff_singleton`.  For circuits the claim needs `a = 0` to be read as
 `¬(a = 1)`; with `a = 1` and `a = 0` as independent constants it is refuted,
 `literal_reading_refuted`.  `finiteProblem_iff_schematic` relates the singleton
-logic to `ML`.
+logic to `ML`, Medvedev's logic of finite problems, and `finiteProblem_iff_kripke`
+is the Kripke characterisation of `ML`.
 
 Sources for the definitions: the circuit model and "regular" are §7.2; finite
 problems `(F, X)`, `X ⊆ F`, follow Medvedev 1962/1966 as reported in secondary
@@ -639,7 +640,149 @@ theorem finiteProblem_iff_schematic (φ : PLLFormula) :
 theorem singleton_of_finiteProblem {φ : PLLFormula} (h : FiniteProblemValid φ) :
     SingletonValid φ := h _ (fun _ => inferInstance) (fun _ => inferInstance)
 
-/-! ## 10. Screening cells -/
+/-! ## 10. The Kripke semantics of `ML`
+
+Medvedev 1966, as reported by Ciardelli 2009, §3.4: the logic of finite
+problems is the logic of the frames of nonempty subsets of a finite set,
+ordered by `⊇`, under all persistent valuations. -/
+
+/-- The Medvedev frame on a set `P` of points: the worlds are the nonempty
+subsets of `P`, ordered by `⊇`.  The valuation is any persistent one; no world
+is fallible; `Rₘ` is equality, so `◯` is transparent. -/
+def medvedevModel (P : Type) (v : String → Set (Set P))
+    (hv : ∀ a D E, E ⊆ D → D ∈ v a → E ∈ v a) : ConstraintModel where
+  W := {D : Set P // D.Nonempty}
+  Ri D E := E.1 ⊆ D.1
+  Rm D E := E = D
+  F := ∅
+  V a := {D | D.1 ∈ v a}
+  refl_i _ _ h := h
+  trans_i h k _ hx := h (k hx)
+  refl_m _ := rfl
+  trans_m h k := k.trans h
+  sub_mi h _ hx := h ▸ hx
+  hered_F _ hw := hw
+  hered_V h hw := hv _ _ _ h hw
+  full_F hw := hw.elim
+
+/-- Validity in every finite Medvedev frame, under every persistent
+valuation. -/
+def KripkeValid (φ : PLLFormula) : Prop :=
+  ∀ (n : Nat) (v : String → Set (Set (Fin n)))
+    (hv : ∀ a D E, E ⊆ D → D ∈ v a → E ∈ v a) (D : {D : Set (Fin n) // D.Nonempty}),
+    (medvedevModel (Fin n) v hv).force D φ
+
+/-- Let each point `x` fix the actual solutions `X x` of the atoms, and let an
+atom hold at `D` iff one candidate is correct at all points of `D`.  Then the
+same is true of every formula. -/
+theorem medvedev_force_iff {P : Type} {v : String → Set (Set P)}
+    {hv : ∀ a D E, E ⊆ D → D ∈ v a → E ∈ v a}
+    {F : String → Type} (hF : ∀ a, Nonempty (F a)) (X : P → ∀ a, Set (F a))
+    (hX : ∀ a D, D.Nonempty → (D ∈ v a ↔ ∃ u : F a, ∀ x ∈ D, u ∈ X x a))
+    (φ : PLLFormula) : ∀ D : {D : Set P // D.Nonempty},
+    (medvedevModel P v hv).force D φ ↔
+      ∃ d : Sol F φ, ∀ x ∈ D.1, Solves (X x) φ d := by
+  induction φ with
+  | prop a => exact fun D => hX a D.1 D.2
+  | falsePLL =>
+      exact fun D => ⟨fun h => h.elim, fun ⟨_, h⟩ => D.2.elim fun x hx => (h x hx).elim⟩
+  | and φ ψ ihφ ihψ =>
+      intro D
+      constructor
+      · rintro ⟨h₁, h₂⟩
+        obtain ⟨d, hd⟩ := (ihφ D).1 h₁
+        obtain ⟨e, he⟩ := (ihψ D).1 h₂
+        exact ⟨(d, e), fun x hx => ⟨hd x hx, he x hx⟩⟩
+      · rintro ⟨d, hd⟩
+        exact ⟨(ihφ D).2 ⟨d.1, fun x hx => (hd x hx).1⟩,
+          (ihψ D).2 ⟨d.2, fun x hx => (hd x hx).2⟩⟩
+  | or φ ψ ihφ ihψ =>
+      intro D
+      constructor
+      · rintro (h | h)
+        · obtain ⟨d, hd⟩ := (ihφ D).1 h
+          exact ⟨.inl d, hd⟩
+        · obtain ⟨d, hd⟩ := (ihψ D).1 h
+          exact ⟨.inr d, hd⟩
+      · rintro ⟨d | d, hd⟩
+        · exact .inl ((ihφ D).2 ⟨d, hd⟩)
+        · exact .inr ((ihψ D).2 ⟨d, hd⟩)
+  | ifThen φ ψ ihφ ihψ =>
+      intro D
+      constructor
+      · intro h
+        have key : ∀ d : Sol F φ, ∃ e : Sol F ψ,
+            ∀ x ∈ D.1, Solves (X x) φ d → Solves (X x) ψ e := fun d => by
+          by_cases hE : {x | x ∈ D.1 ∧ Solves (X x) φ d}.Nonempty
+          · obtain ⟨e, he⟩ := (ihψ ⟨_, hE⟩).1
+              (h ⟨_, hE⟩ (fun _ hx => hx.1) ((ihφ ⟨_, hE⟩).2 ⟨d, fun _ hx => hx.2⟩))
+            exact ⟨e, fun x hx hd => he x ⟨hx, hd⟩⟩
+          · exact (nonempty_sol hF ψ).elim fun e =>
+              ⟨e, fun x hx hd => (hE ⟨x, hx, hd⟩).elim⟩
+        choose f hf using key
+        exact ⟨f, fun x hx d hd => hf d x hx hd⟩
+      · rintro ⟨f, hf⟩ E hE hφ
+        obtain ⟨d, hd⟩ := (ihφ E).1 hφ
+        exact (ihψ E).2 ⟨f d, fun x hx => hf x (hE hx) d (hd x hx)⟩
+  | somehow φ ih =>
+      intro D
+      constructor
+      · intro h
+        obtain ⟨E, hE, hφ⟩ := h D (fun _ hx => hx)
+        exact (ih D).1 ((show E = D from hE) ▸ hφ)
+      · intro h E hE
+        exact ⟨E, rfl, (medvedevModel P v hv).force_hered hE ((ih D).2 h)⟩
+
+/-- **Medvedev's theorem.**  A formula is in the logic of finite problems iff it
+is valid in every finite Medvedev frame. -/
+theorem finiteProblem_iff_kripke (φ : PLLFormula) :
+    FiniteProblemValid φ ↔ KripkeValid φ := by
+  classical
+  constructor
+  · -- the candidates for every atom are the worlds; at `x` the correct ones are
+    -- those that contain `x` and force the atom
+    intro h n v hv D
+    obtain ⟨d, hd⟩ := h (fun _ => {E : Set (Fin n) // E.Nonempty})
+      (fun _ => inferInstance) (fun _ => ⟨D⟩)
+    refine (medvedev_force_iff (fun _ => ⟨D⟩)
+      (fun x a => {E | x ∈ E.1 ∧ E.1 ∈ v a}) (fun a E hE => ⟨fun hEa => ?_, ?_⟩) φ D).2
+      ⟨d, fun x _ => hd _⟩
+    · exact ⟨⟨E, hE⟩, fun x hx => ⟨hx, hEa⟩⟩
+    · rintro ⟨u, hu⟩
+      obtain ⟨x, hx⟩ := hE
+      exact hv a u.1 E (fun y hy => (hu y hy).1) (hu x hx).2
+  · -- the points are the choices of actual solutions for the atoms of `φ`
+    intro h F hF hN
+    let I := {s : Σ a, F a // s.1 ∈ atoms φ}
+    have : Finite I := by
+      have : Finite {a // a ∈ atoms φ} := (atoms φ).finite_toSet
+      refine Finite.of_surjective
+        (fun s : Σ a : {a // a ∈ atoms φ}, F a.1 => (⟨⟨s.1.1, s.2⟩, s.1.2⟩ : I)) ?_
+      rintro ⟨⟨a, u⟩, ha⟩
+      exact ⟨⟨⟨a, ha⟩, u⟩, rfl⟩
+    obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (Set I)
+    let X : Fin n → ∀ a, Set (F a) :=
+      fun x a => {u | ∃ ha : a ∈ atoms φ, (⟨⟨a, u⟩, ha⟩ : I) ∈ e.symm x}
+    let v : String → Set (Set (Fin n)) := fun a => {D | ∃ u : F a, ∀ x ∈ D, u ∈ X x a}
+    have hv : ∀ a D E, E ⊆ D → D ∈ v a → E ∈ v a :=
+      fun _ _ _ hE ⟨u, hu⟩ => ⟨u, fun x hx => hu x (hE hx)⟩
+    obtain ⟨d, hd⟩ := (medvedev_force_iff (hv := hv) hN X (fun _ _ _ => Iff.rfl) φ
+      ⟨Set.univ, ⟨e ∅, trivial⟩⟩).1 (h n v hv _)
+    refine ⟨d, fun Y => ?_⟩
+    refine (solves_congr φ (fun a ha => ?_) d).1 (hd (e {s | s.1.2 ∈ Y s.1.1}) trivial)
+    ext u
+    show (∃ ha : a ∈ atoms φ, (⟨⟨a, u⟩, ha⟩ : I) ∈ e.symm (e _)) ↔ _
+    rw [Equiv.symm_apply_apply]
+    exact ⟨fun ⟨_, hu⟩ => hu, fun hu => ⟨ha, hu⟩⟩
+
+/-- `ML` contains every theorem of PLL, with `◯` read as the identity; on
+`◯`-free formulas, every theorem of IPC. -/
+theorem finiteProblem_of_derivable {φ : PLLFormula} (p : LaxND [] φ) :
+    FiniteProblemValid φ :=
+  (finiteProblem_iff_kripke φ).2 fun n v hv D =>
+    soundness_valid p (medvedevModel (Fin n) v hv) D
+
+/-! ## 11. Screening cells -/
 
 /-- `¬¬p ⊃ p` is in the singleton logic … -/
 theorem dne_singleton (p : String) :
@@ -731,6 +874,8 @@ end PLLND.Circuits
 #axioms_within PLLND.Circuits.constantCircuits_of_singleton [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.lattices_iff_singleton [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.finiteProblem_iff_schematic [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.Circuits.finiteProblem_iff_kripke [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.Circuits.finiteProblem_of_derivable [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.literal_reading_refuted [propext, Quot.sound]
 #axioms_within PLLND.Circuits.dne_not_finiteProblem [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.kp_finiteProblem []

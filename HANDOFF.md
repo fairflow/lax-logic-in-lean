@@ -5730,6 +5730,11 @@ PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the file:
 * `constantCircuits_of_singleton`: one inclusion, for every reading.
 * `finiteProblem_iff_schematic`: a formula is in `ML` (finite problems) iff all
   its substitution instances are in the singleton logic.
+* `finiteProblem_iff_kripke`: `ML` is the logic of the frames of nonempty
+  subsets of a finite set, ordered by `⊇`, under all persistent valuations
+  (Medvedev 1966, as reported by Ciardelli 2009).
+* `finiteProblem_of_derivable`: `ML` contains every theorem of PLL with `◯` read
+  as the identity, so every theorem of IPC.
 
 REFUTED: the claim for circuits with `a = 1` and `a = 0` as independent
 constants `p`, `q`.  `¬(p ∧ q)` is valid in all constant circuits and is not in
