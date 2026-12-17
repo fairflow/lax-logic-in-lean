@@ -440,6 +440,76 @@ theorem not_substitution_closed :
       h ⟨{0}, ⟨0, rfl⟩⟩ (fun _ _ => trivial) (.inl fun _ h => h)
     exact absurd (h' rfl) (by decide)
 
+/-- Substitution in a derivation. -/
+theorem laxND_subst (σ : String → PLLFormula) {Γ : List PLLFormula} {φ : PLLFormula}
+    (p : LaxND Γ φ) : Nonempty (LaxND (Γ.map (subst σ)) (subst σ φ)) := by
+  induction p with
+  | iden h => exact ⟨.iden (List.mem_map.2 ⟨_, h, rfl⟩)⟩
+  | falsoElim φ _ ih => exact ih.elim fun p => ⟨.falsoElim _ p⟩
+  | impIntro _ ih => exact ih.elim fun p => ⟨.impIntro p⟩
+  | impElim _ _ ih₁ ih₂ => exact ih₁.elim fun p => ih₂.elim fun q => ⟨.impElim p q⟩
+  | andIntro _ _ ih₁ ih₂ => exact ih₁.elim fun p => ih₂.elim fun q => ⟨.andIntro p q⟩
+  | andElim1 _ ih => exact ih.elim fun p => ⟨.andElim1 p⟩
+  | andElim2 _ ih => exact ih.elim fun p => ⟨.andElim2 p⟩
+  | orIntro1 _ ih => exact ih.elim fun p => ⟨.orIntro1 p⟩
+  | orIntro2 _ ih => exact ih.elim fun p => ⟨.orIntro2 p⟩
+  | orElim _ _ _ ih₀ ih₁ ih₂ =>
+      exact ih₀.elim fun p => ih₁.elim fun q => ih₂.elim fun r => ⟨.orElim p q r⟩
+  | laxIntro _ ih => exact ih.elim fun p => ⟨.laxIntro p⟩
+  | laxElim _ _ ih₁ ih₂ => exact ih₁.elim fun p => ih₂.elim fun q => ⟨.laxElim p q⟩
+
+theorem orFree_subst {σ : String → PLLFormula} (hσ : ∀ a, Flat (σ a)) :
+    ∀ {φ}, OrFree φ → OrFree (subst σ φ)
+  | .prop a, _ => (hσ a).1
+  | .falsePLL, _ => trivial
+  | .and _ _, h => ⟨orFree_subst hσ h.1, orFree_subst hσ h.2⟩
+  | .or _ _, h => h.elim
+  | .ifThen _ _, h => ⟨orFree_subst hσ h.1, orFree_subst hσ h.2⟩
+  | .somehow φ, h => orFree_subst (φ := φ) hσ h
+
+theorem flat_subst {σ : String → PLLFormula} (hσ : ∀ a, Flat (σ a)) :
+    ∀ {φ}, Flat φ → Flat (subst σ φ)
+  | .prop a, _ => hσ a
+  | .falsePLL, _ => ⟨trivial, trivial⟩
+  | .and _ _, h =>
+      have h₁ := flat_subst hσ ⟨h.1.1, h.2.1⟩; have h₂ := flat_subst hσ ⟨h.1.2, h.2.2⟩
+      ⟨⟨h₁.1, h₂.1⟩, h₁.2, h₂.2⟩
+  | .or _ _, h => h.1.elim
+  | .ifThen _ _, h =>
+      have h₁ := flat_subst hσ ⟨h.1.1, h.2.1⟩; have h₂ := flat_subst hσ ⟨h.1.2, h.2.2⟩
+      ⟨⟨h₁.1, h₂.1⟩, h₁.2, h₂.2⟩
+  | .somehow _, h => h.2.elim
+
+theorem cax_subst {σ : String → PLLFormula} (hσ : ∀ a, Flat (σ a)) {φ : PLLFormula} :
+    CAx φ → CAx (subst σ φ)
+  | .noFail => .noFail
+  | .orDist _ _ => .orDist _ _
+  | .split _ _ hA => .split _ _ (orFree_subst hσ hA)
+  | .linear hα hβ hD => .linear (flat_subst hσ hα) (flat_subst hσ hβ) (orFree_subst hσ hD)
+  | .delay hα hβ hD => .delay (flat_subst hσ hα) (flat_subst hσ hβ) (orFree_subst hσ hD)
+  | .wait hA hC hD => .wait (orFree_subst hσ hA) (orFree_subst hσ hC) (orFree_subst hσ hD)
+  | .bounded hα hC => .bounded (flat_subst hσ hα) (orFree_subst hσ hC)
+
+/-- **Closure under flat substitution.**  Formulas without `∨` and `◯` may be put
+for the atoms. -/
+theorem unboundedValid_subst {σ : String → PLLFormula} (hσ : ∀ a, Flat (σ a))
+    {φ : PLLFormula} (h : UnboundedValid φ) : UnboundedValid (subst σ φ) := by
+  obtain ⟨Δ, hΔ, ⟨p⟩⟩ := (cirD_iff φ).2 h
+  refine cirD_sound ⟨Δ.map (subst σ), fun χ hχ => ?_, laxND_subst σ p⟩
+  obtain ⟨ξ, hξ, rfl⟩ := List.mem_map.1 hχ
+  exact .inr (cax_subst hσ ((hΔ ξ hξ).resolve_left id))
+
+/-- `◯` may not: `(std p ⊃ q) ⊃ q` is valid, its instance `q := std p` is not. -/
+theorem not_somehow_substitution :
+    UnboundedValid (.ifThen (.ifThen (std (.prop "p")) (.prop "q")) (.prop "q")) ∧
+    ¬ UnboundedValid (.ifThen (.ifThen (std (.prop "p")) (std (.prop "p"))) (std (.prop "p"))) := by
+  refine ⟨cirD_sound (.ax (.bounded ⟨trivial, trivial⟩ trivial)), fun h => ?_⟩
+  have h := cirD_sound (((cirD_iff _).2 h).mp (.ded .self))
+  -- a frame that waits before `p`
+  have hF : IsFrame {∅, {"p"}} {∅} := by decide
+  exact absurd (trueIn_of_force (A := std (.prop "p")) ⟨⟨⟨trivial, trivial⟩, trivial⟩, trivial⟩
+    ((unboundedValid_iff _).1 h _ pos Set.univ _) hF) (by decide)
+
 /-- `¬◯⊥` and `◯(φ ∨ ψ) ⊃ ◯φ ∨ ◯ψ` hold with no side condition. -/
 theorem schemValid_noFail : SchemValid (notPLL (.somehow .falsePLL)) :=
   fun _ => cirD_sound (.ax .noFail)
@@ -458,3 +528,5 @@ end PLLND.Circuits
 #axioms_within PLLND.Circuits.not_substitution_closed [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.schemValid_noFail [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.schemValid_orDist [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.Circuits.unboundedValid_subst [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.Circuits.not_somehow_substitution [propext, Classical.choice, Quot.sound]

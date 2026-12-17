@@ -5770,6 +5770,9 @@ PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the files:
   procedure that runs.
 * `unboundedValid_iff_universal`: one circuit, all executions, is enough.
 * `disjunction_property`.
+* `unboundedValid_subst`: `UnboundedValid` is closed under substitution of formulas
+  without `∨` and `◯`.  With `∨` or `◯` it is not (`not_substitution_closed`,
+  `not_somehow_substitution`).
 * `schemValid_iff_finiteProblem`: on `◯`-free formulas `SchemValid` is `ML`.
 * `schemValid_iff_frames` (`CircuitSchematicFrames.lean`): `SchemValid`, with
   `◯`, is the logic of the finite models `upModel 𝒱`.
