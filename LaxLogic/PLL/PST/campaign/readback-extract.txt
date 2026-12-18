@@ -1,0 +1,292 @@
+-- An extract of Lean 4 definitions and statements.  Comments have been removed.
+-- `Set α` is a set of elements of α; `Finset α` a finite set; `List α` a list;
+-- `A ⊕ B` a disjoint sum; `{x // P x}` a subtype; `Nonempty T` says the type T has an element.
+
+inductive PLLFormula where
+  | prop (constantName : String)
+  | falsePLL
+  | and (a b : PLLFormula)
+  | or (a b : PLLFormula)
+  | ifThen (antecedent consequent : PLLFormula)
+  | somehow (a : PLLFormula)
+
+abbrev notPLL (F : PLLFormula) : PLLFormula := .ifThen F .falsePLL
+
+def isIPL : PLLFormula → Prop
+  | .prop _     => True
+  | .falsePLL   => True
+  | .ifThen φ ψ => isIPL φ ∧ isIPL ψ
+  | .and φ ψ    => isIPL φ ∧ isIPL ψ
+  | .or φ ψ     => isIPL φ ∧ isIPL ψ
+  | .somehow _  => False
+
+def OrFree : PLLFormula → Prop
+  | .prop _ => True
+  | .falsePLL => True
+  | .and φ ψ => OrFree φ ∧ OrFree ψ
+  | .or _ _ => False
+  | .ifThen φ ψ => OrFree φ ∧ OrFree ψ
+  | .somehow φ => OrFree φ
+
+def Flat (φ : PLLFormula) : Prop := OrFree φ ∧ isIPL φ
+
+abbrev std (C : PLLFormula) : PLLFormula := .ifThen (notPLL (notPLL C)) (.somehow C)
+
+abbrev byCases' (X Y D : PLLFormula) : PLLFormula :=
+  .ifThen (.ifThen X D) (.ifThen (.ifThen Y D) D)
+
+def atoms : PLLFormula → List String
+  | .prop a => [a]
+  | .falsePLL => []
+  | .and φ ψ => atoms φ ++ atoms ψ
+  | .or φ ψ => atoms φ ++ atoms ψ
+  | .ifThen φ ψ => atoms φ ++ atoms ψ
+  | .somehow φ => atoms φ
+
+-- PART 1
+
+inductive LaxND : List PLLFormula → PLLFormula → Type
+  | iden {Γ φ} (h : φ ∈ Γ) : LaxND Γ φ
+  | falsoElim {Γ} (φ) (p : LaxND Γ .falsePLL) : LaxND Γ φ
+  | impIntro {Γ φ ψ} (p : LaxND (φ :: Γ) ψ) : LaxND Γ (.ifThen φ ψ)
+  | impElim {Γ φ ψ} (p₁ : LaxND Γ (.ifThen φ ψ)) (p₂ : LaxND Γ φ) : LaxND Γ ψ
+  | andIntro {Γ φ ψ} (p₁ : LaxND Γ φ) (p₂ : LaxND Γ ψ) : LaxND Γ (.and φ ψ)
+  | andElim1 {Γ φ ψ} (p : LaxND Γ (.and φ ψ)) : LaxND Γ φ
+  | andElim2 {Γ φ ψ} (p : LaxND Γ (.and φ ψ)) : LaxND Γ ψ
+  | orIntro1 {Γ φ ψ} (p : LaxND Γ φ) : LaxND Γ (.or φ ψ)
+  | orIntro2 {Γ φ ψ} (p : LaxND Γ ψ) : LaxND Γ (.or φ ψ)
+  | orElim {Γ φ ψ χ} (p₀ : LaxND Γ (.or φ ψ)) (p₁ : LaxND (φ :: Γ) χ) (p₂ : LaxND (ψ :: Γ) χ) : LaxND Γ χ
+  | laxIntro {Γ φ} (p : LaxND Γ φ) : LaxND Γ (.somehow φ)
+  | laxElim {Γ φ ψ} (p₁ : LaxND Γ (.somehow φ)) (p₂ : LaxND (φ :: Γ) (.somehow ψ)) : LaxND Γ (.somehow ψ)
+
+inductive IPLND : List PLLFormula → PLLFormula → Prop
+  -- the same ten constructors as LaxND from `iden` to `orElim`, with IPLND in place of LaxND;
+  -- no `laxIntro`, no `laxElim`
+
+inductive CAx : PLLFormula → Prop
+  | noFail : CAx (notPLL (.somehow .falsePLL))
+  | orDist (φ ψ) : CAx (.ifThen (.somehow (.or φ ψ)) (.or (.somehow φ) (.somehow ψ)))
+  | split {A} (φ ψ) (hA : OrFree A) :
+      CAx (.ifThen (.ifThen A (.or φ ψ)) (.or (.ifThen A φ) (.ifThen A ψ)))
+  | linear {α β D} (hα : Flat α) (hβ : Flat β) (hD : OrFree D) :
+      CAx (byCases' (.ifThen α β) (.ifThen β α) D)
+  | delay {α β D} (hα : Flat α) (hβ : Flat β) (hD : OrFree D) :
+      CAx (byCases' (.ifThen (.somehow α) (.somehow β))
+        (.ifThen (.ifThen (.somehow α) (.somehow β)) (.somehow α)) D)
+  | wait {A C D} (hA : OrFree A) (hC : OrFree C) (hD : OrFree D) :
+      CAx (.ifThen (.somehow A) (byCases' A (std C) D))
+  | bounded {α C} (hα : Flat α) (hC : OrFree C) : CAx (.ifThen (.ifThen (std C) α) α)
+
+def CirD (Γ : Set PLLFormula) (φ : PLLFormula) : Prop :=
+  ∃ Δ : List PLLFormula, (∀ χ ∈ Δ, χ ∈ Γ ∨ CAx χ) ∧ Nonempty (LaxND Δ φ)
+
+inductive Schema where
+  | noFail | orDist | split | linear | delay | wait | bounded
+
+inductive InstOf : Schema → PLLFormula → Prop
+  | noFail : InstOf .noFail (notPLL (.somehow .falsePLL))
+  | orDist (φ ψ) : InstOf .orDist (.ifThen (.somehow (.or φ ψ)) (.or (.somehow φ) (.somehow ψ)))
+  | split {A} (φ ψ) (hA : OrFree A) :
+      InstOf .split (.ifThen (.ifThen A (.or φ ψ)) (.or (.ifThen A φ) (.ifThen A ψ)))
+  | linear {α β D} (hα : Flat α) (hβ : Flat β) (hD : OrFree D) :
+      InstOf .linear (byCases' (.ifThen α β) (.ifThen β α) D)
+  | delay {α β D} (hα : Flat α) (hβ : Flat β) (hD : OrFree D) :
+      InstOf .delay (byCases' (.ifThen (.somehow α) (.somehow β))
+        (.ifThen (.ifThen (.somehow α) (.somehow β)) (.somehow α)) D)
+  | wait {A C D} (hA : OrFree A) (hC : OrFree C) (hD : OrFree D) :
+      InstOf .wait (.ifThen (.somehow A) (byCases' A (std C) D))
+  | bounded {α C} (hα : Flat α) (hC : OrFree C) :
+      InstOf .bounded (.ifThen (.ifThen (std C) α) α)
+
+inductive CirND : List PLLFormula → PLLFormula → Type
+  -- the twelve constructors of LaxND, with CirND in place of LaxND, and
+  | ax {Γ φ} (s : Schema) (h : InstOf s φ) : CirND Γ φ
+
+def T1 : Prop := ∀ χ : PLLFormula, CAx χ ↔ ∃ s, InstOf s χ
+
+def T2 : Prop :=
+  ∀ (Γ : List PLLFormula) (φ : PLLFormula), Nonempty (CirND Γ φ) ↔ CirD {χ | χ ∈ Γ} φ
+
+-- PART 2
+
+abbrev Exec (S : Type) := S → Nat → Bool
+
+def shift {S : Type} (V : Exec S) (d : Nat) : Exec S := fun a t => V a (t + d)
+
+abbrev Reading (S : Type) := String → S × Bool
+
+def LSol : PLLFormula → Type
+  | .prop _ => Unit
+  | .falsePLL => Unit
+  | .and φ ψ => LSol φ × LSol ψ
+  | .or φ ψ => LSol φ ⊕ LSol ψ
+  | .ifThen φ ψ => LSol φ → LSol ψ
+  | .somehow φ => Nat × LSol φ
+
+def LSolves {S : Type} (lit : Reading S) : (φ : PLLFormula) → LSol φ → Exec S → Prop
+  | .prop q, _, V => ∀ x, V (lit q).1 x = (lit q).2
+  | .falsePLL, _, _ => False
+  | .and φ ψ, d, V => LSolves lit φ d.1 V ∧ LSolves lit ψ d.2 V
+  | .or φ _, .inl d, V => LSolves lit φ d V
+  | .or _ ψ, .inr d, V => LSolves lit ψ d V
+  | .ifThen φ ψ, f, V => ∀ t d, LSolves lit φ d (shift V t) → LSolves lit ψ (f d) (shift V t)
+  | .somehow φ, d, V => LSolves lit φ d.2 (shift V d.1)
+
+def UnboundedValid (φ : PLLFormula) : Prop :=
+  ∀ (S : Type) (lit : Reading S), ∃ d : LSol φ, ∀ V : Exec S, LSolves lit φ d V
+
+def ValidFor {S : Type} (lit : Reading S) (φ : PLLFormula) : Prop :=
+  ∃ d : LSol φ, ∀ V : Exec S, LSolves lit φ d V
+
+def Excl {S : Type} (lit : Reading S) : Set PLLFormula :=
+  {χ | ∃ p q : String, (lit p).1 = (lit q).1 ∧ (lit p).2 ≠ (lit q).2 ∧
+    χ = notPLL (.and (.prop p) (.prop q))}
+
+def Same {S : Type} (lit : Reading S) : Set PLLFormula :=
+  {χ | ∃ p q : String, lit p = lit q ∧ χ = .ifThen (.prop p) (.prop q)}
+
+def T3 : Prop :=
+  ∀ (S : Type) (lit : Reading S) (φ : PLLFormula),
+    CirD (Excl lit ∪ Same lit) φ ↔ ValidFor lit φ
+
+def T4 : Prop :=
+  ∀ (S : Type) (lit : Reading S), Function.Injective lit →
+    ∀ φ : PLLFormula, CirD (Excl lit) φ ↔ ValidFor lit φ
+
+-- PART 3
+
+inductive IAx : PLLFormula → Prop
+  | split {A φ ψ} (hA : Flat A) (hφ : isIPL φ) (hψ : isIPL ψ) :
+      IAx (.ifThen (.ifThen A (.or φ ψ)) (.or (.ifThen A φ) (.ifThen A ψ)))
+  | linear {α β D} (hα : Flat α) (hβ : Flat β) (hD : Flat D) :
+      IAx (byCases' (.ifThen α β) (.ifThen β α) D)
+
+inductive MAx : PLLFormula → Prop
+  | kp {γ φ ψ} (hγ : Flat γ) (hφ : isIPL φ) (hψ : isIPL ψ) :
+      MAx (.ifThen (.ifThen γ (.or φ ψ)) (.or (.ifThen γ φ) (.ifThen γ ψ)))
+  | lin {γ φ ψ} (hγ : Flat γ) (hφ : isIPL φ) (hψ : isIPL ψ) :
+      MAx (.ifThen (.and (.ifThen (.ifThen φ ψ) γ) (.ifThen (.ifThen ψ φ) γ)) γ)
+
+def IpcD (Ax : PLLFormula → Prop) (Γ : Set PLLFormula) (φ : PLLFormula) : Prop :=
+  ∃ Δ : List PLLFormula, (∀ χ ∈ Δ, χ ∈ Γ ∨ Ax χ) ∧ IPLND Δ φ
+
+def T5 : Prop :=
+  ∀ φ : PLLFormula, isIPL φ → (IpcD IAx ∅ φ ↔ UnboundedValid φ)
+
+def T6 : Prop :=
+  ∀ (S : Type) (lit : Reading S) (φ : PLLFormula), isIPL φ →
+    (IpcD IAx (Excl lit ∪ Same lit) φ ↔ ValidFor lit φ)
+
+def T7 : Prop :=
+  ∀ γ φ ψ : PLLFormula, Flat γ →
+    UnboundedValid (.ifThen (.and (.ifThen (.ifThen φ ψ) γ) (.ifThen (.ifThen ψ φ) γ)) γ)
+
+def T8 : Prop :=
+  ∀ (S : Type) (lit : Reading S), Function.Injective lit →
+    ∀ φ : PLLFormula, isIPL φ → (IpcD MAx (Excl lit) φ ↔ ValidFor lit φ)
+
+-- PART 4
+
+structure ConstraintModel where
+  W : Type
+  Ri : W → W → Prop
+  Rm : W → W → Prop
+  F : Set W
+  V : String → Set W
+  refl_i : ∀ w, Ri w w
+  trans_i : ∀ {w v u}, Ri w v → Ri v u → Ri w u
+  refl_m : ∀ w, Rm w w
+  trans_m : ∀ {w v u}, Rm w v → Rm v u → Rm w u
+  sub_mi : ∀ {w v}, Rm w v → Ri w v
+  hered_F : ∀ {w v}, Ri w v → w ∈ F → v ∈ F
+  hered_V : ∀ {a : String} {w v}, Ri w v → w ∈ V a → v ∈ V a
+  full_F : ∀ {a : String} {w}, w ∈ F → w ∈ V a
+
+def ConstraintModel.force (C : ConstraintModel) : C.W → PLLFormula → Prop
+  | w, .prop a     => w ∈ C.V a
+  | w, .falsePLL   => w ∈ C.F
+  | w, .and φ ψ    => C.force w φ ∧ C.force w ψ
+  | w, .or φ ψ     => C.force w φ ∨ C.force w ψ
+  | w, .ifThen φ ψ => ∀ v, C.Ri w v → C.force v φ → C.force v ψ
+  | w, .somehow φ  => ∀ v, C.Ri w v → ∃ u, C.Rm v u ∧ C.force u φ
+
+def Tr (𝒞 ℰ : Finset (Finset String)) : PLLFormula → Bool → Finset String → Prop
+  | .prop p, _, X => p ∈ X
+  | .falsePLL, _, _ => False
+  | .and φ ψ, m, X => Tr 𝒞 ℰ φ m X ∧ Tr 𝒞 ℰ ψ m X
+  | .or φ ψ, m, X => Tr 𝒞 ℰ φ m X ∨ Tr 𝒞 ℰ ψ m X
+  | .ifThen φ ψ, m, X =>
+      (∀ Y ∈ 𝒞, X ⊆ Y → Tr 𝒞 ℰ φ true Y → Tr 𝒞 ℰ ψ true Y) ∧
+      (m = false → ∀ Y ∈ ℰ, X ⊆ Y → Tr 𝒞 ℰ φ false Y → Tr 𝒞 ℰ ψ false Y)
+  | .somehow φ, m, X =>
+      (m = true ∧ ∃ Y ∈ 𝒞, X ⊆ Y ∧ Tr 𝒞 ℰ φ true Y) ∨ (m = false ∧ Tr 𝒞 ℰ φ false X)
+
+def IsFrame (𝒞 ℰ : Finset (Finset String)) : Prop :=
+  (∀ X ∈ 𝒞, ∀ Y ∈ 𝒞, X ⊆ Y ∨ Y ⊆ X) ∧ ℰ ⊆ 𝒞
+
+def Proper (𝒞 ℰ : Finset (Finset String)) : Prop := ∀ X ∈ ℰ, ∃ Y ∈ 𝒞, X ⊂ Y
+
+structure Pt (𝒱 : Finset String) where
+  𝒞 : {s // s ∈ 𝒱.powerset.powerset}
+  ℰ : {s // s ∈ 𝒱.powerset.powerset}
+  run : Bool
+  X : {s // s ∈ 𝒱.powerset}
+  frame : IsFrame 𝒞.1 ℰ.1
+  mem : X.1 ∈ 𝒞.1
+  wait : run = false → X.1 ∈ ℰ.1
+
+instance : PartialOrder (Pt 𝒱) where
+  le k l := k.𝒞 = l.𝒞 ∧ k.ℰ = l.ℰ ∧ k.X.1 ⊆ l.X.1 ∧ (k.run = true → l.run = true)
+
+def Pt.T (α : PLLFormula) (k : Pt 𝒱) : Prop := Tr k.𝒞.1 k.ℰ.1 α k.run k.X.1
+
+abbrev PPt (𝒱 : Finset String) : Type := {k : Pt 𝒱 // Proper k.𝒞.1 k.ℰ.1}
+
+def IsUp {K : Type} [LE K] (U : Set K) : Prop := ∀ k ∈ U, ∀ l, k ≤ l → l ∈ U
+
+def core {𝒱 : Finset String} (U : Set (PPt 𝒱)) : Set (PPt 𝒱) :=
+  {k | k ∈ U ∧ ((∃ l ∈ U, l ≤ k ∧ l.1.run = false) ∨ ∀ y, k ≤ y → y = k)}
+
+def upModel (𝒱 : Finset String) (v : String → Set (Set (PPt 𝒱)))
+    (hv : ∀ a D E, E ⊆ D → D ∈ v a → E ∈ v a) : ConstraintModel where
+  W := {U : Set (PPt 𝒱) // U.Nonempty ∧ IsUp U}
+  Ri U V := V.1 ⊆ U.1
+  Rm U V := V = U ∨ V.1 = core U.1
+  F := ∅
+  V a := {U | U.1 ∈ v a}
+  -- (the proofs of the remaining fields are omitted)
+
+def canonVal (𝒱 : Finset String) : String → Set (Set (PPt 𝒱)) :=
+  fun a => {U | ∀ k ∈ U, Pt.T (.prop a) k.1}
+
+def canonModel (𝒱 : Finset String) : ConstraintModel :=
+  upModel 𝒱 (canonVal 𝒱) (…)
+
+def Over (𝒱 : Finset String) (A : PLLFormula) : Prop := ∀ p ∈ atoms A, p ∈ 𝒱
+
+def T9 : Prop :=
+  ∀ (𝒱 : Finset String) (φ : PLLFormula), Over 𝒱 φ →
+    (UnboundedValid φ ↔ ∀ w : (canonModel 𝒱).W, (canonModel 𝒱).force w φ)
+
+def T10 : Prop :=
+  ∀ φ : PLLFormula, ¬ UnboundedValid φ →
+    ∃ M : ConstraintModel, Finite M.W ∧
+      (∀ ψ : PLLFormula, UnboundedValid ψ → ∀ w : M.W, M.force w ψ) ∧
+      ∃ w : M.W, ¬ M.force w φ
+
+-- PART 5
+
+def T11 : Prop :=
+  ∀ φ : PLLFormula, UnboundedValid (.somehow φ) → UnboundedValid φ
+
+def T12 : Prop :=
+  ∀ φ : PLLFormula, CirD ∅ (.ifThen (.somehow φ) (notPLL (notPLL φ)))
+
+def T13 : Prop :=
+  ∀ φ : PLLFormula,
+    CirD ({.ifThen (notPLL (notPLL φ)) φ} : Set PLLFormula) (.ifThen (.somehow φ) φ)
+
+def DerivableWithout (s : Schema) (φ : PLLFormula) : Prop :=
+  ∃ Δ : List PLLFormula, (∀ χ ∈ Δ, ∃ s', s' ≠ s ∧ InstOf s' χ) ∧ Nonempty (LaxND Δ φ)
+
+def T14 (s : Schema) : Prop := ∃ χ, InstOf s χ ∧ ¬ DerivableWithout s χ
