@@ -249,6 +249,33 @@ globs = ["LaxLogic.PLL.PST.Statements", "LaxLogic.PLL.PST.StatementsStandard",
          "LaxLogic.PLL.PST.Results.Standard", "LaxLogic.PLL.PST.Results.IndepDelay",
          "LaxLogic.PLL.PST.Results.Examples"]
 
+# PSTExplore: the calculus St (the family `CirND` of
+# LaxLogic/PLL/PST/Statements.lean: natural deduction for PLL with the axiom
+# schemas by name) as an instance of the proof explorer of proof-tools
+# (2026-12-18; campaign record in LaxLogic/PLL/PST/campaign/).  `Explore`: the
+# thirteen rules as moves, `step`, the soundness of the moves for the family
+# (`soundND`), the passage both ways between a derivation of the explorer and
+# a derivation of the family, within [propext, Quot.sound].  `ExploreTactic`:
+# the tactic `pst` and what the editor needs (code, not trusted).
+# `ExploreExamples`: fifteen derivations as terms of the family.
+# `ExploreTest`: its tests.  The exercises are Play/PST.lean.
+# NOT in defaultTargets: build with `lake build PSTExplore`.
+[[lean_lib]]
+name = "PSTExplore"
+globs = ["LaxLogic.PLL.PST.Explore", "LaxLogic.PLL.PST.ExploreTactic",
+         "LaxLogic.PLL.PST.ExploreExamples", "LaxLogic.PLL.PST.ExploreTest"]
+
+# PSTRun: stage 3 of the PST campaign (2026-12-18): certificates against
+# validity (a world of a frame for each member of the normal form, checked
+# by `refutes`) and a decision of validity over the frames only.
+# `RunStatements`: the certificate, its check, and the statements R1 to R6,
+# committed before any proof.  The proofs, the certifier, the corpus and its
+# facts are added to the globs as they are checked.
+# NOT in defaultTargets: build with `lake build PSTRun`.
+[[lean_lib]]
+name = "PSTRun"
+globs = ["LaxLogic.PLL.PST.RunStatements"]
+
 # PSTPaper: the paper "An Axiomatisation of Propositional Stabilisation
 # Theory" (the calculus St, its completeness for Mendler's stabilisation
 # semantics, decidability, PST with exclusion, the ◯-free fragment), in the
