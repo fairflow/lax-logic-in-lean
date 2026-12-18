@@ -5,6 +5,7 @@ import LaxLogic.PLL.PST.Results.Fragment
 import LaxLogic.PLL.PST.Results.Wait
 import LaxLogic.PLL.PST.Results.IndepInterp
 import LaxLogic.PLL.PST.Results.IndepModels
+import LaxLogic.PLL.PST.Results.IndepDelay
 import LaxLogic.PLL.PST.Results.Standard
 
 /-!
@@ -150,6 +151,28 @@ derivable from the hypotheses of the reading on its own atoms. -/
 theorem pstLocal (S : Type) [DecidableEq S] (lit : Reading S) (φ : PLLFormula) :
     ValidFor lit φ ↔ CirD ∅ (.ifThen (Exclusion.bigAnd (Exclusion.hyps lit (atoms φ))) φ) :=
   (Exclusion.validFor_iff lit φ).trans (cirD_iff _).symm
+
+/-- Mendler's Proposition 4.1(i), for one reading: a bound of `φ ∨ ψ` is a
+bound of `φ` or a bound of `ψ`. -/
+theorem validForOr {S : Type} (lit : Reading S) (φ ψ : PLLFormula)
+    (h : ValidFor lit (.or φ ψ)) : ValidFor lit φ ∨ ValidFor lit ψ := by
+  obtain ⟨d, hd⟩ := h
+  match d, hd with
+  | .inl c, hd => exact .inl ⟨c, fun V => hd V⟩
+  | .inr c, hd => exact .inr ⟨c, fun V => hd V⟩
+
+/-- Mendler's Proposition 4.1(ii), for one reading: every execution is a
+shift of another, so a bound of `φ` that serves after a delay serves at once. -/
+theorem validForSomehow {S : Type} (lit : Reading S) (φ : PLLFormula)
+    (h : ValidFor lit (.somehow φ)) : ValidFor lit φ := by
+  obtain ⟨⟨t, c⟩, hd⟩ := h
+  refine ⟨c, fun V => ?_⟩
+  have h₁ : LSolves lit φ c (shift (fun a x => V a (x - t)) t) := hd fun a x => V a (x - t)
+  have e : shift (fun a x => V a (x - t)) t = V := by
+    funext a x
+    show V a (x + t - t) = V a x
+    rw [Nat.add_sub_cancel]
+  rwa [e] at h₁
 
 /-! ## 3. Finite models -/
 
@@ -319,9 +342,42 @@ example : Independent .linear :=
   ⟨_, .linear (α := .prop "p") (β := .prop "q") (D := .prop "s")
       ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ trivial, linearIndependent⟩
 
+/-- *delay* is independent: the instance `[◯p ↠ ◯q | (◯p ↠ ◯q) ↠ ◯p] ◯r` is
+not derivable from the other schemas.  The model has seven points; its worlds
+are the twelve nonempty up-sets of them (`Results/IndepDelay.lean`). -/
+theorem delayIndependent :
+    ¬ DerivableWithout .delay
+      (byCases' (.ifThen (.somehow (.prop "p")) (.somehow (.prop "q")))
+        (.ifThen (.ifThen (.somehow (.prop "p")) (.somehow (.prop "q")))
+          (.somehow (.prop "p")))
+        (.somehow (.prop "r"))) := fun h =>
+  IndepDelay.not_force_χdelay
+    (IndepDelay.force_of_derivableWithout_delay h (IndepDelay.Team.above .w0))
+
+example : Independent .delay :=
+  ⟨_, .delay (α := .prop "p") (β := .prop "q") (D := .somehow (.prop "r"))
+      ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ trivial, delayIndependent⟩
+
 /-- *wait* is not independent: each of its instances is derivable from the
 other schemas. -/
 theorem waitNotIndependent : ¬ Independent .wait := Wait.not_independent_wait
+
+/-- A schema is independent of the other six iff it is not *wait*. -/
+theorem independenceClassified (s : Schema) : Independent s ↔ s ≠ .wait := by
+  constructor
+  · rintro h rfl
+    exact waitNotIndependent h
+  · intro hs
+    cases s with
+    | noFail => exact IndepInterp.independent_noFail
+    | orDist => exact IndepInterp.independent_orDist
+    | split => exact IndepModels.independent_split
+    | linear => exact IndepModels.independent_linear
+    | delay => exact IndepDelay.independent_delay
+    | wait => exact absurd rfl hs
+    | bounded => exact IndepInterp.independent_bounded
+
+example : IndependenceClassified := independenceClassified
 
 end PLLND.PST
 
@@ -338,6 +394,8 @@ end PLLND.PST
 #axioms_within PLLND.PST.validForIffCircuits [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.validForIff [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.pstLocal [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.PST.validForOr []
+#axioms_within PLLND.PST.validForSomehow [propext, Quot.sound]
 #axioms_within PLLND.PST.conservative [propext, Quot.sound]
 #axioms_within PLLND.PST.fragmentComplete [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.fragmentCompleteFor [propext, Classical.choice, Quot.sound]
@@ -355,4 +413,6 @@ end PLLND.PST
 #axioms_within PLLND.PST.boundedIndependent [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.splitIndependent [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.linearIndependent [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.PST.delayIndependent [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.waitNotIndependent [propext]
+#axioms_within PLLND.PST.independenceClassified [propext, Classical.choice, Quot.sound]

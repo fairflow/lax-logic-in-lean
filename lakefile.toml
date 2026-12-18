@@ -246,7 +246,7 @@ globs = ["LaxLogic.PLL.PST.Statements", "LaxLogic.PLL.PST.StatementsStandard",
          "LaxLogic.PLL.PST.Results.FiniteModel", "LaxLogic.PLL.PST.Results.Exclusion",
          "LaxLogic.PLL.PST.Results.Fragment", "LaxLogic.PLL.PST.Results.IndepInterp",
          "LaxLogic.PLL.PST.Results.IndepModels", "LaxLogic.PLL.PST.Results.Wait",
-         "LaxLogic.PLL.PST.Results.Standard"]
+         "LaxLogic.PLL.PST.Results.Standard", "LaxLogic.PLL.PST.Results.IndepDelay"]
 
 # BeliefF0: the F0 free-algebra facts the Belief paper cites (faithful IPC
 # embedding, faithful PLL self-embedding), promoted 2026-11-01 as pinned
