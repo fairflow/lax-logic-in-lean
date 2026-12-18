@@ -2,7 +2,7 @@ name = "lax-logic"
 version = "0.1.0"
 license = "Apache-2.0"
 keywords = ["math"]
-defaultTargets = ["LaxLogic", "FRJGbu", "SubTab"]
+defaultTargets = ["LaxLogic", "FRJGbu", "SubTab", "PST"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -227,6 +227,18 @@ name = "SubTabExplore"
 globs = ["LaxLogic.PLL.SubTab.Explore", "LaxLogic.PLL.SubTab.ExploreEngine",
          "LaxLogic.PLL.SubTab.ExploreTactic", "LaxLogic.PLL.SubTab.ExploreTest",
          "LaxLogic.PLL.SubTab.ExploreTerm"]
+
+# PST: the logic of all circuits with unbounded delays, M. Mendler's
+# Propositional Stabilisation Theory (LaxLogic/PLL/PST/, 2026-12-18; campaign
+# record in LaxLogic/PLL/PST/campaign/).  The semantics, the calculus and its
+# completeness are in LaxLogic/PLL/Semantics/Circuit*.lean, which the
+# `LaxLogic` root imports.  Here: `Statements`, the campaign's goals as named
+# propositions, and `Results.*`, their proofs.  Theory, within [propext,
+# Classical.choice, Quot.sound].  An explicit list in defaultTargets, as
+# SubTab: the `LaxLogic` root module does not import these.
+[[lean_lib]]
+name = "PST"
+globs = ["LaxLogic.PLL.PST.Statements"]
 
 # BeliefF0: the F0 free-algebra facts the Belief paper cites (faithful IPC
 # embedding, faithful PLL self-embedding), promoted 2026-11-01 as pinned
