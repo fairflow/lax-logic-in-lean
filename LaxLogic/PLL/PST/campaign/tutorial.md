@@ -1110,9 +1110,8 @@ and so, in one line of Lean,
 The axioms include `Classical.choice`: the semantics of circuits is
 classical. The derivations of parts 1 to 5 do not depend on it.
 
-The campaign also has certificates against validity that the kernel checks
-quickly, and a fast decision of validity. They are stage 3 of the campaign,
-and are not part of this page yet.
+The kernel can also settle such a question by computation, with no proof
+by hand: see "What runs", after the exercises of this part.
 
 ### Exercises
 
@@ -1136,6 +1135,100 @@ does a query print at that goal?
 **Exercise 6.3** (★★★). In Lean, not by moves: state and prove that the
 formula of exercise 6.2 has no derivation. The tests have the two facts it
 follows from, `ExploreTest.delay_not_valid` and `ExploreTest.noDer_explorer`.
+
+## What runs: certificates against validity, and a decision
+
+The tactic never says that a formula has no derivation. The library has
+two things that do settle it, each checked by Lean's kernel: a
+*certificate against validity*, and a *decision* of validity. Both rest on
+a finite semantics: a formula is valid iff some member of its normal form
+`nf φ` is true in every *frame*, a chain of sets of atoms (the states) with
+a part of them marked as having a waiting world. What a certificate shows:
+
+<!-- lean: run.Refutable -->
+
+    def PLLND.PST.Run.Refutable : PLLFormula → Prop :=
+    fun φ ↦ ∀ α ∈ nf φ, ∃ 𝒞 ℰ, IsFrame 𝒞 ℰ ∧ ¬TrueIn 𝒞 ℰ α
+
+A certificate is a list of worlds of frames, one for each member of the
+normal form, written as data; the Boolean check `refutes` runs on it. Its
+soundness is proved within `[propext, Quot.sound]`, the axioms the library
+`lean-certify` allows a certifier:
+
+<!-- lean: run.refutesSound -->
+
+    Run.refutesSound : Run.RefutesSound
+
+<!-- lean: run.refutesSound.axioms -->
+
+    'PLLND.PST.Run.refutesSound' depends on axioms: [propext, Quot.sound]
+
+and the passage from frames to validity is a theorem of its own, which uses
+the completeness of St:
+
+<!-- lean: run.refutableIff -->
+
+    Run.refutableIff : Run.RefutableIff
+
+The facts of the corpus are written by a program, `pstrun`, which searches
+the frames and prints a certificate for each formula it finds not valid;
+the kernel checks each one when the module is built. For `◯p ↠ p` the
+certificate is one world, the running world `∅` of the chain `∅ ⊂ {p}`:
+
+<!-- lean: run.fact -->
+
+    Run.Corpus.exSomehowElim_refutable : Run.Refutable Run.Corpus.exSomehowElim
+
+<!-- lean: run.fact.axioms -->
+
+    'PLLND.PST.Run.Corpus.exSomehowElim_refutable' depends on axioms: [propext, Quot.sound]
+
+A wrong certificate is refused at its line. The same world does not refute
+`◯p ↠ ◯p`, which is valid:
+
+<!-- lean: run.wrong -->
+
+    error: could not synthesize default value for parameter 'h' using tactics
+
+    error: Tactic `decide` proved that the proposition
+      Run.no.check (◯P3 ↠ ◯P3) [{ states := [[], ["p"]], waiting := [], running := true, state := [] }] = true
+    is false
+
+The other side is a Boolean decision `validB`, which runs through the
+frames of the atoms of each member of the normal form. Its correctness:
+
+<!-- lean: run.fastDecision -->
+
+    Run.fastDecision : Run.FastDecision Run.validB
+
+<!-- lean: run.fastDecision.axioms -->
+
+    'PLLND.PST.Run.fastDecision' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+So a valid formula is proved valid by letting the kernel run `validB`:
+
+<!-- input -->
+
+    theorem validP3 : UnboundedValid (P3 ↠ ◯P3) :=
+      (Run.fastDecision _).1 (by decide +kernel)
+
+<!-- lean: run.valid.axioms -->
+
+    'PLLND.PST.TutorialTest.validP3' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+And one of the two always answers: either `validB` says yes and the formula
+has a derivation in St, or a certificate exists and it has none.
+
+<!-- lean: run.oneSideAnswers -->
+
+    Run.oneSideAnswers : Run.OneSideAnswers Run.validB
+
+What runs and what does not (`campaign/measurements.md`, measured on
+2026-12-18): the kernel runs `validB` on formulas of up to three atoms, and
+not four within 8000 MB of memory; it checks certificates of up to 4096
+worlds; the program `pstrun` finds certificates for one family on up to 21
+atoms. There is no proof search for St: a derivation is built by hand, a
+move at a time, as on this page.
 
 ## Answers to the questions
 

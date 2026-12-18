@@ -21,8 +21,9 @@ atoms.  Here:
 * `fastDecision : FastDecision validB` (**R4**) and
   `oneSideAnswers : OneSideAnswers validB` (**R6**).
 
-The kernel runs `validB` on three atoms in a second or two, and on four
-(`LaxLogic/PLL/PST/campaign/measurements.md`).
+The kernel runs `validB` on three atoms in under two seconds; on four atoms
+(`◯p1 ∧ ◯p2 ∧ ◯p3 ∧ ◯p4 ↠ ◯(p1 ∧ p2 ∧ p3 ∧ p4)`) the check ran out of the
+memory cap of 8000 MB and was not settled (`LaxLogic/PLL/PST/campaign/measurements.md`).
 
 Within `[propext, Classical.choice, Quot.sound]`; the pins are at the end.
 -/

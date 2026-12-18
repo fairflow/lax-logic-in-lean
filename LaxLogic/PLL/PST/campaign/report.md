@@ -1,7 +1,6 @@
 # PST: the closing page
 
-DRAFT, written 2026-12-18 from 18:05 GMT while stage 3 is being finished;
-the parts marked **[stage 3]** are filled when its result is checked.
+Written 2026-12-18, 18:05 to 18:25 GMT.
 Branch `medvedev-circuits` (pull request 132).
 
 To build, in the reviewer's clone after pulling the branch:
@@ -68,12 +67,28 @@ maximal theories and gives none); the complexity of validity; a proof
 system that computes bounds (Mendler's §5).  None was a goal; each is said
 in the paper.
 
-**Runs** **[stage 3]**: the decision `decUnboundedValid` (before the
-campaign; compiled, up to three atoms).  Certificates against validity (a
-world of a frame for each member of the normal form, checked by `refutes`)
-and a Boolean decision of validity over the frames, statements R1 to R6 of
-`RunStatements.lean`: to be entered when checked, with the level, the
-frontier and `measurements.md`.
+**Runs** (stage 3, PROVED; `RunStatements.lean`, `Run/`, level 3: one of
+the two sides always answers):
+
+    refutes φ cs = true → Refutable φ                 Run.refutesSound      [propext, Quot.sound]
+    Refutable φ ↔ ¬ UnboundedValid φ                   Run.refutableIff
+    ¬ UnboundedValid φ → ∃ cs, refutes φ cs = true     Run.refutesComplete
+    validB φ = true ↔ UnboundedValid φ                 Run.fastDecision
+    refutes φ cs = true → ¬ StD ∅ φ                    Run.refutesNoDerivation
+    (validB φ = true ∧ StD ∅ φ) ∨ ((∃ cs, refutes φ cs = true) ∧ ¬ StD ∅ φ)
+                                                       Run.oneSideAnswers
+
+where a certificate `cs` is a list of worlds of frames, one for each member
+of the normal form, and `Refutable φ` says that no member is true in all
+frames.  The certifier `Run.no` is within `[propext, Quot.sound]`; the
+others use the completeness theorem, so `Classical.choice`.  The producer
+`pstrun` (core Lean, untrusted) wrote 50 facts of the corpus, each checked by
+the kernel when the module is built; 8 negative tests are refused.  The
+frontier ([measurements.md](measurements.md)): the kernel decides validity
+on three atoms and not on four within 8000 MB; it checks certificates of
+up to 4096 worlds; the producer finds certificates for one family on 21
+atoms.  No proof search for St exists: derivations are built by hand, with
+the explorer.
 
 ## 2. What to read
 
@@ -107,7 +122,7 @@ No tool checks that these say what is meant.  About 200 lines in all.
 | soundness and completeness first | yes, before the campaign (`cirD_iff`, 2026-12-17) | |
 | S2: `step` refuses no instance of a rule | PROVED (`famToDer`), `[propext]` | |
 | the semantics against Mendler's §2.2 | by the operator (`record.md` §3) and by the cold reader | no difference |
-| the axioms reported by `collectAxioms` | an independent walk, no cache, on 1993 constants (`decisions.md`, 17:34) | no difference; Lean v4.30+ can under-report (lean4 issue 15226) |
+| the axioms reported by `collectAxioms` | an independent walk, no cache: at 17:32 on 1993 constants, and at 18:21 on all 1704 constants of `LaxLogic.PLL.PST.*` (stage 3 and the tutorial included) | no difference; Lean v4.30+ can under-report (lean4 issue 15226) |
 
 What these checks do not show: the rules have no source, so nothing checks
 them against an author's intent; what is checked is that they are sound

@@ -179,3 +179,20 @@ no `Repr`; each file declares five lines for it); a tactic that applies a
 applies; these rules apply at every goal" in place of "no move applies",
 which a new user reads as "no derivation"; a form of the query that is not
 an error; a delaborator for a `Der` goal before the first move.
+
+## The operator's notes after stage 3 (Opus 5.5), 2026-12-18
+
+11. **A pin that passes under `lake env lean` can fail under `lake build`.**
+    The lakefile sets Lean options for the library (Mathlib's, among them
+    `pp.unicode.fun`) that `lake env lean FILE` does not.  A `#print` of a
+    `fun` printed `=>` one way and `↦` the other.  Done: the pin sets the
+    option itself (`set_option pp.unicode.fun true in`).  For the text: in
+    `reference/explore.md` §10, check every pin by `lake build` of its
+    module, not only by elaborating the file.
+12. **An agent stopped from outside.**  The first agent of stage 3 was
+    stopped at the reviewer's word (credits) before it reported.  Its files
+    were committed as left, with a note (`PAUSED.md`), and a second agent was
+    told to check them first.  It found one real fault the first agent's own
+    log had shown and not acted on (the comparison file of `pstrun` did not
+    elaborate).  For the text: rule 5 could say what to do with the files of
+    an agent that did not report.

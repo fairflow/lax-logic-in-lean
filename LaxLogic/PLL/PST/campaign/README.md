@@ -26,8 +26,8 @@ Brought up to date on 2026-12-18 after 17:34 GMT.
 | 0. Survey | done, 14:54 | the record's choices recorded: 6; statements screened on designed cells: 24 cells, all as predicted | [record.md](record.md), [skeleton.md](skeleton.md), [decisions.md](decisions.md) |
 | 1. Adopt | done; checked by the operator, 17:23 | `#rules` and `#slime` on the family: 13 rules and 7, no constructor with a computed index; worked derivations as terms: 15; the second transcription: does not apply (no source for the rules); S1, S2: PROVED | [rule-table.md](rule-table.md), `LaxLogic/PLL/PST/Explore.lean`, `Play/PST.lean` |
 | 2. Prove | done, 16:30 | goals of the first act: 20, with 8 added in the stage; read back by a cold reader: the definitions and the 20 goals ([readback.md](readback.md)); PROVED: 27; REFUTED: 1 (`Independent .wait`); OPEN: 0 | [statements.md](statements.md), `LaxLogic/PLL/PST/Results.lean` |
-| 3. Run | statements committed (17:23) and screened; an agent at work since 17:28 | R1 to R6: OPEN until checked | [brief-3-1.md](brief-3-1.md), `LaxLogic/PLL/PST/RunStatements.lean`, `measurements.md` |
-| 4. Explore | an agent at work since about 17:30 | | [brief-4-1.md](brief-4-1.md) |
+| 3. Run | done; checked by the operator, 18:20 | R1 to R6: PROVED; a certifier within `[propext, Quot.sound]` and a decision; 50 facts of the corpus; 8 negative tests watched failing; level 3 (one side always answers) | [brief-3-1.md](brief-3-1.md), `LaxLogic/PLL/PST/RunStatements.lean`, `measurements.md` |
+| 4. Explore | done; checked by the operator, 17:55; the section on stage 3 written 18:20 | the tutorial page: 100 pins, all shown and equal, 20 exercises; `scripts/pst-tutorial-pins.py check` watched failing | [tutorial.md](tutorial.md), [users-guide.md](users-guide.md), [brief-4-1.md](brief-4-1.md) |
 | the paper | version 0.1 built and sent to the reviewer, 17:14 | 32 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/`, `scripts/pst-paper.sh` |
 
 ## Files here

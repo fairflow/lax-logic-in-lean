@@ -1,6 +1,9 @@
 import LaxLogic.PLL.PST.ExploreTactic
 import LaxLogic.PLL.PST.ExploreTest
 import LaxLogic.PLL.PST.Results
+import LaxLogic.PLL.PST.Run.Complete
+import LaxLogic.PLL.PST.Run.Decide
+import LaxLogic.PLL.PST.Run.Facts
 
 /-!
 # The tutorial of the calculus St: its pins, and a solution of each exercise
@@ -1370,6 +1373,102 @@ error: down 0: a motion is for a goal `Walk d`, and this goal is not one
 example : True := by
   down 0
 
+
+/-! ## Stage 3: certificates against validity, and the decision
+
+Pins for the section "What runs" of the tutorial page, added by the operator
+after stage 3 was checked (2026-12-18). -/
+
+def P3 : PLLFormula := .prop "p"
+
+-- pin: run.refutesSound
+/--
+info: Run.refutesSound : Run.RefutesSound
+-/
+#guard_msgs in
+#check @PLLND.PST.Run.refutesSound
+
+-- pin: run.refutesSound.axioms
+/--
+info: 'PLLND.PST.Run.refutesSound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms PLLND.PST.Run.refutesSound
+
+-- pin: run.refutableIff
+/--
+info: Run.refutableIff : Run.RefutableIff
+-/
+#guard_msgs in
+#check @PLLND.PST.Run.refutableIff
+
+-- pin: run.Refutable
+/--
+info: def PLLND.PST.Run.Refutable : PLLFormula → Prop :=
+fun φ ↦ ∀ α ∈ nf φ, ∃ 𝒞 ℰ, IsFrame 𝒞 ℰ ∧ ¬TrueIn 𝒞 ℰ α
+-/
+#guard_msgs in
+set_option pp.unicode.fun true in
+#print PLLND.PST.Run.Refutable
+
+-- pin: run.fact
+/--
+info: Run.Corpus.exSomehowElim_refutable : Run.Refutable Run.Corpus.exSomehowElim
+-/
+#guard_msgs in
+#check @PLLND.PST.Run.Corpus.exSomehowElim_refutable
+
+-- pin: run.fact.axioms
+/--
+info: 'PLLND.PST.Run.Corpus.exSomehowElim_refutable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms PLLND.PST.Run.Corpus.exSomehowElim_refutable
+
+-- pin: run.wrong
+/--
+error: could not synthesize default value for parameter 'h' using tactics
+---
+error: Tactic `decide` proved that the proposition
+  Run.no.check (◯P3 ↠ ◯P3) [{ states := [[], ["p"]], waiting := [], running := true, state := [] }] = true
+is false
+-/
+#guard_msgs in
+example : Run.Refutable (◯P3 ↠ ◯P3) :=
+  Run.no.verdict _ [{ states := [[], ["p"]], waiting := [], running := true, state := [] }]
+
+-- pin: run.fastDecision
+/--
+info: Run.fastDecision : Run.FastDecision Run.validB
+-/
+#guard_msgs in
+#check @PLLND.PST.Run.fastDecision
+
+-- pin: run.fastDecision.axioms
+/--
+info: 'PLLND.PST.Run.fastDecision' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms PLLND.PST.Run.fastDecision
+
+-- pin: run.oneSideAnswers
+/--
+info: Run.oneSideAnswers : Run.OneSideAnswers Run.validB
+-/
+#guard_msgs in
+#check @PLLND.PST.Run.oneSideAnswers
+
+theorem validP3 : UnboundedValid (P3 ↠ ◯P3) :=
+  (Run.fastDecision _).1 (by decide +kernel)
+
+-- pin: run.valid.axioms
+/--
+info: 'PLLND.PST.TutorialTest.validP3' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms validP3
+
+
 end TutorialTest
 end PST
 end PLLND
@@ -1385,3 +1484,4 @@ end PLLND
 #axioms_within PLLND.PST.TutorialTest.ex6_2 [propext, Quot.sound]
 #axioms_within PLLND.PST.TutorialTest.noDer_somehowImp [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.PST.TutorialTest.ex6_3 [propext, Classical.choice, Quot.sound]
+#axioms_within PLLND.PST.TutorialTest.validP3 [propext, Classical.choice, Quot.sound]

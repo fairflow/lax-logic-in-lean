@@ -631,9 +631,9 @@ proved from the semantics: a formula that is not valid has no derivation.
 
 `ExploreTest.lean` has the formulas shown not valid (`somehowImp_not_valid`,
 `delay_not_valid`, `splitBad_not_valid`, and others in its section 3). The
-certificates against validity that the kernel checks quickly, and the fast
-decision of validity, are stage 3 of the campaign and are not in this
-guide yet.
+certificates against validity that the kernel checks quickly, and the
+decision of validity that the kernel runs, are in the section "What runs" of
+the tutorial page, and in `LaxLogic/PLL/PST/Run/`.
 
 ## 9. What is trusted
 

@@ -24,7 +24,9 @@ valid.  A search cut off at its budget is a flag, never a verdict.
     lake exe pstrun write                  -- writes Facts.lean and FactsValid.lean, prints the table
     lake exe pstrun write DIR --profile    -- the same files in DIR, with Lean's profiler on
     lake exe pstrun table                  -- the table only
-    lake exe pstrun compare 2 OUT          -- a Lean file that compares with `decide (UnboundedValid φ)`
+    lake exe pstrun compare MIN MAX OUT    -- prints a Lean file that compares, for the formulas of
+                                           -- MIN to MAX atoms, with `decide (UnboundedValid φ)`,
+                                           -- compiled; each line of the comparison is appended to OUT
     lake exe pstrun families               -- the families that grow
     lake exe pstrun time FAMILY N          -- the producer on one member of a family, timed
     lake exe pstrun fact FAMILY N          -- a Lean file with the fact for that member
@@ -350,8 +352,11 @@ def laxAnd (n : Nat) : F :=
   .imp (bigAnd (ps.map .lax)) (.lax (bigAnd ps))
 
 /-- `bd 1 = p1 ∨ ¬p1`, `bd (n+1) = p(n+1) ∨ (p(n+1) ↠ bd n)`: not valid,
-`n` atoms, `n + 1` members; the last member is false only in a chain of
-`n + 1` states. -/
+`n` atoms, `n + 1` members.  Each member is false at a frame of one state
+(measured 2026-12-18: the certificates have one state per world); what grows
+is the search, which tries the states in the order of their numbers, so that
+a member false only at a state with many atoms is reached after up to `2ⁿ`
+frames. -/
 def height : Nat → F
   | 0 => .bot
   | 1 => .or (pn 1) (neg (pn 1))
@@ -569,8 +574,8 @@ def compareFile (rows : List Row) (minAtoms maxAtoms : Nat) (out : String) : Str
   "  let t' ← IO.monoMsNow\n" ++
   "  let d := if b then \"valid\" else \"not valid\"\n" ++
   "  let h ← IO.FS.Handle.mk \"" ++ out ++ "\" .append\n" ++
-  "  h.putStrLn s!\"{name}: producer {producer}, decide {d}: \" ++\n" ++
-  "    s!\"{if d == producer then \"agree\" else \"DISAGREE\"}, {t' - t} ms\"\n" ++
+  "  h.putStrLn (s!\"{name}: producer {producer}, decide {d}: \" ++\n" ++
+  "    s!\"{if d == producer then \"agree\" else \"DISAGREE\"}, {t' - t} ms\")\n" ++
   "  h.flush\n\n" ++
   String.join ((rows.filter fun row =>
       let n := (atoms row.entry.formula).length
