@@ -145,3 +145,37 @@ changed, rule 7):
   heartbeats; with a tree's verdict it goes through.
 * **L8.** A goal shows the last name of the system's constant (`Att sys
   …`); the name is in pinned messages.
+
+## From the agent of stage 4 (the tutorial), 2026-12-18
+
+Its notes on the skill and on the library's guide, shortened.
+
+* **T1.** `reference/explore.md` §11 is silent on an output of several
+  messages (a query, a suggestion, the goals).  Done: `label#k` is message
+  `k` of a pin.  `#guard_msgs` lists the `info:` messages before the
+  `trace:` messages, so `k` is not the order of the lines of the proof.
+* **T2.** "The lines of a proof by `apply_move` are the lines of a script"
+  is unclear where `at k` is used: the script of a derivation is read off
+  its tree, left to right, and every line of it is at goal 0.  The page
+  says so and pins both orders.
+* **T3.** §10 and §11 ask for a non-theorem "taken as far as it goes", with
+  the refusal shown.  In natural deduction no move is refused at a
+  non-theorem: five rules apply at every goal.  What the explorer shows is
+  "no proposed move applies", and an attempt that comes back to a goal it
+  has had.  The page's part 6 rests on the semantic theorem instead.
+* **T4.** A query at a goal with no proposed move is an error, so it cannot
+  stand in a file that must elaborate; on the page it is a pin.
+* **T5.** A goal `Explore.Der sys j` is printed as the raw term until the
+  first move, and as a judgment after.  Neither text says so.
+* **T6.** What `#check` prints depends on the namespaces open, so a pinned
+  statement is not what a reader sees in a file with other `open` lines.
+* **T7.** The library's guide does not say that the judgment, the move and
+  a script must be closed terms.
+
+What the library lacks for a tutorial of this calculus (nothing was
+changed): a printer of a script through `Explorable.showMove` (`Move` has
+no `Repr`; each file declares five lines for it); a tactic that applies a
+`Tac` at the goal in front of it; a query that says "no proposed move
+applies; these rules apply at every goal" in place of "no move applies",
+which a new user reads as "no derivation"; a form of the query that is not
+an error; a delaborator for a `Der` goal before the first move.

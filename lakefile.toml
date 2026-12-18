@@ -259,11 +259,16 @@ globs = ["LaxLogic.PLL.PST.Statements", "LaxLogic.PLL.PST.StatementsStandard",
 # the tactic `pst` and what the editor needs (code, not trusted).
 # `ExploreExamples`: fifteen derivations as terms of the family.
 # `ExploreTest`: its tests.  The exercises are Play/PST.lean.
+# `TutorialTest`: the pins of the tutorial page
+# (LaxLogic/PLL/PST/campaign/tutorial.md, held to this module by
+# scripts/pst-tutorial-pins.py) and a solution of each of its exercises
+# (Play/PSTExercises.lean; the worked steps are Play/PSTTutorial.lean).
 # NOT in defaultTargets: build with `lake build PSTExplore`.
 [[lean_lib]]
 name = "PSTExplore"
 globs = ["LaxLogic.PLL.PST.Explore", "LaxLogic.PLL.PST.ExploreTactic",
-         "LaxLogic.PLL.PST.ExploreExamples", "LaxLogic.PLL.PST.ExploreTest"]
+         "LaxLogic.PLL.PST.ExploreExamples", "LaxLogic.PLL.PST.ExploreTest",
+         "LaxLogic.PLL.PST.TutorialTest"]
 
 # PSTRun: stage 3 of the PST campaign (2026-12-18): certificates against
 # validity (a world of a frame for each member of the normal form, checked
@@ -275,6 +280,15 @@ globs = ["LaxLogic.PLL.PST.Explore", "LaxLogic.PLL.PST.ExploreTactic",
 [[lean_lib]]
 name = "PSTRun"
 globs = ["LaxLogic.PLL.PST.RunStatements"]
+
+# pstrun: the producer of stage 3 of the PST campaign (2026-12-18), a program
+# of its own in core Lean: it imports nothing of the library, searches the
+# frames for a world at which a formula fails, and prints Lean text (the
+# facts files of LaxLogic/PLL/PST/Run/).  Not trusted: the kernel checks
+# every fact it prints.
+[[lean_exe]]
+name = "pstrun"
+root = "tools.PSTRun"
 
 # PSTPaper: the paper "An Axiomatisation of Propositional Stabilisation
 # Theory" (the calculus St, its completeness for Mendler's stabilisation
