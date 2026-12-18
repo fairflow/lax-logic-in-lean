@@ -455,3 +455,23 @@ Entered at 17:34; the paper was written between about 16:30 and 17:12
   the PDF and the HTML.  No affiliations.  Version 0.2.  This reverses the
   entry of 17:34 ("the paper has no author line").
 * **Not done**: contact with M. Mendler; that is the reviewer's.
+
+## 2026-12-18, 23:44 GMT — stage 5: the results left OPEN
+
+The reviewer's words: "No leave it prove the remaining results please"
+(in answer to whether to rewrite the description of pull request 132: it
+is left as it is).
+
+The results left OPEN by the closing page and the paper, and what is done
+with each (the operator's decision; reversible at a word):
+
+| item | decision | why |
+|---|---|---|
+| decidability of schematic validity | not attempted | for ◯-free formulas it is the decidability of Medvedev's logic (Theorem 7.7 of the paper), open since the 1960s |
+| complexity of validity | the reductions and size bounds in Lean; the class on paper, OPEN in the register | Lean and Mathlib have no complexity classes |
+| a cut-free calculus and proof search for St | designed and proved in Lean; the ◯-free fragment first (CLAUDE.md rule 8) | brief-5-1.md |
+| Circuit-PLL (F&M 1997 §7.1) | after the calculus, ◯-free fragment first | a different logic; *split* fails in its ◯-free fragment (hand check, three-step timing diagram: ¬p, p, ¬p with q at the first step and r at the last) |
+| a calculus whose proofs compute bounds | after the calculus | it builds on one |
+| literature for all five | brief-5-0.md | before designs are fixed |
+
+Cost to reverse: little (an order of work).
