@@ -325,7 +325,7 @@ $`\varphi`, in order; a Boolean function checks that each is a world of a
 frame at which its member is false.  What a certificate shows is that no
 member of the normal form is true in all frames.
 
-{leanStmt Run.Refutable}
+{stmt}`Run.refutable_iff_frames`
 
 *Theorem 5.18* (Certificates).  The check of a certificate is sound for
 that property, by a proof that uses no axiom beyond propositional
@@ -333,13 +333,13 @@ extensionality and quotients; the property is the failure of validity; and
 a formula that is not valid has a certificate.  So a formula with a
 certificate has no derivation in St.  PROVED.
 
-{stmt}`Run.refutesSound`
+{stmt}`Run.refutes_sound`
 
-{stmt}`Run.refutableIff`
+{stmt}`Run.refutable_iff`
 
-{stmt}`Run.refutesComplete`
+{stmt}`Run.refutes_complete`
 
-{stmt}`Run.refutesNoDerivation`
+{stmt}`Run.refutes_noDerivation`
 
 The other side is a Boolean function that runs through the frames on the
 atoms of each member of the normal form, and no others.
@@ -349,9 +349,9 @@ and for every formula one of the two sides answers: the formula is
 derivable and the decision says so, or a certificate exists and the
 formula is not derivable.  PROVED.
 
-{stmt}`Run.fastDecision`
+{stmt}`Run.validB_iff`
 
-{stmt}`Run.oneSideAnswers`
+{stmt}`Run.one_side_answers`
 
 A program outside the logic (written in Lean, not trusted) searches the
 frames and prints the certificates; the kernel checks each one.  On a
