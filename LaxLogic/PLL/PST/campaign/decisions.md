@@ -222,3 +222,25 @@ means, the axiom policy).
   `SubTabExplore`); the pull request's check then builds the campaign's
   proofs.
 * **Cost to reverse**: little.
+
+## 2026-12-18 15:05 GMT. Stages 1 and 2 handed to agents, side by side
+
+* **Decided**: seven agents were started at 15:04, each from a written
+  brief: one for the explorer instance (`brief-1-1.md`), six for the goals
+  of Prove (`brief-2-1.md`, tasks A to F).  Each writes files of its own
+  and no others; each works in the operator's tree and commits nothing.
+  The operator builds and checks every result before anything is entered
+  PROVED.  The proofs run beside the explorer instance and before the
+  reading back, at this risk: a fault found in a statement means the proof
+  that rests on it is done again.
+* **Not taken**: agents in worktrees of their own.  A worktree of this
+  repository is cut from the main checkout's branch (`lax-proof-tools`),
+  which has none of the campaign's files, and would need a copy of the
+  build.  The reviewer's standing note of 2026-07-19 asks for isolation
+  when an agent edits files the operator is editing; here every agent
+  creates new files only, and the skill's rule 5 is followed.
+* **Not taken**: soundness and completeness before every other goal.
+  Both were proved before the campaign (`cirD_iff`), so the fourth check of
+  meaning has been run on the rules as they stand.
+* **Cost to reverse**: little (an agent can be stopped; its files are its
+  own).

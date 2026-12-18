@@ -17,6 +17,13 @@ Requests, tokens and cost: not known to the operator; not filled.
 
 | # | stage | task, in a few words | brief | began | ended | duration, as reported | tokens, as reported | result: what was kept, what was redone |
 |---|---|---|---|---|---|---|---|---|
+| 1 | 1 Adopt | the explorer instance, tests, exercises, rule table | `brief-1-1.md` | 15:04 | | | | |
+| 2 | 2 Prove | task A: `InstOfIff`, `CirNDIff`, Mendler 4.1(ii), 4.2, soundness of his second scheme | `brief-2-1.md` | 15:04 | | | | |
+| 3 | 2 Prove | task B: PST with exclusion | `brief-2-1.md` | 15:04 | | | | |
+| 4 | 2 Prove | task C: the ◯-free fragment, Mendler's conjecture | `brief-2-1.md` | 15:04 | | | | |
+| 5 | 2 Prove | task D: the finite model property | `brief-2-1.md` | 15:04 | | | | |
+| 6 | 2 Prove | task E: independence of noFail, orDist, bounded | `brief-2-1.md` | 15:04 | | | | |
+| 7 | 2 Prove | task F: independence of split, linear | `brief-2-1.md` | 15:04 | | | | |
 
 ## Time lost
 
