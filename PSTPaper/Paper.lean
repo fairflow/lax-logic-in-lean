@@ -20,6 +20,9 @@ open Verso.Genre.Manual
 open CLPPaper PaperKit.Stamp
 
 #doc (Manual) "An Axiomatisation of Propositional Stabilisation Theory" =>
+%%%
+authors := ["Matthew Fairtlough", "Michael Mendler"]
+%%%
 
 {paperStamp (number := "V") (name := "Stabilisation")}`PSTPaper/VERSION`
 

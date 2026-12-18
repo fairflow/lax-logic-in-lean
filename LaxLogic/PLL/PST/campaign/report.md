@@ -126,14 +126,15 @@ The costliest to reverse first; each is an entry of
 | St has six schemas; `CAx` keeps seven and `sixSchemas` carries every theorem across | removing *wait* from `CAx` | a stage | |
 | stage 3: the certifier certifies `Refutable` (a statement about frames), the tie to validity is a theorem of its own | an exception to the repository's certifier axiom list | a stage | |
 | the tutorial page held by a script of the campaign's own | raising the pin of `proof-tools` | little | |
-| the paper has no author line | | little | the reviewer's to settle |
+| the paper's authors: Matthew Fairtlough and Michael Mendler (the reviewer's word, 18:05) | | little | |
 
 Exceptions to the axiom policy: none.
 
 ## 5. The reviewer's
 
-* **Only the reviewer may**: decide the paper's authors and whether and
-  where it goes; contact M. Mendler about it; merge pull request 132.
+* **Only the reviewer may**: decide whether and where the paper goes;
+  contact M. Mendler about it, since he is named as an author; merge pull
+  request 132.
 * **To try, at any time**: the exercises (`Play/PST.lean`), the tutorial
   (`Play/PSTTutorial.lean`), the tutorial page (`tutorial.md`, with
   `Play/PSTExercises.lean`) and the user's guide (`users-guide.md`).

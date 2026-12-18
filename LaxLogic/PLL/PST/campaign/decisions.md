@@ -446,3 +446,12 @@ Entered at 17:34; the paper was written between about 16:30 and 17:12
   operator from here on is also Opus 5.5 (the session's model changed at
   the reviewer's word).  What a check by the operator is does not change.
 * **Cost to reverse**: little.
+
+## 2026-12-18 18:05 GMT. The paper's authors
+
+* **The reviewer's words**: "add me and Mendler as authors".
+* **Done**: `authors := ["Matthew Fairtlough", "Michael Mendler"]` in the
+  metadata of `PSTPaper/Paper.lean`; Verso prints them on the title page of
+  the PDF and the HTML.  No affiliations.  Version 0.2.  This reverses the
+  entry of 17:34 ("the paper has no author line").
+* **Not done**: contact with M. Mendler; that is the reviewer's.
