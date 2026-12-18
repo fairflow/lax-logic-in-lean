@@ -7,6 +7,7 @@ import LaxLogic.PLL.PST.Results.IndepInterp
 import LaxLogic.PLL.PST.Results.IndepModels
 import LaxLogic.PLL.PST.Results.IndepDelay
 import LaxLogic.PLL.PST.Results.Standard
+import LaxLogic.PLL.PST.Results.Examples
 
 /-!
 # PST: the results of the campaign, each stated in full
@@ -20,6 +21,9 @@ out is the named goal.  The file ends with the pins.
 
 A goal that has no theorem here is OPEN: the campaign's record
 (`campaign/statements.md`) says what was tried.
+
+Small formulas whose validity the kernel decides are in `Results/Examples.lean`
+(namespace `PLLND.PST.Examples`), imported here.
 
 Notation of the comments: `⊢_St` is `StD`, PLL with the six schemas; `CirD`,
 the calculus of `CircuitLogic.lean`, has a seventh, *wait*, and derives the
