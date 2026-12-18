@@ -233,12 +233,18 @@ globs = ["LaxLogic.PLL.SubTab.Explore", "LaxLogic.PLL.SubTab.ExploreEngine",
 # record in LaxLogic/PLL/PST/campaign/).  The semantics, the calculus and its
 # completeness are in LaxLogic/PLL/Semantics/Circuit*.lean, which the
 # `LaxLogic` root imports.  Here: `Statements`, the campaign's goals as named
-# propositions, and `Results.*`, their proofs.  Theory, within [propext,
+# propositions (`StatementsStandard`: one added in stage 2), `Clauses`, the
+# clauses of the recursive definitions as lemmas
+# (for the paper `PSTPaper/`), and `Results.*`, their proofs.  Theory, within [propext,
 # Classical.choice, Quot.sound].  An explicit list in defaultTargets, as
 # SubTab: the `LaxLogic` root module does not import these.
 [[lean_lib]]
 name = "PST"
-globs = ["LaxLogic.PLL.PST.Statements"]
+globs = ["LaxLogic.PLL.PST.Statements", "LaxLogic.PLL.PST.StatementsStandard",
+         "LaxLogic.PLL.PST.Clauses",
+         "LaxLogic.PLL.PST.Results", "LaxLogic.PLL.PST.Results.Basic",
+         "LaxLogic.PLL.PST.Results.FiniteModel", "LaxLogic.PLL.PST.Results.Exclusion",
+         "LaxLogic.PLL.PST.Results.Fragment"]
 
 # BeliefF0: the F0 free-algebra facts the Belief paper cites (faithful IPC
 # embedding, faithful PLL self-embedding), promoted 2026-11-01 as pinned
