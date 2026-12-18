@@ -17,9 +17,11 @@ every substitution instance of `φ` is valid in all circuits.
 * `not_schemValid_iff`: `φ ∉ SchemValid` iff some instance fails, which is
   decidable instance by instance; so `SchemValid` is co-r.e.
 
-The map from sets of points to up-sets in §1 is the construction behind
-Grilletti's theorem that `ML` is the logic of the finite distributive lattices
-without top element (AiML 2022).
+The map from sets of points to up-sets in §1 is the usual passage between
+Medvedev's frames of nonempty subsets and finite distributive lattices.  (An
+earlier version of this comment attributed a theorem about those lattices to
+a paper of 2022 from memory; the attribution was not confirmed, and is
+withdrawn.)
 -/
 
 open PLLFormula

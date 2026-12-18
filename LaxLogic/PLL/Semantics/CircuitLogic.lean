@@ -11,6 +11,14 @@ execution whatever.  This is validity in all circuits (`unboundedValid_iff`).
 `¬◯⊥` and `◯(φ ∨ ψ) ⊃ (◯φ ∨ ◯ψ)` of F&M 1997, Theorem 4.5.  The others carry side
 conditions, because the atoms are statements about single executions and the
 logic is not closed under substitution.
+
+`UnboundedValid` is M. Mendler's Propositional Stabilisation Theory (PST;
+"Characterising combinational timing analyses in intuitionistic modal logic",
+Logic J. IGPL 8(6), 2000, §2.2) without the exclusion axiom
+`¬(a = 1 ∧ a = 0)` that his reading of the atoms adds; Mendler leaves an
+axiomatisation open (§5).  With the exclusion axiom: `PLLND.PST.pstComplete`
+(`LaxLogic/PLL/PST/Results.lean`).  One of the seven schemas, *wait*, is
+derivable from *bounded* (`PLLND.PST.Wait.waitDerivable`).
 -/
 
 open PLLFormula

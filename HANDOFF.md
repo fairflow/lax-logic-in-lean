@@ -5793,3 +5793,55 @@ CONDITIONAL on cited theorems that are not in Lean:
 OPEN: whether the seven schemas are independent; the complexity of
 `UnboundedValid` (the procedure runs through all pairs of sets of subsets of the
 atoms); an explicit infinite axiomatisation of `SchemValid`, if `ML` has one.
+
+## 2026-12-18 — the PST campaign: St axiomatised, independent, decided with certificates; the paper
+
+Branch `medvedev-circuits` (pull request 132).  The command
+`/calculus-campaign` on the logic of all circuits with unbounded delays, and
+a paper in the style of Fairtlough and Mendler 1997.  The record is
+`LaxLogic/PLL/PST/campaign/`; read `report.md` (the closing page) first.
+
+**The logic.**  `UnboundedValid` is M. Mendler's Propositional Stabilisation
+Theory (Logic J. IGPL 8(6), 2000) without his exclusion axiom.  The
+calculus of the paper, St, is `LaxND` with six axiom schemas (`StD`,
+`PST/StatementsSix.lean`): the seventh schema of 2026-12-17, *wait*, is
+derivable from *bounded*.
+
+PROVED (statements in `PST/Statements*.lean` committed before their proofs,
+theorems joined in `PST/Results.lean`, every one in
+`campaign/statements.md` with its axioms): completeness of St
+(`stComplete`); PST with exclusion axiomatised (`pstComplete`,
+`pstCompleteInjective`; Mendler asks for this in his §5); the ◯-free
+fragment axiomatised over IPC and Mendler's conjecture (`fragmentComplete`,
+`mendlerConjecture`); Mendler's Theorem 4.10 (`mendlerStandard`); the finite
+model property; his Propositions 4.1 and 4.2; each of the six schemas
+independent of the others, and *wait* not (`independenceClassified`,
+`waitNotIndependent`, REFUTED form of the first statement).
+
+**The explorer.**  St as an instance of proof-tools' explorer: the tactic
+`pst` (library `PSTExplore`), `Play/PST.lean`, and a tutorial page held to
+100 pins by `scripts/pst-tutorial-pins.py` (`campaign/tutorial.md`, 20
+exercises in `Play/PSTExercises.lean`, solutions in
+`PST/TutorialTest.lean`), with a user's guide.
+
+**What runs** (library `PSTRun`, `PST/Run/`): a certifier of countermodels
+`Run.no` within `[propext, Quot.sound]`, a decision `Run.validB` that the
+kernel runs, and the theorem that one of the two always answers
+(`oneSideAnswers`).  The producer is `pstrun` (`tools/PSTRun.lean`, core
+Lean).  Frontier: `campaign/measurements.md`.
+
+**The paper**: `PSTPaper/`, "An Axiomatisation of Propositional
+Stabilisation Theory", by Matthew Fairtlough and Michael Mendler (authors at
+Matthew's word), version 0.2, built with `scripts/pst-paper.sh`.  Contact
+with Mendler is Matthew's.
+
+**Axioms.**  `collectAxioms` can under-report from Lean v4.30 (lean4 issue
+15226).  An independent walk without a cache agreed with it on every
+constant of `LaxLogic.PLL.PST.*` (1704), `LaxLogic.PLL.Semantics.*` (772)
+and `LaxLogic.PLL.Syntax.FinsetKit` (55).
+
+**Open**: a cut-free calculus and proof search for St; the complexity of
+validity; a proof system that computes bounds.  Not goals of the campaign.
+
+The session paused at 17:56 when Fable credits ran out and resumed on Opus
+5.5; `campaign/PAUSED.md` is the note of that pause, now historical.

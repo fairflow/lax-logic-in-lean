@@ -12,3 +12,6 @@ import LaxLogic.PLL.Semantics.CircuitSchematicFrames
 import LaxLogic.PLL.PST.Statements
 import LaxLogic.PLL.PST.Clauses
 import LaxLogic.PLL.PST.Results
+import LaxLogic.PLL.PST.Run.Complete
+import LaxLogic.PLL.PST.Run.Decide
+import LaxLogic.PLL.PST.Run.Facts

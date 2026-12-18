@@ -315,6 +315,55 @@ everywhere.  PROVED.
 
 {leanStmt finiteModelProperty}
 
+# Certificates against validity
+
+The procedure of Theorem 5.15 is too slow for the kernel beyond small
+formulas.  A second decision, with a certificate for each answer, is
+faster.  A _certificate_ for a formula $`\varphi` is a list of worlds of
+frames, written as finite data, one for each member of the normal form of
+$`\varphi`, in order; a Boolean function checks that each is a world of a
+frame at which its member is false.  What a certificate shows is that no
+member of the normal form is true in all frames.
+
+{leanStmt Run.Refutable}
+
+*Theorem 5.18* (Certificates).  The check of a certificate is sound for
+that property, by a proof that uses no axiom beyond propositional
+extensionality and quotients; the property is the failure of validity; and
+a formula that is not valid has a certificate.  So a formula with a
+certificate has no derivation in St.  PROVED.
+
+{stmt}`Run.refutesSound`
+
+{stmt}`Run.refutableIff`
+
+{stmt}`Run.refutesComplete`
+
+{stmt}`Run.refutesNoDerivation`
+
+The other side is a Boolean function that runs through the frames on the
+atoms of each member of the normal form, and no others.
+
+*Theorem 5.19* (A decision that the kernel runs).  It decides validity,
+and for every formula one of the two sides answers: the formula is
+derivable and the decision says so, or a certificate exists and the
+formula is not derivable.  PROVED.
+
+{stmt}`Run.fastDecision`
+
+{stmt}`Run.oneSideAnswers`
+
+A program outside the logic (written in Lean, not trusted) searches the
+frames and prints the certificates; the kernel checks each one.  On a
+corpus of fifty formulas, twenty-eight valid and twenty-two not, every
+answer is a theorem.  The kernel runs the decision on formulas of up to
+three atoms, and not on four within eight gigabytes of memory; it checks
+certificates of up to four thousand worlds, in time linear in their size.
+For instance, the one world of the frame of states $`\emptyset \subset \{p\}`
+in which $`\emptyset` is running refutes $`\bigcirc p \twoheadrightarrow p`:
+
+{stmt}`Run.Corpus.exSomehowElim_refutable`
+
 # Supporting declarations
 
 {lemmaTable nf_ne nf_orFree nf_atoms Tr.mono exists_avoids World.cases World.linear World.running_or_waiting World.imp_counter drop_std flat_total can_isFrame exists_running exists_waiting truth_running truth_waiting force_iff_tr frameCircuit_represents trueIn_of_force exists_derivable cirD_iff unboundedValid_iff_universal unboundedValid_iff_frames Circuits.disjunction_property somehowAdmissible canonicalModel Examples.notValidSomehowElim Examples.notValidStd Examples.validNotNotStd Examples.notValidSomehowImp Examples.notValidEM Examples.notValidWEM Examples.notValidLinear}

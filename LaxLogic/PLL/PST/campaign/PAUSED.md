@@ -1,5 +1,9 @@
 # PST campaign: paused, 2026-12-18 17:56 GMT
 
+**Resolved, 18:22 GMT**: resumed at 17:59 on Opus 5.5; stage 3 finished,
+checked and committed (`3d0990f7`).  This note is kept as the record of the
+pause.
+
 Paused at the reviewer's word ("Please pause your agents as we are about to
 run out of Fable credits").  The agent of stage 3 (`brief-3-1.md`) was
 stopped at 17:56, about 28 minutes into its task, before it reported.

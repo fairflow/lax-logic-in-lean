@@ -129,7 +129,9 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   is (Corollary 5.16).  St has the finite model property: for each finite
   set of atoms there is one finite constraint model in which the formulas
   on those atoms that are forced at every world are exactly the valid ones
-  (Theorem 5.17).
+  (Theorem 5.17).  Each answer of a second decision carries a certificate that the
+  kernel checks: a world of a frame for each member of the normal form when
+  the formula is not valid (Theorems 5.18 and 5.19).
 * _PST_ (Section 6).  The formulas valid under a reading are those
   derivable in St from hypotheses that the reading determines; for
   Mendler's reading these are the axioms $`\lnot(a = 1 \land a = 0)`
@@ -200,6 +202,10 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
 * * The finite model property, with one model for each finite set of atoms
   * PROVED
   * {pinsOf}`canonicalModel finiteModelProperty`
+  * 5
+* * A formula that is not valid has a certificate that the kernel checks; one of the two sides always answers
+  * PROVED
+  * {pinsOf}`Run.refutesSound Run.refutableIff Run.fastDecision Run.oneSideAnswers`
   * 5
 * * PST is St with the axioms $`\lnot(a = 1 \land a = 0)`
   * PROVED
