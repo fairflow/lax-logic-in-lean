@@ -244,3 +244,188 @@ means, the axiom policy).
   meaning has been run on the rules as they stand.
 * **Cost to reverse**: little (an agent can be stopped; its files are its
   own).
+
+## 2026-12-18 17:34 GMT. Entered afterwards: stage 2, goals added
+
+Entered at 17:34 from the commits and the session's record; the decisions
+were taken between 15:42 and 16:30.
+
+* **Decided, 15:42** (commit `fa20ac9f`): Mendler's Theorem 4.10,
+  `S(PST-I) = MV`, is a goal (`MendlerStandard`,
+  `StatementsStandard.lean`), stated under a reading with constants for
+  infinitely many signals.  *Why*: the literature search of the morning
+  found that the standard part of the fragment is Mendler's theorem, and
+  the paper has to credit it and prove it anew.  *Cost to reverse*: little.
+* **Decided, 15:54** (commit `26259939`): the calculus of the paper, St,
+  has six schemas.  The cold reader of the statements and the agent of task
+  F each found that every instance of *wait* is derivable in PLL from
+  instances of *bounded*.  So `Independent .wait` is REFUTED, and four
+  statements were added (`StatementsSix.lean`): `WaitDerivable`,
+  `SixSchemas`, `StComplete`, `IndependenceClassified`.
+  *Not taken*: removing *wait* from `CAx`.  The modules of 2026-12-17 and
+  every proof of stage 2 are stated for `CAx` with seven schemas;
+  `sixSchemas : StD Γ φ ↔ CirD Γ φ` carries every theorem across.
+  *Cost to reverse*: a stage (the paper is written for St).
+* **Decided, 15:55**: independence of *delay* (task H, `brief-2-3.md`) by
+  the model the cold reader proposed, checked by hand by the operator
+  before the brief was written.  *Cost to reverse*: little.
+* **Decided, 16:17 to 16:30**: for the paper, the theorems of stage 2 are
+  joined in `Results.lean` under the names of their statements, with the
+  consequences the paper states (`boundedSound`, `validForOr`,
+  `validForSomehow`, `conservative`, `mendlerSchemes`) and a file of
+  examples (`Results/Examples.lean`).  Formula (4) of Fairtlough and
+  Mendler 2003 was predicted by the operator not to be valid; it is valid
+  and derivable (`fm4Derivable`), and is not derivable without *delay*
+  (`fm4NeedsDelay`).  The wrong prediction is in `statements.md`.
+
+## 2026-12-18 17:34 GMT. Entered afterwards: the paper
+
+Entered at 17:34; the paper was written between about 16:30 and 17:12
+(commit `f24e62c9`) and its PDF, version 0.1, sent to the reviewer at 17:14.
+
+* **Decided**: title "An Axiomatisation of Propositional Stabilisation
+  Theory"; the library `PSTPaper`, built by `scripts/pst-paper.sh` with the
+  kit of the repository's other papers (skill `verso-paper`); eleven
+  sections in the order of Fairtlough and Mendler 1997 (semantics, calculus,
+  soundness, completeness and decidability, then the theory with exclusion,
+  the fragment, independence, special classes, related work); every
+  displayed statement printed from the compiled declaration, each result
+  marked PROVED with its declaration and its axioms.
+* **Decided**: the paper has no author line and no acknowledgements.  The
+  kit prints none for any paper of the repository; who the authors are is
+  the reviewer's to settle.  *Cost to reverse*: little.
+* **Decided: what is cited, and on what basis.**
+  * Read, and cited by the numbering of the copy read: Fairtlough and
+    Mendler 1997 (the preprint); Mendler 2000, Logic Journal of the IGPL
+    (the author's preliminary version); Fairtlough and Mendler 2003 (the
+    preprint).  The journals' numbering was not compared.
+  * Mendler 2000, Formal Methods in System Design: cited for the
+    companion analysis; read in part.
+  * Maksimova, Skvortsov and Shehtman 1979 (Medvedev's logic has no finite
+    axiomatisation): cited as a theorem of the literature and used as a
+    hypothesis; not mechanised, and the paper says so.
+  * Punčochář 2016 and 2019, Ferguson and Punčochář 2023: could not be
+    got; the one sentence about them rests on bibliographic data.
+  * Pawlowski 2026 and Almeida and Knudstorp 2026 (preprints on the
+    undecidability of Medvedev's logic): from the arXiv listings only;
+    not read.  The title of the first is as the listing has it.
+  * Miglioli et al. 1989: not read; cited for the logic it names.
+  * Not cited: the docstring of `CircuitSchematic.lean`, written on
+    2026-12-17, attributes to Grilletti (AiML 2022) the theorem that
+    Medvedev's logic is the logic of the finite distributive lattices
+    without top element.  The attribution was written from memory and was
+    not confirmed in the literature search of 2026-12-18.  The paper does
+    not make it; the docstring is to be corrected (a comment).
+  Two sentences of the paper compare definitions and are not mechanised:
+  that support in inquisitive logic is forcing in the frames of Section 7,
+  and that the axioms of iLC-h are theorems of St.
+* **Decided: changes to shared files of the paper kit**, each without
+  effect on the other papers unless they use it: `PaperKit/Math.lean` (a
+  notation case `"pst"`; script capitals set with `\mathcal`; braces round
+  the atom of a stable signal, which TeX refused without),
+  `PaperKit/Blocks.lean`, `CLPPaper/Cite.lean` (a command `#cite_suffix`
+  for two works of one author in a year; a role `{ncite}` for a citation
+  without parentheses), `scripts/verso-tex-pdf.sh` (four script capitals in
+  the glyph fallback), `docs/references.bib` (fifteen entries, by
+  `scripts/bib-sync.py`).  *Cost to reverse*: little.
+* **The first build's faults**, found by reading the draft: four TeX
+  errors (a double subscript) and eighteen missing glyphs (script capitals
+  in code lines); two works printed as "Mendler (2000)"; citations in
+  nested parentheses; an abstract that said all results are mechanised.
+  All repaired before version 0.1.
+
+## 2026-12-18 17:34 GMT. Stage 1 checked; two libraries; the package's build
+
+* **Decided, 17:14 to 17:23**: the explorer instance of the agent of stage
+  1 is kept whole, after the operator's check (`cost-log.md`, agent 1).
+  It is the library `PSTExplore`; stage 3 is `PSTRun`; neither is a default
+  target.  The executable `pstrun` is the producer of stage 3.
+* **Recorded**: the agent found the build products of the package
+  `proof-tools` under `.lake/packages/proof-tools/.lake/build/` out of
+  date and rebuilt them (`lake build ProofTools.Explore
+  ProofTools.Audit.Rules ProofTools.Audit.Slime`, then `ProofTools.Audit
+  LeanCertify`).  No source of the package was touched (its commit is
+  `3fa25c0`, as pinned).  It reports `LaxLogic.PLL.SubTab.Explore`, another
+  campaign's module, as out of date in this checkout: not rebuilt, not
+  ours.
+* **Recorded**: the examples of the explorer are in the namespace
+  `PLLND.PST.Examples`, which `Results/Examples.lean` also uses.  The two
+  files declare different names; a clash would be an error at the first
+  file that imports both.
+
+## 2026-12-18 17:34 GMT. Stage 3: what runs, what is certified, and at what level
+
+* **Decided** (statements committed 17:23, `12db55cb`): the "no" side is a
+  certificate against validity, a world of a frame for each member of the
+  normal form, with the Boolean check `refutes`
+  (`LaxLogic/PLL/PST/RunStatements.lean`).  The "yes" side is a Boolean
+  decision of validity over the frames only (`FastDecision validB`), run by
+  the kernel.  Derivations stay checkable through the explorer's
+  certifier, and have no producer: there is no proof search for St.
+* **Decided: the certifier certifies a statement about frames**,
+  `Refutable φ` (no member of the normal form is true in all frames), and
+  not "φ is not valid" or "φ has no derivation".  *Why*: `lean-certify`
+  holds every `Certifier` to the list `Harness.config.axioms`, which in
+  this repository is `[propext, Quot.sound]`, and the one `Harness.config`
+  is in another campaign's file.  The passage from frames to validity is
+  the completeness theorem, which uses `Classical.choice`; it is a theorem
+  of its own (R2), outside the certifier.  *Not taken*: an exception for
+  this certifier in the repository's configuration (it would weaken a
+  shared gate); the library's `engine`, which wants a certifier against
+  derivability.  *Cost to reverse*: a stage.
+* **Decided: the check is built with `toFin` and `finDecEq`** of
+  `LaxLogic/PLL/Syntax/FinsetKit.lean`.  Measured at 17:20: the first
+  form, with Mathlib's `List.toFinset`, had `Classical.choice` among the
+  axioms of the *definition* of the check; with the kit's conversions the
+  check, `Refutable` and the six statements are within `[propext,
+  Quot.sound]`.  The kernel checks a certificate on a chain of four states
+  over three atoms at once.
+* **Decided: the level** (in the sense of the method's `certify.md` §3) is
+  3 for validity: one of the two sides always answers (R6).  For
+  derivations it is 1.
+* **Decided: the producer is a program of its own in core Lean**
+  (`tools/PSTRun.lean`), which imports nothing of the library: every
+  module of the library imports Mathlib, and an executable linked against
+  Mathlib is not wanted.  It has its own copy of the normal form; what it
+  gets wrong the kernel refuses.
+
+## 2026-12-18 17:34 GMT. Stages 3 and 4 handed to agents; the tutorial's pins
+
+* **Decided, 17:28**: stage 3 to one agent (`brief-3-1.md`), stage 4 (the
+  tutorial, its page, the exercises, the user's guide) to another
+  (`brief-4-1.md`), side by side, each with files of its own; the look at
+  the machine before each was started showed no build running and 70% of
+  memory free.  The tutorial page's section on stage 3 is the operator's,
+  written when stage 3 is checked.
+* **Decided: the tutorial page's pins are held by a script of the
+  campaign's own.**  The method's pinned format uses
+  `scripts/tutorial_pins.py` and the command `#statement`
+  (`ProofTools/Audit/Statement.lean`).  The commit of `proof-tools` pinned
+  in this repository (`3fa25c0`) has neither, and the newer `#statement`
+  needs `Certify.axiomsOf`, which that commit also lacks.  The library is
+  not changed and its pin is not raised by this campaign.  The stand-in:
+  each quoted output is a `#guard_msgs` test with a label in a module of
+  the library, and `scripts/pst-tutorial-pins.py` writes the page's blocks
+  from those tests and checks that they agree.  *Cost to reverse*: little
+  (when the pin is raised, the page can be taken over by the library's
+  script).
+
+## 2026-12-18 17:34 GMT. The axioms: an independent walk
+
+* **Recorded**: every pin of the campaign is computed by Lean's
+  `collectAxioms` (through `#axioms_within`, `#axioms_within_file`,
+  `#print axioms`).  From Lean v4.30 on that function can report too few
+  axioms for a declaration (lean4 issue 15226: a per-module cache of
+  axioms that can be incomplete for an imported inductive type).  The
+  repository's toolchain is v4.31.0.  A narrow pin (`[propext]`, or
+  `[propext, Quot.sound]`) could in principle be wrong.
+* **Checked, 17:30 to 17:32**: an independent walk over the environment,
+  with no cache and an inductive block taken as one unit (the audit
+  command written for the repository on 2026-11-29, run from a scratch
+  file), against `collectAxioms`, for every constant declared in the
+  modules `LaxLogic.PLL.PST.*` (1166 constants: the statements, the
+  results, the explorer's theory and examples, the statements of stage 3),
+  `LaxLogic.PLL.Semantics.*` (772) and `LaxLogic.PLL.Syntax.FinsetKit`
+  (55).  Result: the two agree on every constant; no declaration is within
+  `[propext, Quot.sound]` by `collectAxioms` and outside it by the walk.
+  To be run again on the modules of stage 3 when they are checked.

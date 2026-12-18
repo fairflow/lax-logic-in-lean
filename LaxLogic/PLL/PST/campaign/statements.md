@@ -6,13 +6,29 @@ file), **REFUTED** (the negation is proved, or a countermodel is checked by
 the kernel), **OPEN** (everything else; in Lean as a named proposition, never
 as a theorem with `sorry`).
 
-The statements of the campaign are the named propositions of
-`LaxLogic/PLL/PST/Statements.lean`, committed before any proof.  What was
-proved before the campaign is in `record.md` §5 and is not repeated here.
+Brought up to date on 2026-12-18 after 17:32 GMT, at commit `12db55cb` of
+the campaign's branch; the entries of S3 (stage 3) were entered before their
+proofs and are OPEN until the operator has checked them.
+
+The statements are named propositions, each committed before its proof:
+`LaxLogic/PLL/PST/Statements.lean` (the first act's goals),
+`StatementsStandard.lean` and `StatementsSix.lean` (added in stage 2),
+`RunStatements.lean` (stage 3).  The proofs are joined in
+`LaxLogic/PLL/PST/Results.lean`, one theorem for each statement, each with
+its pin (`#axioms_within`).  What was proved before the campaign is in
+`record.md` §5 and is not repeated here.
 
 The axiom policy: theory files within `[propext, Classical.choice,
-Quot.sound]`; the explorer's core within `[propext, Quot.sound]`; no
-`native_decide` (`decisions.md`, 14:51).
+Quot.sound]`; the explorer's core and the certifier of stage 3 within
+`[propext, Quot.sound]`; no `native_decide` (`decisions.md`, 14:51).  The
+axioms given below are those `#axioms_within` allows and `#print axioms`
+printed.  Both rest on Lean's `collectAxioms`, which can report too few
+axioms from Lean v4.30 on (lean4 issue 15226); on 2026-12-18 an independent
+walk over the environment, with no cache and an inductive block taken as
+one unit, gave the same axioms as `collectAxioms` for every constant of the
+modules `LaxLogic.PLL.PST.*` (1166 constants), `LaxLogic.PLL.Semantics.*`
+(772) and `LaxLogic.PLL.Syntax.FinsetKit` (55): no difference
+(`decisions.md`, 17:32).
 
 Notation: `↠` implication, `◯` the modality, `¬A` is `A ↠ ⊥`; `std C := ¬¬C ↠
 ◯C`; `[X | Y] D := (X ↠ D) ↠ ((Y ↠ D) ↠ D)`.  ∨-free: no `∨`.  Flat: no `∨`,
@@ -24,37 +40,44 @@ check.
 
 ## Definitions the statements are about
 
-Read these first: no tool checks that they say what is meant.
+Read these first: no tool checks that they say what is meant.  "Read back"
+is the cold reader's report, `readback.md`, with the operator's comparison
+at its end.
 
 | definition | Lean name, file | the source's item | read back |
 |---|---|---|---|
-| formulas | `PLLFormula`, `LaxLogic/PLL/Syntax/Formula.lean` | Mendler §2.1, without `true` and with named atoms | not yet |
+| formulas | `PLLFormula`, `LaxLogic/PLL/Syntax/Formula.lean` | Mendler 2000, §2.1, without `true` and with named atoms | yes; no difference |
 | judgments | a list of formulas and a formula | none | |
-| the family of rules | `CirND`, with `Schema`, `InstOf`, `Statements.lean` | none: designed | not yet |
-| the calculus the theorems are about | `CAx`, `CirD`, `LaxLogic/PLL/Semantics/CircuitLogic.lean` | none: designed | not yet |
-| executions, readings, solutions | `Exec`, `shift`, `Reading`, `LSol`, `LSolves`, `Circuits.lean`, `CircuitsLax.lean` | Mendler §2.2 | not yet |
-| validity | `UnboundedValid`, `CircuitLogic.lean`; `ValidFor`, `Statements.lean` | Mendler: `φ ∈ PST` | not yet |
-| what a reading says of its atoms | `Excl`, `Same`, `Statements.lean` | Mendler: `¬(a = 1 ∧ a = 0)` | not yet |
-| the ◯-free schemes | `IAx`, `MAx`, `IpcD`, `Statements.lean`; `IPLND`, `LaxLogic/PLL/ND/NDCore.lean` | Mendler §4.3 | not yet |
-| constraint models, forcing | `ConstraintModel`, `force`, `LaxLogic/PLL/Semantics/Kripke.lean` | 1997 paper, §3 | not yet |
-| frames, truth at a world | `Tr`, `IsFrame`, `TrueIn`, `CircuitFrames.lean` | none | not yet |
-| the finite model | `canonVal`, `canonModel`, `Statements.lean`; `upModel`, `CircuitSchematicFrames.lean` | none | not yet |
+| the family of rules | `CirND`, with `Schema`, `InstOf`, `Statements.lean` | none: designed | yes; `InstOf` and `CAx` agree constructor by constructor |
+| the calculus the theorems are about | `CAx`, `CirD`, `LaxLogic/PLL/Semantics/CircuitLogic.lean`; `StD`, `StatementsSix.lean` | none: designed | `CAx`, `CirD` yes; `StD` not read back |
+| executions, readings, solutions | `Exec`, `shift`, `Reading`, `LSol`, `LSolves`, `Circuits.lean`, `CircuitsLax.lean` | Mendler 2000, §2.2 | yes; no difference |
+| validity | `UnboundedValid`, `CircuitLogic.lean`; `ValidFor`, `Statements.lean` | Mendler 2000: `φ ∈ PST` | yes; no difference |
+| what a reading says of its atoms | `Excl`, `Same`, `Statements.lean` | Mendler 2000: `¬(a = 1 ∧ a = 0)` | yes; the reader shows that `Same` is needed when the reading is not injective |
+| the ◯-free schemes | `IAx`, `MAx`, `IpcD`, `Statements.lean`; `IPLND`, `LaxLogic/PLL/ND/NDCore.lean` | Mendler 2000, §4.3 | yes; no difference |
+| constraint models, forcing | `ConstraintModel`, `force`, `LaxLogic/PLL/Semantics/Kripke.lean` | Fairtlough and Mendler 1997, §3 | yes; no difference |
+| frames, truth at a world | `Tr`, `IsFrame`, `TrueIn`, `CircuitFrames.lean` | none | yes; no difference |
+| the finite model | `canonVal`, `canonModel`, `Statements.lean`; `upModel`, `CircuitSchematicFrames.lean` | none | yes; no difference |
+| Medvedev's logic, the standard part | `FiniteProblemValid`, `LaxLogic/PLL/Semantics/Circuits.lean`; `ManySignals`, `StandardFor`, `StatementsStandard.lean` | Mendler 2000, §4.3, Theorem 4.10 | not read back |
+| a certificate against validity | `Point`, `Point.refutes`, `refutes`, `Refutable`, `RunStatements.lean` | none | not read back (no item of a source) |
 
 ## The statements
 
 ### S1. The soundness of the moves
 
-    PST.SoundT CirJ          (where a move applies and its premises have derivations in CirND, so has its conclusion)
+    soundND : sys.SoundT CirJ.ND
 
-`soundND`, `LaxLogic/PLL/PST/Explore.lean`.  Source: none.  Status: OPEN
-(stage 1).
+where a move applies at a judgment and each of its premises has a derivation
+in the family `CirND`, so has the judgment.  `LaxLogic/PLL/PST/Explore.lean`.
+Source: none.  Status: **PROVED**, `[propext]`.
 
 ### S2. Every derivation of the family is a derivation of the proof system
 
-    CirND Γ φ → Nonempty (Der PST ⟨Γ, φ⟩)
+    famToDer : ∀ {Γ φ}, CirND Γ φ → Nonempty (Explore.Der sys ⟨Γ, φ⟩)
 
-`famToDer`, `LaxLogic/PLL/PST/Explore.lean`.  Source: none.  Status: OPEN
-(stage 1).
+`LaxLogic/PLL/PST/Explore.lean`, with the two round trips `mapOut_toDer` and
+`toDer_mapOut` (the passage between a derivation of the explorer and a
+derivation of the family is a bijection).  Source: none.  Status:
+**PROVED**, `[propext]`.
 
 ### G1. The schemas by name are the axioms; the family is the calculus
 
@@ -62,7 +85,7 @@ Read these first: no tool checks that they say what is meant.
     CirNDIff  :  ∀ Γ φ, Nonempty (CirND Γ φ) ↔ CirD {χ | χ ∈ Γ} φ
 
 Source: none.  Screened: by inspection, constructor against constructor.
-Status: OPEN.
+Status: **PROVED**: `instOfIff`, no axioms; `cirNDIff`, `[propext]`.
 
 ### G2. PST is axiomatised
 
@@ -81,7 +104,9 @@ future work; no theorem to compare with.  Screened: at the reading `pos`
 (each atom its own signal) the statement is `cirD_iff` with
 `unboundedValid_iff_universal`.  With `E := ¬(p ∧ q)`, by `decide`:
 `E ↠ (¬¬p ↠ ¬q)` valid; `E ↠ [¬p | ¬q] r` valid; `E ↠ ¬p ∨ ¬q` not valid;
-`[¬p | ¬q] r` not valid.  All four as predicted.  Status: OPEN.
+`[¬p | ¬q] r` not valid.  All four as predicted.  Status: **PROVED**:
+`pstComplete`, `pstCompleteInjective`, `[propext, Classical.choice,
+Quot.sound]`.
 
 ### G3. The ◯-free fragment
 
@@ -112,7 +137,11 @@ translation is the identity on a ◯-free formula), and: `lin` with `◯` inside
 `φ` and `γ` an atom, valid; `lin` with `φ := std r`, `γ := std q`, not valid
 (so flatness of `γ` is needed once `φ` is not flat); `kp` with `γ := ¬p`,
 valid; `lin` with `γ := (p ↠ q) ∨ (q ↠ p)`, not valid.  All as predicted.
-Status: OPEN.
+Status: **PROVED**: `fragmentComplete`, `fragmentCompleteFor`,
+`mendlerLinSound`, `mendlerConjecture`, each `[propext, Classical.choice,
+Quot.sound]`; with them `conservative` (St is conservative over the ◯-free
+calculus) and `mendlerSchemes`, `mendlerLinDerivable` (the two schemes of
+Mendler and the two of `IAx` derive each other), `[propext, Quot.sound]`.
 
 ### G4. The finite model property
 
@@ -123,19 +152,28 @@ Status: OPEN.
         ∃ M : ConstraintModel, Finite M.W ∧
           (∀ ψ, UnboundedValid ψ → ∀ w, M.force w ψ) ∧ ∃ w, ¬ M.force w φ
 
-Source: none for this logic; the form is that of the 1997 paper's Theorem
-4.6.  Screened: by the argument from `IsTruth.force_iff` at the identity
-substitution, `exists_derivable` and `frameValid_of_proper`, all PROVED; no
-cell.  Status: OPEN.
+Source: none for this logic; the form is that of Theorem 4.6 of Fairtlough
+and Mendler 1997.  Screened: by the argument from `IsTruth.force_iff` at the
+identity substitution, `exists_derivable` and `frameValid_of_proper`; no
+cell.  Status: **PROVED**: `canonicalModel`, `finiteModelProperty`,
+`[propext, Classical.choice, Quot.sound]`.
 
-### G5. Mendler's Propositions 4.1(ii) and 4.2
+### G5. Mendler's Propositions 4.1 and 4.2
 
     SomehowAdmissible :  ∀ φ, UnboundedValid (◯φ) → UnboundedValid φ
     SomehowNotNot     :  ∀ φ, CirD ∅ (◯φ ↠ ¬¬φ)
     ClassicalCollapse :  ∀ φ, CirD {¬¬φ ↠ φ} (◯φ ↠ φ)
 
 Source: Mendler 2000, Proposition 4.1(ii); Proposition 4.2 and the sentence
-after it.  Screened: `◯(p ∨ q) ↠ ¬¬(p ∨ q)` valid, by `decide`.  Status: OPEN.
+after it.  Screened: `◯(p ∨ q) ↠ ¬¬(p ∨ q)` valid, by `decide`.  Status:
+**PROVED**: `somehowAdmissible`, `[propext, Quot.sound]`; `somehowNotNot`,
+`classicalCollapse`, `[propext]`.  Added in stage 2, for an arbitrary
+reading (Proposition 4.1 as Mendler states it, for PST): `validForOr`, no
+axioms (the disjunction property of `ValidFor lit`), and `validForSomehow`,
+`[propext, Quot.sound]`; with `validForIffCircuits` (validity under a
+reading is validity in every circuit), and `validForIff` and `pstLocal`
+(validity under a reading is the validity, and the derivability, of one
+formula with finitely many hypotheses), three axioms.
 
 ### G6. Independence
 
@@ -145,36 +183,142 @@ after it.  Screened: `◯(p ∨ q) ↠ ¬¬(p ∨ q)` valid, by `decide`.  Statu
 where `DerivableWithout s φ` is: `φ` has a `LaxND` derivation from a list of
 instances of the schemas other than `s`.
 
-| | statement | the argument in hand | screened | status |
+| | statement | how it was proved | the instance | status |
 |---|---|---|---|---|
-| G6.1 | `Independent .noFail` | read `◯φ` as `⊥ ↠ ⊥`: the other six schemas become derivable in IPC with *split* and *linear*, `¬◯⊥` becomes `¬⊤` | | OPEN |
-| G6.2 | `Independent .orDist` | read `◯φ` as `¬¬φ` | `¬¬(p ∨ q) ↠ ¬¬p ∨ ¬¬q` not valid, by `decide` | OPEN |
-| G6.3 | `Independent .bounded` | erase `◯` | `((¬¬p ↠ p) ↠ (¬¬p ↠ p)) ↠ (¬¬p ↠ p)` not valid, by `decide` | OPEN |
-| G6.4 | `Independent .split` | truth at each world of a frame, in place of truth of a disjunct of the normal form | the instance `(std s ↠ s ∨ std t) ↠ (std s ↠ s) ∨ (std s ↠ std t)` is valid and is false at the waiting world `∅` of the frame `𝒞 = {∅, {s}, {s,t}}`, `ℰ = {∅, {s}}`, by `decide` | OPEN |
-| G6.5 | `Independent .linear` | the five up-sets of the four-point frame with one top and two incomparable points below it, every point running | on paper only | OPEN |
-| G6.6 | `Independent .delay` | none | | OPEN, no argument either way |
-| G6.7 | `Independent .wait` | none; a first attempt at a countermodel on a chain with a delayed point failed (∨-free formulas do not separate such a point from the two points above it) | | OPEN, no argument either way |
+| G6.1 | `Independent .noFail` | read `◯X` as `⊥ ↠ ⊥` (`Results/IndepInterp.lean`) | `¬◯⊥` | PROVED, `noFailIndependent` |
+| G6.2 | `Independent .orDist` | read `◯X` as `¬¬X` | `◯(p ∨ q) ↠ ◯p ∨ ◯q` | PROVED, `orDistIndependent` |
+| G6.3 | `Independent .bounded` | erase `◯` | `(std p ↠ δ) ↠ δ`, `δ := ¬¬p ↠ p` | PROVED, `boundedIndependent` |
+| G6.4 | `Independent .split` | truth at each world of a frame is closed under the rules and holds of the other schemas (`Results/IndepModels.lean`) | `(std s ↠ s ∨ std t) ↠ (std s ↠ s) ∨ (std s ↠ std t)`, false at the waiting world `∅` of `𝒞 = {∅, {s}, {s,t}}`, `ℰ = {∅, {s}}` | PROVED, `splitIndependent` |
+| G6.5 | `Independent .linear` | a constraint model on the five nonempty up-sets of the order `r < m₁, m₂ < t` | `[p ↠ q | q ↠ p] s` | PROVED, `linearIndependent` |
+| G6.6 | `Independent .delay` | a constraint model on the twelve nonempty up-sets of seven points, four running and three waiting; the model was proposed by the cold reader of the statements (`Results/IndepDelay.lean`) | `α := p`, `β := q`, `D := ◯r` | PROVED, `delayIndependent` |
+| G6.7 | `Independent .wait` | | | **REFUTED**: see below |
 
+Each PROVED entry is within `[propext, Classical.choice, Quot.sound]`.
 Source: none.
+
+### G7. Six schemas (added in stage 2, `StatementsSix.lean`)
+
+    WaitDerivable :
+      ∀ χ, InstOf .wait χ →
+        ∃ Δ, (∀ χ' ∈ Δ, InstOf .bounded χ') ∧ Nonempty (LaxND Δ χ)
+    SixSchemas :  ∀ Γ φ, StD Γ φ ↔ CirD Γ φ
+    StComplete :  ∀ φ, StD ∅ φ ↔ UnboundedValid φ
+    IndependenceClassified :  ∀ s : Schema, Independent s ↔ s ≠ .wait
+
+where `StD Γ φ` is: `φ` has a `LaxND` derivation from members of `Γ` and
+instances of the six schemas other than *wait*.  Source: none; the cold
+reader's derivation of *wait* from *bounded* (`readback.md`, 3.3).
+Screened: the reader's derivation, checked by hand before it was built.
+Status: **PROVED**: `waitDerivable`, `sixSchemas`, `[propext]`; `stComplete`,
+`independenceClassified`, three axioms.  With them `boundedSound` (the schema
+*bounded* is valid for every `C`, not only for an ∨-free one), three axioms.
+
+### G8. Mendler's Theorem 4.10 (added in stage 2, `StatementsStandard.lean`)
+
+    MendlerStandard :
+      ∀ S (lit : Reading S), ManySignals lit →
+        ∀ φ, isIPL φ → (StandardFor lit φ ↔ FiniteProblemValid φ)
+
+where `StandardFor lit φ` is: every instance of `φ` by ◯-free formulas is
+valid under `lit`; `ManySignals lit`: the reading has constants `a = 1` for
+infinitely many signals `a`; `FiniteProblemValid`: Medvedev's logic of
+finite problems.  Source: Mendler 2000, Theorem 4.10, `S(PST-I) = MV`.
+Status: **PROVED**: `mendlerStandard`, with `instancesIffFiniteProblem`,
+three axioms.
+
+### G9. Formula (4) of Fairtlough and Mendler 2003
+
+    fm4 := ((((p ↠ ◯q) ↠ ◯q) ↠ ◯r) ∧ ((p ↠ ◯q) ↠ ◯r)) ↠ ◯r
+
+    fm4Derivable   :  CirD ∅ fm4
+    validFm4       :  UnboundedValid fm4
+    fm4NeedsDelay  :  ¬ DerivableWithout .delay fm4
+
+`LaxLogic/PLL/PST/Results/Examples.lean`.  Source: Fairtlough and Mendler
+2003, formula (4).  Status: **PROVED**: `fm4Derivable`, `[propext]` (the
+derivation uses one instance of *delay*); `validFm4`, `fm4NeedsDelay`, three
+axioms.  The operator's
+prediction, before the check, was that the formula is not valid: see
+"Refuted".
+
+### S3. Stage 3: certificates against validity, and a fast decision
+
+`LaxLogic/PLL/PST/RunStatements.lean`, committed at `12db55cb` before any
+proof.  A certificate is a list of worlds of frames, as data:
+
+    structure Point where
+      states  : List (List String)    -- the states of the frame, each the list of its true atoms
+      waiting : List (List String)    -- the states that have a waiting world
+      running : Bool                  -- the world is the running one of its state, or the waiting one
+      state   : List String           -- its state
+
+    c.refutes α :=  (c.frameC, c.frameE) is a frame, the world is in it,
+                    and α is false at it                       (a Boolean)
+    refutes φ cs :=  cs has one point for each member of nf φ, in order,
+                     and each point refutes its member         (a Boolean)
+
+What a certificate shows (the property the certifier carries):
+
+    Refutable φ :=  ∀ α ∈ nf φ, ∃ 𝒞 ℰ, IsFrame 𝒞 ℰ ∧ ¬ TrueIn 𝒞 ℰ α
+
+The statements:
+
+    R1  RefutesSound :         ∀ φ cs, refutes φ cs = true → Refutable φ
+    R2  RefutableIff :         ∀ φ, Refutable φ ↔ ¬ UnboundedValid φ
+    R3  RefutesComplete :      ∀ φ, ¬ UnboundedValid φ → ∃ cs, refutes φ cs = true
+    R4  FastDecision validB :  ∀ φ, validB φ = true ↔ UnboundedValid φ
+    R5  RefutesNoDerivation :  ∀ φ cs, refutes φ cs = true → ¬ StD ∅ φ
+    R6  OneSideAnswers validB :
+          ∀ φ, (validB φ = true ∧ StD ∅ φ) ∨ ((∃ cs, refutes φ cs = true) ∧ ¬ StD ∅ φ)
+
+R1 is to be proved within `[propext, Quot.sound]` (it is the soundness of a
+`Certify.Certifier`, which `lean-certify` holds to that list); the others
+within the three axioms.  Measured before any proof: `Point.refutes`,
+`refutes`, `Refutable` and the six propositions are within `[propext,
+Quot.sound]`.  A first form of the check, with Mathlib's `List.toFinset`,
+carried `Classical.choice` in its definition and was replaced before the
+file was committed (`decisions.md`, 17:32).
+
+Screened by the operator, evaluated compiled, and the first three also by
+the kernel (`decide +kernel`):
+
+| cell | expected | got |
+|---|---|---|
+| `◯p ↠ p` at the running world `∅` of `∅ ⊂ {p}` | refuted | `true` |
+| `¬¬p ↠ ◯p` at the waiting world `∅` of `∅ ⊂ {p}`, `ℰ = {∅}` | refuted | `true` |
+| `¬¬p ↠ ◯p` at the running world `∅` of the same chain | not refuted | `false` |
+| `p ↠ p` at either point | not refuted | `false` |
+| a certificate with no point, or with two, for a normal form of one member | rejected | `false` |
+| states `{p}`, `{q}`: not a chain | rejected | `false` |
+| a world whose state is not in the frame | rejected | `false` |
+| a waiting state that is not a state | rejected | `false` |
+| `p ∨ ¬p`, two members, each at the running world `∅` | refuted | `true` |
+| the same frame written with repeated atoms and repeated states | refuted | `true` |
+| a chain of four states on three atoms, all waiting, `◯r ↠ r` at the waiting world `∅` | refuted, and the kernel checks it at once | `true` |
+
+For the three formulas of one atom the proved procedure agrees: `decide
+(UnboundedValid …)` is `false` for each.  Source: none.  Status: **OPEN**
+(stage 3 in progress, `brief-3-1.md`).
 
 ## Refuted
 
-| statement | the countermodel, or the proof of the negation | where it is checked | what replaced the statement |
+| statement | the proof of the negation | where it is checked | what replaced the statement |
 |---|---|---|---|
-| (none so far) | | | |
+| `Independent .wait` (G6.7) | every instance of *wait* is derivable in PLL from instances of *bounded*: the cold reader's derivation (`readback.md`, 3.3) | `waitNotIndependent : ¬ Independent .wait`, `[propext]`, `Results.lean`; the derivation is `Wait.waitDerivable`, `Results/Wait.lean` | `IndependenceClassified` (G7): a schema is independent of the other six iff it is not *wait*.  The calculus St of the paper has six schemas |
 
 A prediction of the operator's that was wrong, recorded here because the
-paper cites the fact: formula (4) of Fairtlough and Mendler 2003,
-`((((p ↠ ◯q) ↠ ◯q) ↠ ◯r) ∧ ((p ↠ ◯q) ↠ ◯r)) ↠ ◯r`, was expected not to be
-valid and is valid (by `decide`, 2026-12-18; not yet a kernel check).
+paper cites the fact: formula (4) of Fairtlough and Mendler 2003 (G9) was
+expected not to be valid.  It is valid, and derivable in St: `validFm4`,
+`fm4Derivable`.
 
 ## Not goals
 
 | result | the reason |
 |---|---|
 | a cut-free sequent calculus, cut elimination | no calculus in any source read; none designed.  OPEN |
-| the complexity of validity | no route in hand.  OPEN (Mendler §5 asks) |
-| a proof system that computes bounds (Mendler §5, conjectured to exist) | the soundness proofs of *split* and of the schemas after it are by contradiction and give no bound.  OPEN |
+| proof search for St | none designed; the completeness proof is by maximal theories and gives no search.  OPEN.  Stage 3 decides validity by frames instead |
+| the complexity of validity | no route in hand.  OPEN (Mendler 2000, §5, asks) |
+| a proof system that computes bounds (Mendler 2000, §5, conjectured to exist) | the soundness proofs of *split* and of the schemas after it are by contradiction and give no bound.  OPEN |
 | Mendler's Theorem 4.5, Propositions 4.6 to 4.9, Theorems 4.12 and 4.14 | about PST on one or two signals, or about other classes of behaviours; not about the calculus |
 | normalisation, Church–Rosser, the existence property | do not apply (`record.md` §1) |
 
@@ -182,6 +326,7 @@ valid and is valid (by `decide`, 2026-12-18; not yet a kernel check).
 
 | | PROVED | REFUTED | OPEN |
 |---|---|---|---|
-| of the goals from the standing list (G4; the deduction theorem and the disjunction property were proved before the campaign) | 0 | 0 | 2 |
-| of the other goals (G1, G2, G3, G5, G6) | 0 | 0 | 18 |
-| of our own (S1, S2) | 0 | 0 | 2 |
+| of the goals from the standing list (G4: two statements; the deduction theorem and the disjunction property were proved before the campaign) | 2 | 0 | 0 |
+| of the other goals of the first act (G1: 2, G2: 2, G3: 4, G5: 3, G6: 7) | 17 | 1 | 0 |
+| of the goals added in stage 2 (G7: 4, G8: 1, G9: 3) | 8 | 0 | 0 |
+| of our own (S1, S2; S3: R1 to R6) | 2 | 0 | 6 |

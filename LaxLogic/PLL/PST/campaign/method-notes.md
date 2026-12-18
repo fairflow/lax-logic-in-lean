@@ -42,3 +42,106 @@ and what was done there.  Kept to what would change the skill's text.
    closing page, and no place for a paper.  Done: the paper is a
    deliverable beside the closing page, built with the skill `verso-paper`,
    every statement in it a pin; the closing page points at it.
+
+6. **A certifier whose soundness for "what holds" needs an axiom the
+   project's list does not allow.**  `reference/certify.md` §3 takes the
+   certifier against what holds to be `Certifier Judg Model (fun j => P j →
+   False)`, with `P` derivability or validity, and `lean-certify` holds
+   every certifier to `Harness.config.axioms`.  Here the passage from a
+   finite countermodel to "not valid" is the completeness theorem, which
+   uses `Classical.choice`, and the one configuration of the repository is
+   another campaign's.  The text is silent.  Done: the certifier certifies
+   the finite statement itself (`Refutable`: no member of the normal form
+   is true in all frames), within `[propext, Quot.sound]`; the tie to
+   validity and to derivability is a theorem of its own (R2, R5), stated
+   beside it.  The library's `engine` was not used.  For the text: say
+   that `Holds` may be the finite statement the check establishes, with
+   the bridge a theorem of Prove, and that this is the form to take when
+   the bridge is classical.
+
+7. **Measure the axioms of a check when it is stated, not when it is
+   proved.**  Stage 3, step 1 asks that `Holds`, the certificate and the
+   type of soundness be "displayed and screened" before the proof.  The
+   first form of the check here used Mathlib's `List.toFinset`, which has
+   `Classical.choice` in its *definition*: no proof of soundness could have
+   been within the certifier's list.  `#print axioms` on the check and on
+   `Holds`, run with the screen, showed it in a minute; found after the
+   proof, it would have cost the proof.  For the text: add the measurement
+   to step 1.
+
+8. **The tutorial page's script is the library's, and a host repository
+   pins the library.**  `reference/explore.md` §11 gives the page's format
+   through `scripts/tutorial_pins.py` and `#statement`.  A calculus that
+   stays inside a project of its own (the third layout) builds against the
+   commit of `proof-tools` that project pins; here that commit has neither
+   the script nor the command, and the newer command needs
+   `Certify.axiomsOf`, also absent.  Done: a stand-in in the campaign's own
+   files (labelled `#guard_msgs` tests, and a script that writes the
+   page's blocks from them and checks them).  For the text: say what a
+   campaign does when the pinned library is older than the format.
+
+9. **A background build whose command ends in `; echo "exit $?"` always
+   exits 0.**  The operator read the environment's notice ("exit code 0")
+   as the build's result once, and announced a success that was a failure.
+   Done: the last lines of the log are read, never the notice.  Not the
+   skill's text; a habit worth a line under rule 4 ("read your own check's
+   output").
+
+10. **The check of an agent's result can wait behind other work.**  The
+    explorer's agent reported at 16:23; the operator checked its files at
+    17:14, after the paper.  Nothing rested on them meanwhile, so nothing
+    was lost; but the files stood unbuilt in the tree for fifty minutes,
+    and a fault in them would have been found that much later.  For the
+    text: rule 5 says to build an agent's result before anything is
+    recorded; it could say "as it arrives".
+
+## From the agent of stage 1 (the explorer instance), 2026-12-18
+
+Its notes on the skill, as it gave them, shortened.
+
+* **K1.** `reference/explore.md` §5 asks that `candidates` propose every
+  move that could apply.  Where a rule takes a formula that the goal does
+  not give (`impElim φ`, `orElim φ ψ`, `laxElim φ`), infinitely many moves
+  apply.  The text does not say what to propose then.  Done: a finite part
+  (formulas from the hypotheses and the goal, and the schemas whose
+  instance the goal is), and the file says which.
+* **K2.** §6: a comment on the line below a pattern line is taken into the
+  offered line.  Said for the exercises file; it also bites in the tests.
+* **K3.** §10: in one `#guard_msgs` block the `trace:` messages come after
+  all the `info:` messages, not in the order of the source.  Not said.
+* **K4.** §4 and §12 on S2: the template has `Nonempty` only.  With the
+  library's `Der.mapOut_map` and `Att.cert_inj` the map from the family to
+  the explorer and both round trips were short.  One idiom cost time:
+  `Der.mapOutAll_cons` rewrites only once the premises are a literal list
+  (`dsimp only [Move.rule]` between two `simp only`).
+* **K5.** §12, "compare longer derivations through a function on them":
+  the idiom is not given.  It is `moves_inj (eq_of_beq (by decide
+  +kernel))`, because `Cert S` has a lawful `BEq` and no `DecidableEq`.
+* **K6.** `reference/adopt.md` §3, "leave both commands in the file, after
+  the family": no answer where the family's file is frozen.  Done: `#rules`
+  and `#slime` are pinned in the tests.
+* **K7.** The rule-table template assumes a source.  On the designed path
+  its column "as printed", the second transcription and the kinds of
+  divergence have no object.  Done: the record's account of the rules as
+  "as stated", and `#rules` pasted whole.
+
+Its findings about the library (`proof-tools` at `3fa25c0`; nothing was
+changed, rule 7):
+
+* **L1.** The package's build products in this checkout were older than
+  its sources, and `lake env lean` does not look at freshness: the first
+  errors were unknown identifiers of the library.  The agent rebuilt them
+  (`decisions.md`, 17:34).
+* **L2.** The tactic's query says "n moves apply" and "no move applies"
+  where it means the candidates.  At `◯p ⊢ p` several moves apply and none
+  is a candidate.
+* **L3.** No tactic applies a `Tac` at the goal in front of it: the
+  judgment is typed again for `apply_script`.
+* **L4.** A macro over the tactic's alias needs `set_option hygiene false`.
+* **L5.** Dot notation for a move fails where the system is not yet
+  determined; `(S := sys)` or a type ascription cures it.
+* **L6.** `Explore.Cert S` has `BEq` and no `DecidableEq`.
+* **L7.** `rfl` between a script's verdict and a term runs out of
+  heartbeats; with a tree's verdict it goes through.
+* **L8.** A goal shows the last name of the system's constant (`Att sys
+  …`); the name is in pinned messages.

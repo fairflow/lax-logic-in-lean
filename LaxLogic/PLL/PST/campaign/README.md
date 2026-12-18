@@ -4,7 +4,9 @@ The logic of all circuits with unbounded delays: M. Mendler's Propositional
 Stabilisation Theory (PST, Logic J. IGPL 8(6), 2000) without the exclusion
 axiom that its reading of the atoms adds.  The calculus is natural deduction
 for propositional lax logic with seven axiom schemas; it was designed in
-this repository on 2026-12-17 and proved sound and complete then.  The
+this repository on 2026-12-17 and proved sound and complete then.  One of
+the seven, *wait*, is derivable from another (found in the campaign): the
+calculus of the paper, St, has six.  The
 target, the sources, the place of the files and the rules of the project:
 [decisions.md](decisions.md), the first entry.
 
@@ -17,13 +19,16 @@ Waiting on the reviewer: nothing.
 
 ## Status
 
+Brought up to date on 2026-12-18 after 17:34 GMT.
+
 | stage | state | the checks | where |
 |---|---|---|---|
-| 0. Survey | done, 2026-12-18 | the record's choices recorded: 6; statements screened on designed cells: 24 cells, all as predicted | [record.md](record.md), [skeleton.md](skeleton.md), [decisions.md](decisions.md) |
-| 1. Adopt | not started | worked derivations as terms: 0; the second transcription: does not apply (no source for the rules); S2: OPEN | `rule-table.md`, `LaxLogic/PLL/PST/Explore.lean`, `Play/PST.lean` |
-| 2. Prove | statements committed; no proof | goals: 20, and S1, S2; screened: 18 of 20 (G6.6 and G6.7 have no argument and no cell); read back: 0; PROVED: 0; OPEN: 22 | [statements.md](statements.md), `LaxLogic/PLL/PST/Statements.lean` |
-| 3. Run | not started | | `measurements.md` |
-| 4. Explore | not started | | |
+| 0. Survey | done, 14:54 | the record's choices recorded: 6; statements screened on designed cells: 24 cells, all as predicted | [record.md](record.md), [skeleton.md](skeleton.md), [decisions.md](decisions.md) |
+| 1. Adopt | done; checked by the operator, 17:23 | `#rules` and `#slime` on the family: 13 rules and 7, no constructor with a computed index; worked derivations as terms: 15; the second transcription: does not apply (no source for the rules); S1, S2: PROVED | [rule-table.md](rule-table.md), `LaxLogic/PLL/PST/Explore.lean`, `Play/PST.lean` |
+| 2. Prove | done, 16:30 | goals of the first act: 20, with 8 added in the stage; read back by a cold reader: the definitions and the 20 goals ([readback.md](readback.md)); PROVED: 27; REFUTED: 1 (`Independent .wait`); OPEN: 0 | [statements.md](statements.md), `LaxLogic/PLL/PST/Results.lean` |
+| 3. Run | statements committed (17:23) and screened; an agent at work since 17:28 | R1 to R6: OPEN until checked | [brief-3-1.md](brief-3-1.md), `LaxLogic/PLL/PST/RunStatements.lean`, `measurements.md` |
+| 4. Explore | an agent at work since about 17:30 | | [brief-4-1.md](brief-4-1.md) |
+| the paper | version 0.1 built and sent to the reviewer, 17:14 | 32 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/`, `scripts/pst-paper.sh` |
 
 ## Files here
 
@@ -34,18 +39,28 @@ Waiting on the reviewer: nothing.
   calculus was mechanised, and designed, before the campaign.
 * [skeleton.md](skeleton.md): the numbered results of Mendler's paper, each
   with what the Lean has for it; the sections of the 1997 paper.
+* [rule-table.md](rule-table.md): the thirteen rules of the family, what
+  `#rules` prints for each, the moves of the explorer.
 * [statements.md](statements.md): every statement, PROVED, REFUTED or OPEN.
+* [readback.md](readback.md), with [readback-extract.txt](readback-extract.txt):
+  the cold reader's report on the definitions and the goals, and the
+  operator's comparison.
 * [cost-log.md](cost-log.md): one row for each stage and each agent.
 * [method-notes.md](method-notes.md): where the skill was wrong, silent or
   unclear.
-* To come: `rule-table.md`, `measurements.md`, `users-guide.md`,
-  `report.md` (the closing page), briefs and cold readers' reports.
+* The briefs: `brief-1-1.md` (the explorer instance), `brief-2-1.md` (six
+  proof tasks, and the rules for every task), `brief-2-2.md` (Mendler's
+  Theorem 4.10), `brief-2-3.md` (independence of *delay*), `brief-3-1.md`
+  (stage 3), `brief-4-1.md` (the tutorial).
+* To come: `measurements.md`, `tutorial.md`, `users-guide.md`, `report.md`
+  (the closing page).
 
 ## Build
 
     (cd ~/Lean/Sources/lax-logic-in-lean && lake build PST)
 
-The explorer, when it exists: `lake build PSTExplore`.
+The explorer: `lake build PSTExplore`.  Stage 3: `lake build PSTRun`.  The
+paper: `scripts/pst-paper.sh`.
 
 ## Files of the development
 
@@ -69,3 +84,15 @@ The campaign's, in `LaxLogic/PLL/PST/`:
 
 * `Statements.lean`: the goals as named propositions, with the definitions
   they need (theory; no theorem).
+* `StatementsStandard.lean`, `StatementsSix.lean`: the goals added in stage
+  2 (Mendler's Theorem 4.10; the calculus St on six schemas).
+* `Clauses.lean`: the semantic clauses as equations, for the paper.
+* `Results.lean`: one theorem for each statement, with its pin; the proofs
+  are in `Results/` (`Basic`, `Wait`, `Exclusion`, `FiniteModel`,
+  `Fragment`, `Standard`, `IndepInterp`, `IndepModels`, `IndepDelay`,
+  `Examples`).
+* `Explore.lean`, `ExploreTactic.lean`, `ExploreExamples.lean`,
+  `ExploreTest.lean`: the explorer instance (library `PSTExplore`); the
+  exercises are `Play/PST.lean`.
+* `RunStatements.lean`: the certificate against validity, its check, and
+  the statements of stage 3 (library `PSTRun`).
