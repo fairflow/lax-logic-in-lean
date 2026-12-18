@@ -47,6 +47,9 @@ docs/f0-paper-figures/
 docs/sem-paper/
 docs/sem-paper.pdf
 docs/sem-paper-figures/
+# (scripts/pst-paper.sh)
+docs/pst-paper/
+docs/pst-paper.pdf
 
 # extract.py's benchmark corpora are DERIVED data carrying absolute paths to
 # whichever worktree generated them; regenerate, never commit.  (Cherry-picked

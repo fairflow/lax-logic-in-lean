@@ -4,9 +4,14 @@ bibliography `docs/references.bib` when the document is built (v0.9).
 
 * `{cite}`Key`` — textual: “Jaffar and Lassez (1987)”.
 * `{pcite}`Key1 Key2`` — parenthetical: “(Jaffar and Lassez 1987; Lloyd 1987)”.
+* `{ncite}`Key`` — without parentheses, inside one that also holds a place in
+  the work: “({ncite}`Key`, Theorem 2)” (2026-12-18, the PST paper).
 * `{references}` — a block command: the list of every work cited in the
   modules this one imports, sorted by author and year, each entry formatted
   from its BibTeX fields, with its DOI linked.
+* `#cite_suffix "Key" "a"` — a command: the letter after the year of a key,
+  for two works of one author in one year, “Mendler (2000a)”.  A paper says it
+  once, in a module that its sections import (2026-12-18, the PST paper).
 
 A key that is not in `docs/references.bib` stops the build, and the list of
 references is exactly the set of keys cited, so the paper cannot cite what the
@@ -190,6 +195,31 @@ initialize citedExt : SimplePersistentEnvExtension String (Array String) ←
     addImportedFn := fun ess => ess.foldl (· ++ ·) #[]
   }
 
+/-- The letter after a key's year, where a paper cites two works of one
+author in one year: `(key, letter)`, declared with `#cite_suffix`. -/
+initialize suffixExt : SimplePersistentEnvExtension (String × String) (Array (String × String)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun a k => a.push k
+    addImportedFn := fun ess => ess.foldl (· ++ ·) #[]
+  }
+
+/-- `#cite_suffix "Mendler2000" "a"`: citations of the key read “Mendler
+(2000a)”, and so does its entry in the list of references. -/
+syntax (name := citeSuffixCmd) "#cite_suffix " str str : command
+
+@[command_elab citeSuffixCmd]
+def elabCiteSuffix : Command.CommandElab := fun stx => do
+  let some key := stx[1].isStrLit? | throwErrorAt stx[1] "Expected a BibTeX key, as a string"
+  let some suf := stx[2].isStrLit? | throwErrorAt stx[2] "Expected the letter, as a string"
+  modifyEnv (suffixExt.addEntry · (key, suf))
+
+/-- The entry with its year followed by the letter declared for its key, if any. -/
+def Entry.suffixed (env : Environment) (e : Entry) : Entry :=
+  match (suffixExt.getState env).find? (·.1 == e.key) with
+  | Option.some (_, suf) =>
+    { e with fields := e.fields.map fun (k, v) => if k == "year" then (k, v ++ suf) else (k, v) }
+  | Option.none => e
+
 structure CiteConfig where
   ok : Unit := ()
 
@@ -202,7 +232,7 @@ def citeEntries (arg : Syntax) : DocElabM (List Entry) := do
   ks.mapM fun k => do
     let some e ← (lookupKey k : IO _) | throwErrorAt arg s!"{k} is not in {bibPath}"
     modifyEnv (citedExt.addEntry · k)
-    return e
+    return e.suffixed (← getEnv)
 
 /-- Textual citation: “Jaffar and Lassez (1987)”. -/
 @[role]
@@ -219,6 +249,16 @@ def pcite : RoleExpanderOf CiteConfig
   | _, #[arg] => do
     let es ← citeEntries arg
     let s := "(" ++ "; ".intercalate (es.map fun e => s!"{e.label} {e.year}") ++ ")"
+    ``(Verso.Doc.Inline.text $(quote s))
+  | _, _ => throwError "Expected exactly one code literal"
+
+/-- Citation without parentheses, for use inside a parenthesis that also holds
+a place in the work: “(Jaffar and Lassez 1987, Theorem 2)”. -/
+@[role]
+def ncite : RoleExpanderOf CiteConfig
+  | _, #[arg] => do
+    let es ← citeEntries arg
+    let s := "; ".intercalate (es.map fun e => s!"{e.label} {e.year}")
     ``(Verso.Doc.Inline.text $(quote s))
   | _, _ => throwError "Expected exactly one code literal"
 
@@ -330,7 +370,7 @@ def references : BlockCommandOf NoArgs
     let keys := (citedExt.getState (← getEnv)).toList.eraseDups
     let es ← keys.mapM fun k => do
       let some e ← (lookupKey k : IO _) | throwError s!"{k} is not in {bibPath}"
-      return e
+      return e.suffixed (← getEnv)
     let sortKey (e : Entry) :=
       ("\x01".intercalate (e.authorsOrEditors.map (·.1)) ++ "\x00" ++ e.year ++ "\x00" ++ e.key).toLower
     let es := (es.toArray.qsort (fun a b => sortKey a < sortKey b)).toList

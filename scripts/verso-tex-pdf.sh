@@ -22,7 +22,7 @@ s = s.replace(r'\setmonofont{DejaVu Sans Mono}',
   r'\setmonofont{DejaVuSansMono}[Extension=.ttf, UprightFont=*, BoldFont=*-Bold, '
   r'ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]')
 fallback = '◯ℚ⊨⊫⋃⋂⋁⊬⊢⊣⊤⊥∧∨⊃≥≤∀∃⟹⟺⇝⋆⋖⋀ℕ∈⊓⊔'   # ⋖⋀ℕ∈⊓: the F0 paper (2026-10-22); ⊔: the semantics paper (2026-10-25)
-fallback2 = '⨅'   # not in DejaVu Sans; STIX Two Math has it (the F0 paper, 2026-10-22)
+fallback2 = '⨅𝒜𝒞ℰ𝒱'   # not in DejaVu Sans; STIX Two Math has them (⨅: the F0 paper, 2026-10-22; the script capitals: the PST paper, 2026-12-18)
 extra = (r'\newfontfamily\symbolfont{DejaVuSans}[Extension=.ttf, UprightFont=*, BoldFont=*-Bold]' '\n'
   + r'\newfontfamily\symbolfontb{STIXTwoMath-Regular}[Extension=.otf]' '\n'
   + ''.join('\\newunicodechar{%s}{{\\symbolfont %s}}\n' % (c, c) for c in fallback)

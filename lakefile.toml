@@ -249,6 +249,15 @@ globs = ["LaxLogic.PLL.PST.Statements", "LaxLogic.PLL.PST.StatementsStandard",
          "LaxLogic.PLL.PST.Results.Standard", "LaxLogic.PLL.PST.Results.IndepDelay",
          "LaxLogic.PLL.PST.Results.Examples"]
 
+# PSTPaper: the paper "An Axiomatisation of Propositional Stabilisation
+# Theory" (the calculus St, its completeness for Mendler's stabilisation
+# semantics, decidability, PST with exclusion, the ◯-free fragment), in the
+# style of Fairtlough and Mendler, Propositional Lax Logic, I&C 1997.
+# Deliberately NOT in defaultTargets, as SemPaper.  Build HTML + PDF with
+# scripts/pst-paper.sh.
+[[lean_lib]]
+name = "PSTPaper"
+
 # BeliefF0: the F0 free-algebra facts the Belief paper cites (faithful IPC
 # embedding, faithful PLL self-embedding), promoted 2026-11-01 as pinned
 # restatements whose proofs are the wip/ theorems (f0FreeBase3, f0FreePLL,

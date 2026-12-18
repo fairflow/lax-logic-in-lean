@@ -68,6 +68,15 @@ def greek : List (Char × String) :=
    ('λ', "\\lambda"), ('μ', "\\mu"), ('ν', "\\nu"), ('ξ', "\\xi"), ('π', "\\pi"), ('ρ', "\\rho"),
    ('σ', "\\sigma"), ('τ', "\\tau"), ('φ', "\\varphi"), ('χ', "\\chi"), ('ψ', "\\psi"), ('ω', "\\omega")]
 
+/-- Script capitals in a name (`𝒞`, `ℰ`, `𝒱`: the frames of the stabilisation
+paper, 2026-12-18) are set with `\mathcal`: the text fonts have no glyph for
+them. -/
+def script : List (Char × String) :=
+  [('𝒜', "\\mathcal{A}"), ('ℬ', "\\mathcal{B}"), ('𝒞', "\\mathcal{C}"), ('𝒟', "\\mathcal{D}"),
+   ('ℰ', "\\mathcal{E}"), ('ℱ', "\\mathcal{F}"), ('𝒦', "\\mathcal{K}"), ('ℳ', "\\mathcal{M}"),
+   ('𝒮', "\\mathcal{S}"), ('𝒯', "\\mathcal{T}"), ('𝒰', "\\mathcal{U}"), ('𝒱', "\\mathcal{V}"),
+   ('𝒲', "\\mathcal{W}")]
+
 def subscriptDigits : List (Char × Char) :=
   [('₀','0'),('₁','1'),('₂','2'),('₃','3'),('₄','4'),('₅','5'),('₆','6'),('₇','7'),('₈','8'),('₉','9')]
 
@@ -87,10 +96,10 @@ def ident (s : String) : String := Id.run do
   let primes := tail.filter (· == '\'')
   let core : String :=
     match body with
-    | [c] => (greek.find? (·.1 == c)).map (·.2) |>.getD (esc c.toString)
+    | [c] => ((greek ++ script).find? (·.1 == c)).map (·.2) |>.getD (esc c.toString)
     | [] => ""
     | cs =>
-      let parts := cs.map fun c => (greek.find? (·.1 == c)).map (fun g => g.2 ++ " ") |>.getD (esc c.toString)
+      let parts := cs.map fun c => ((greek ++ script).find? (·.1 == c)).map (fun g => g.2 ++ " ") |>.getD (esc c.toString)
       if cs.all (fun c => c.isAlpha && c.isLower || c.isUpper) && cs.all Char.isAlphanum then
         "\\mathit{" ++ String.join parts ++ "}"
       else String.join parts
@@ -313,13 +322,21 @@ def isAtomic (e : Expr) : Bool :=
   | e => e.isAppOfArity ``OfNat.ofNat 3
 
 /-- Which paper's notation is in force: `"f0"`, the default, is the table as
-the F0 paper prints it; `"sem"` adds the cases of the semantics paper (`semCase?`).  A
+the F0 paper prints it; `"sem"` adds the cases of the semantics paper (`semCase?`);
+`"pst"` adds to those the cases of the stabilisation paper (`pstCase?`, 2026-12-18).  A
 paper's sections set it with `set_option paperkit.notation "sem"`, so that
 adding a case for one paper never changes another's output. -/
 register_option paperkit.notation : String := {
   defValue := "f0"
-  descr := "the notation cases in force: \"f0\" (the F0 paper) or \"sem\" (the semantics paper)"
+  descr := "the notation cases in force: \"f0\" (the F0 paper), \"sem\" (the semantics paper) or \"pst\" (the stabilisation paper)"
 }
+
+/-- The conventions of the semantics paper are in force: under its own
+notation, and under the stabilisation paper's (`"pst"`), which is built on
+it. -/
+def semLike (o : Options) : Bool :=
+  let n := paperkit.notation.get o
+  n == "sem" || n == "pst"
 
 /-- The Boolean checkers of the semantics paper: `check s c = true` is printed as
 `check(s, c)`, `= false` as its negation. -/
@@ -808,6 +825,247 @@ partial def f0Case? (st : St) (p : Nat) (e : Expr) : MetaM (Option String) := do
       return none
     | _, _ => return none
 
+/-- A set of hypotheses of the stabilisation calculus, as a context: `∅` is
+the empty context, `insert A Γ` is `Γ, A`, a union is a comma, and
+`{χ | χ ∈ Γ}` is the list `Γ`. -/
+partial def setCtx (st : St) (e : Expr) : MetaM String := do
+  let e := e.consumeMData
+  match e.getAppFnArgs with
+  | (``EmptyCollection.emptyCollection, _) => pure "{}"
+  | (``Insert.insert, #[_, _, _, a, s]) =>
+    let rest ← setCtx st s
+    if rest == "{}" then form st 1 a else return rest ++ ",\\ " ++ (← form st 1 a)
+  | (``Singleton.singleton, #[_, _, _, a]) => form st 1 a
+  | (``Union.union, #[_, _, a, b]) => return (← setCtx st a) ++ ",\\ " ++ (← setCtx st b)
+  | (``setOf, #[_, f]) =>
+    let r : Option String ← lambdaTelescope f fun xs b => do
+      if let (``Membership.mem, #[_, _, _, coll, y]) := b.consumeMData.getAppFnArgs then
+        if xs.size == 1 && y.consumeMData == xs[0]! then return some (← ctx st coll)
+      return none
+    match r with
+    | Option.some s => pure s
+    | Option.none => generic st 9 e
+  | _ => generic st 9 e
+
+/-- The cases of the stabilisation paper (`paperkit.notation = "pst"`), tried
+before those of the semantics paper: the calculus St (PLL with six schemas,
+`PST.StD`; `CirD` has a seventh, derivable, and derives the same), written
+`Γ ⊢_St φ`, beside `⊢_PLL` and `⊢_IPC`; Mendler's
+stabilisation semantics, `V ⊨ c : φ` for the bounds `c ∈ |φ|`, and validity
+`⊨ φ`; truth in a frame, `(b, X) ⊩ φ`; and the conditions on the shape of a
+formula.  The abbreviations `std` and `byCases'` are written out. -/
+partial def pstCase? (st : St) (p : Nat) (e : Expr) : MetaM (Option String) := do
+  let wrap (q : Nat) (s : String) := if q < p then paren s else s
+  let sub (s : String) : String := "_{" ++ s ++ "}"
+  let st1 : String := "\\mathrm{St}"
+  -- `P → False` is `¬P`
+  if let .forallE _ d b _ := e then
+    if !b.hasLooseBVars && b.consumeMData.isConstOf ``False && (← isProp d) then
+      return some (← generic st p (mkNot d))
+  match e.getAppFnArgs with
+  | (`PLLND.Circuits.std, #[_]) | (`PLLND.Circuits.byCases', #[_, _, _])
+  | (`PLLND.Circuits.splitForm, #[_, _, _]) =>
+    let some e' ← unfoldDefinition? e | return none
+    return some (← form st p e'.headBeta)
+  -- derivability
+  | (`PLLND.Circuits.CirD, #[Γ, a]) | (`PLLND.PST.StD, #[Γ, a]) =>
+    -- `StD` has six schemas, `CirD` a seventh that is derivable (`PST.sixSchemas`):
+    -- one relation, one symbol
+    return some (wrap 5 ((← setCtx st Γ) ++ " \\vdash" ++ sub st1 ++ " " ++ (← form st 1 a)))
+  | (`PLLND.PST.CirND, #[Γ, a]) =>
+    return some (wrap 5 ((← ctx st Γ) ++ " \\vdash" ++ sub st1 ++ "^{\\mathrm{nd}} " ++ (← form st 1 a)))
+  | (``PLLND.LaxND, #[Γ, a]) =>
+    return some (wrap 5 ((← ctx st Γ) ++ " \\vdash_{\\mathrm{PLL}} " ++ (← form st 1 a)))
+  | (`PLLND.IPLND, #[Γ, a]) =>
+    return some (wrap 5 ((← ctx st Γ) ++ " \\vdash_{\\mathrm{IPC}} " ++ (← form st 1 a)))
+  | (`PLLND.PST.IpcD, #[ax, Γ, a]) =>
+    return some (wrap 5 ((← setCtx st Γ) ++ " \\vdash_{\\mathrm{IPC}+" ++
+      (← generic st 9 ax.consumeMData.eta) ++ "} " ++ (← form st 1 a)))
+  | (`PLLND.PST.DerivableWithout, #[s, a]) =>
+    return some (wrap 5 ("{} \\vdash_{" ++ st1 ++ " \\setminus " ++ (← generic st 9 s) ++ "} " ++
+      (← form st 1 a)))
+  -- from the substitution instances of a set of schemas
+  | (`PLLND.Circuits.Derives, #[A, a]) =>
+    return some (wrap 5 ("{} \\vdash_{\\mathrm{PLL}+" ++ (← generic st 9 A) ++ "} " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.DerivesIPC, #[A, a]) =>
+    return some (wrap 5 ("{} \\vdash_{\\mathrm{IPC}+" ++ (← generic st 9 A) ++ "} " ++ (← form st 1 a)))
+  -- the axioms
+  | (`PLLND.Circuits.CAx, #[a]) | (`PLLND.PST.Ax, #[a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathsf{Ax}"))
+  | (`PLLND.PST.InstOf, #[s, a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathsf{Ax}" ++ sub (← generic st 0 s)))
+  | (`PLLND.PST.IAx, #[]) => return some "\\mathsf{I}"
+  | (`PLLND.PST.MAx, #[]) => return some "\\mathsf{M}"
+  | (`PLLND.PST.IAx, #[a]) => return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathsf{I}"))
+  | (`PLLND.PST.MAx, #[a]) => return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathsf{M}"))
+  | (`PLLND.PST.Excl, #[_, lit]) => return some ("\\mathsf{Excl}" ++ sub (← generic st 0 lit))
+  | (`PLLND.PST.Same, #[_, lit]) => return some ("\\mathsf{Same}" ++ sub (← generic st 0 lit))
+  -- the shape of a formula
+  | (`PLLND.Circuits.OrFree, #[a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ "\\ \\lor\\text{-free}"))
+  | (`PLLND.Circuits.Flat, #[a]) => return some (wrap 5 ((← form st 6 a) ++ "\\ \\text{flat}"))
+  | (``PLLND.isIPL, #[a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ "\\ \\bigcirc\\text{-free}"))
+  | (`PLLND.Circuits.atoms, #[a]) => return some ("\\mathrm{At}(" ++ (← form st 0 a) ++ ")")
+  | (`PLLND.Circuits.Over, #[V, a]) =>
+    return some (wrap 5 ("\\mathrm{At}(" ++ (← form st 0 a) ++ ") \\subseteq " ++ (← generic st 6 V)))
+  | (`PLLND.Circuits.nf, #[a]) => return some ("\\mathrm{nf}(" ++ (← form st 0 a) ++ ")")
+  | (`PLLND.Circuits.bigOr, #[l]) => return some (← bigOp st p "\\bigvee" l)
+  | (`PLLND.PST.Exclusion.bigAnd, #[l]) => return some (← bigOp st p "\\bigwedge" l)
+  | (`PLLND.PST.Exclusion.hyps, #[_, _, lit, l]) =>
+    return some ("\\mathsf{H}" ++ sub (← generic st 0 lit) ++ "(" ++ (← generic st 0 l) ++ ")")
+  | (`PLLND.Circuits.subst, #[σ, a]) =>
+    return some ((← form st 9 a) ++ "[" ++ (← generic st 0 σ) ++ "]")
+  | (`PLLND.erase, #[a]) => return some ((← form st 9 a) ++ "^{-}")
+  -- the stabilisation semantics
+  | (`PLLND.Circuits.UnboundedValid, #[a]) =>
+    return some (wrap 5 ("{} \\models " ++ (← form st 1 a)))
+  | (`PLLND.PST.ValidFor, #[_, lit, a]) =>
+    return some (wrap 5 ("{} \\models" ++ sub (← generic st 0 lit) ++ " " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.CircuitValid, #[_, lit, C, a]) =>
+    return some (wrap 5 ((← generic st 6 C) ++ " \\models" ++ sub (← generic st 0 lit) ++ " " ++
+      (← form st 1 a)))
+  | (`PLLND.Circuits.LSolves, #[_, lit, a, d, V]) =>
+    return some (wrap 5 ((← generic st 6 V) ++ " \\models" ++ sub (← generic st 0 lit) ++ " " ++
+      (← generic st 6 d) ++ " : " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.LSol, #[a]) => return some ("|" ++ (← form st 0 a) ++ "|")
+  | (`PLLND.Circuits.shift, #[_, V, d]) =>
+    return some ((← generic st 9 V) ++ "^{" ++ (← generic st 0 d) ++ "}")
+  | (`PLLND.Circuits.shift, #[_, V, d, x, t]) =>
+    return some ((← generic st 9 V) ++ "^{" ++ (← generic st 0 d) ++ "}(" ++ (← generic st 0 x) ++
+      ", " ++ (← generic st 0 t) ++ ")")
+  -- the worlds `(D, t)` of the model of a circuit, and the orbit of an execution
+  | (`PLLND.Circuits.wd, #[_, _, D, _, t]) =>
+    return some ("(" ++ (← generic st 0 D) ++ ", " ++ (← generic st 0 t) ++ ")")
+  | (`PLLND.Circuits.orb, #[_, _, V, t]) =>
+    return some ("(\\mathrm{orb}(" ++ (← generic st 0 V) ++ "), " ++ (← generic st 0 t) ++ ")")
+  | (`PLLND.Circuits.orbit, #[_, V]) => return some ("\\mathrm{orb}(" ++ (← generic st 0 V) ++ ")")
+  | (`PLLND.Circuits.TimeInvariant, #[_, C]) =>
+    return some (wrap 5 ((← generic st 6 C) ++ "\\ \\text{time-invariant}"))
+  | (`PLLND.Circuits.Stable, #[_, lit, q, V, t]) =>
+    -- the atom in braces: `p_{1}^{\sharp}_{lit}` is a double subscript in TeX
+    return some ("{" ++ (← generic st 9 q) ++ "}^{\\sharp}" ++ sub (← generic st 0 lit) ++ "(" ++
+      (← generic st 0 V) ++ ", " ++ (← generic st 0 t) ++ ")")
+  | (`PLLND.Circuits.SchemValid, #[a]) =>
+    return some (wrap 5 ("{} \\models^{\\ast} " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.FiniteProblemValid, #[a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathrm{ML}"))
+  | (`PLLND.Circuits.SingletonValid, #[a]) =>
+    return some (wrap 5 ((← form st 6 a) ++ " \\in \\mathrm{ML}_{1}"))
+  | (`PLLND.Circuits.KripkeValid, #[a]) =>
+    return some (wrap 5 ("{} \\Vdash_{\\mathrm{Med}} " ++ (← form st 1 a)))
+  | (``Set.Infinite, #[_, s]) => return some (wrap 5 ((← generic st 6 s) ++ "\\ \\text{infinite}"))
+  | (``Function.Injective, #[_, _, f]) =>
+    return some (wrap 5 ((← generic st 6 f) ++ "\\ \\text{injective}"))
+  -- a bound: `∃ d ∈ |φ|. P`
+  | (``Exists, #[ty, f]) =>
+    if ty.consumeMData.getAppFn.isConstOf `PLLND.Circuits.LSol && f.consumeMData.isLambda then
+      let s ← lambdaTelescope f fun xs b => do
+        let x := ident (← xs[0]!.fvarId!.getDecl).userName.toString
+        return "\\exists " ++ x ++ " \\in " ++ (← generic st 6 ty) ++ ".\\, " ++ (← generic st 0 b)
+      return some (wrap 0 s)
+    else return none
+  -- frames
+  | (`PLLND.Circuits.Tr, #[C, E, a, b, X]) =>
+    return some (wrap 5 ("(" ++ (← generic st 0 b) ++ ", " ++ (← generic st 0 X) ++ ") \\Vdash" ++
+      sub ((← generic st 0 C) ++ "," ++ (← generic st 0 E)) ++ " " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.TrueIn, #[C, E, a]) =>
+    return some (wrap 5 ("{} \\Vdash" ++ sub ((← generic st 0 C) ++ "," ++ (← generic st 0 E)) ++
+      " " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.FrameValid, #[V, a]) =>
+    return some (wrap 5 ("{} \\Vdash" ++ sub (← generic st 0 V) ++ " " ++ (← form st 1 a)))
+  | (`PLLND.Circuits.IsFrame, #[C, E]) =>
+    return some (wrap 5 ("(" ++ (← generic st 0 C) ++ ", " ++ (← generic st 0 E) ++ ")\\ \\text{is a frame}"))
+  | (`PLLND.Circuits.Proper, #[C, E]) =>
+    return some (wrap 5 ("(" ++ (← generic st 0 C) ++ ", " ++ (← generic st 0 E) ++ ")\\ \\text{is proper}"))
+  -- the models
+  | (`PLLND.Circuits.circuitModel, #[_, lit, C]) =>
+    return some ("\\mathcal{M}" ++ sub (← generic st 0 lit) ++ "(" ++ (← generic st 0 C) ++ ")")
+  | (`PLLND.Circuits.UM, #[_, lit]) => return some ("\\mathcal{U}" ++ sub (← generic st 0 lit))
+  | (`PLLND.PST.canonModel, #[V]) => return some ("\\mathcal{K}" ++ sub (← generic st 0 V))
+  | (``Set.univ, #[_]) => return some "\\mathsf{all}"
+  | (``HasSSubset.SSubset, #[_, _, a, b]) =>
+    return some (wrap 5 ((← generic st 6 a) ++ " \\subsetneq " ++ (← generic st 6 b)))
+  -- the worlds of the canonical frame: sets of formulas
+  | (`PLLND.Circuits.World, #[W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ "\\ \\text{is a world}"))
+  | (`PLLND.Circuits.Running, #[W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ "\\ \\text{is running}"))
+  | (`PLLND.Circuits.Waiting, #[W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ "\\ \\text{is waiting}"))
+  | (`PLLND.Circuits.Avoids, #[W, d]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ "\\ \\text{avoids}\\ " ++ (← form st 6 d)))
+  | (`PLLND.Circuits.Constant, #[_, C]) =>
+    return some (wrap 5 ((← generic st 6 C) ++ "\\ \\text{constant}"))
+  -- finite sets and lists
+  | (``Finset.powerset, #[_, s]) => return some ("\\mathcal{P}(" ++ (← generic st 0 s) ++ ")")
+  | (``Set.Finite, #[_, s]) => return some (wrap 5 ((← generic st 6 s) ++ "\\ \\text{finite}"))
+  | (``Finset.Nonempty, #[_, s]) | (``Set.Nonempty, #[_, s]) =>
+    return some (wrap 5 ((← generic st 6 s) ++ " \\ne \\emptyset"))
+  | (``Set.image, #[_, _, f, s]) =>
+    if f.consumeMData.isConstOf `PLLND.erase then return some ((← generic st 9 s) ++ "^{-}")
+    else return none
+  | (``Sum, #[a, b]) => return some (wrap 6 ((← generic st 6 a) ++ " + " ++ (← generic st 7 b)))
+  | (``Unit, #[]) | (``PUnit, #[]) => return some "\\mathbf{1}"
+  -- `l.map (λ x. b)` is `[b : x ∈ l]`; a `flatMap` of a `map` has two generators
+  | (``List.map, #[_, _, f, l]) =>
+    if f.consumeMData.isLambda then
+      let s ← lambdaTelescope f fun xs b => do
+        let x := ident (← xs[0]!.fvarId!.getDecl).userName.toString
+        return "[" ++ (← generic st 0 b) ++ " : " ++ x ++ " \\in " ++ (← generic st 6 l) ++ "]"
+      return some s
+    else return none
+  | (``List.flatMap, #[_, _, f, l]) =>
+    if f.consumeMData.isLambda then
+      lambdaTelescope f fun xs b => do
+        let x := ident (← xs[0]!.fvarId!.getDecl).userName.toString
+        match b.consumeMData.getAppFnArgs with
+        | (``List.map, #[_, _, g, l']) =>
+          if g.consumeMData.isLambda then
+            lambdaTelescope g fun ys b' => do
+              let y := ident (← ys[0]!.fvarId!.getDecl).userName.toString
+              return some ("[" ++ (← generic st 0 b') ++ " : " ++ x ++ " \\in " ++ (← generic st 6 l) ++
+                ",\\ " ++ y ++ " \\in " ++ (← generic st 6 l') ++ "]")
+          else return none
+        | _ => return none
+    else return none
+  -- negations
+  | (``Not, #[q]) =>
+    match q.consumeMData.getAppFnArgs with
+    | (`PLLND.Circuits.CirD, #[Γ, a]) | (`PLLND.PST.StD, #[Γ, a]) =>
+      return some (wrap 5 ((← setCtx st Γ) ++ " \\nvdash" ++ sub st1 ++ " " ++ (← form st 1 a)))
+    | (`PLLND.PST.DerivableWithout, #[s, a]) =>
+      return some (wrap 5 ("{} \\nvdash_{" ++ st1 ++ " \\setminus " ++ (← generic st 9 s) ++ "} " ++
+        (← form st 1 a)))
+    | (`PLLND.PST.IpcD, #[ax, Γ, a]) =>
+      return some (wrap 5 ((← setCtx st Γ) ++ " \\nvdash_{\\mathrm{IPC}+" ++
+        (← generic st 9 ax.consumeMData.eta) ++ "} " ++ (← form st 1 a)))
+    | (`PLLND.Circuits.UnboundedValid, #[a]) =>
+      return some (wrap 5 ("{} \\not\\models " ++ (← form st 1 a)))
+    | (`PLLND.PST.ValidFor, #[_, lit, a]) =>
+      return some (wrap 5 ("{} \\not\\models" ++ sub (← generic st 0 lit) ++ " " ++ (← form st 1 a)))
+    | (`PLLND.Circuits.CircuitValid, #[_, lit, C, a]) =>
+      return some (wrap 5 ((← generic st 6 C) ++ " \\not\\models" ++ sub (← generic st 0 lit) ++ " " ++
+        (← form st 1 a)))
+    | (`PLLND.Circuits.SchemValid, #[a]) =>
+      return some (wrap 5 ("{} \\not\\models^{\\ast} " ++ (← form st 1 a)))
+    | (`PLLND.Circuits.FiniteProblemValid, #[a]) =>
+      return some (wrap 5 ((← form st 6 a) ++ " \\notin \\mathrm{ML}"))
+    | (`PLLND.Circuits.SingletonValid, #[a]) =>
+      return some (wrap 5 ((← form st 6 a) ++ " \\notin \\mathrm{ML}_{1}"))
+    | (`PLLND.Circuits.Tr, #[C, E, a, b, X]) =>
+      return some (wrap 5 ("(" ++ (← generic st 0 b) ++ ", " ++ (← generic st 0 X) ++ ") \\nVdash" ++
+        sub ((← generic st 0 C) ++ "," ++ (← generic st 0 E)) ++ " " ++ (← form st 1 a)))
+    | (``Nonempty, #[j]) =>
+      match j.consumeMData.getAppFnArgs with
+      | (``PLLND.LaxND, #[Γ, a]) =>
+        return some (wrap 5 ((← ctx st Γ) ++ " \\nvdash_{\\mathrm{PLL}} " ++ (← form st 1 a)))
+      | (`PLLND.PST.CirND, #[Γ, a]) =>
+        return some (wrap 5 ((← ctx st Γ) ++ " \\nvdash" ++ sub st1 ++ "^{\\mathrm{nd}} " ++ (← form st 1 a)))
+      | _ => return none
+    | _ => return none
+  | _ => return none
+
 /-- Propositions, terms and everything else. -/
 partial def generic (st0 : St) (p : Nat) (e : Expr) : MetaM String := do
   let st := {st0 with nested := true}
@@ -820,8 +1078,12 @@ partial def generic (st0 : St) (p : Nat) (e : Expr) : MetaM String := do
     let some (.defnInfo dv) := (← getEnv).find? n | return ident (lastName n)
     let some fs := listLit? dv.value | return ident (lastName n)
     return "\\{" ++ ", ".intercalate (← fs.mapM (form st 1)) ++ "\\}"
+  -- the cases of the stabilisation paper come before those of the semantics
+  -- paper, on which it is built
+  if paperkit.notation.get (← getOptions) == "pst" then
+    if let some s ← pstCase? st p e then return s
   -- the cases of the semantics paper, when its notation is in force
-  if paperkit.notation.get (← getOptions) == "sem" then
+  if semLike (← getOptions) then
     if let some s ← semCase? st p e then return s
   if paperkit.notation.get (← getOptions) == "f0" then
     if let some s ← f0Case? st p e then return s
@@ -1060,7 +1322,7 @@ partial def generic (st0 : St) (p : Nat) (e : Expr) : MetaM String := do
   | (``Exists, #[_, f]) =>
     lambdaTelescope f fun xs b => do
       -- in the semantics paper `∃ _ : FinDec M, P` is `FinDec(M) and P`
-      if paperkit.notation.get (← getOptions) == "sem" && xs.size == 1 then
+      if semLike (← getOptions) && xs.size == 1 then
         let ty ← inferType xs[0]!
         if isConditionClass ty then
           return wrap 3 ((← generic st 4 ty) ++ metaAnd ++ (← generic st 3 b))
@@ -1236,7 +1498,8 @@ partial def boundedQ (st : St) (p : Nat) (q : String) (l f : Expr) : MetaM Strin
 
 /-- A derivation type `Γ ⊢ A` (`LaxND Γ A`), as a binder: a premise. -/
 partial def isJudgement (e : Expr) : Bool :=
-  e.consumeMData.getAppFn.isConstOf ``PLLND.LaxND
+  e.consumeMData.getAppFn.isConstOf ``PLLND.LaxND ||
+    e.consumeMData.getAppFn.isConstOf `PLLND.PST.CirND
 
 /-- `∀`-binders: variables are quantified, propositions and derivations become
 premises, instance arguments vanish, `x` followed by `x ∈ C` is `x ∈ C`. -/
@@ -1254,7 +1517,7 @@ partial def quant (st0 : St) (p : Nat) (e : Expr) : MetaM String :=
       let d ← x.fvarId!.getDecl
       if d.binderInfo.isInstImplicit then
         -- a condition on a model (`Finite`, `FinDec`) is a premise in the semantics paper
-        if paperkit.notation.get (← getOptions) == "sem" && isConditionClass d.type then
+        if semLike (← getOptions) && isConditionClass d.type then
           prems := prems.push (← generic st 3 d.type)
         continue
       let ty := d.type
@@ -1283,7 +1546,7 @@ partial def quant (st0 : St) (p : Nat) (e : Expr) : MetaM String :=
     let isIff := body.consumeMData.isAppOfArity ``Iff 2
     let mut concl ← generic st (if prems.isEmpty || !isIff then 0 else 2) body
     -- in the semantics paper a last premise `P` before `False` is the conclusion `¬P`
-    if paperkit.notation.get (← getOptions) == "sem" && body.consumeMData.isConstOf ``False then
+    if semLike (← getOptions) && body.consumeMData.isConstOf ``False then
       if let some ty := lastProp then
         prems := prems.pop
         concl ← generic st 0 (mkNot ty)
@@ -1403,7 +1666,7 @@ def defChunks (n : Name) : MetaM (List String) := do
       let ty ← whnf (← inferType lhs)
       let ls ← generic st 0 lhs
       -- in the semantics paper a decision procedure is printed by its type
-      if paperkit.notation.get (← getOptions) == "sem" then
+      if semLike (← getOptions) then
         let h := (← instantiateMVars (← inferType lhs)).getAppFn
         if h.isConstOf ``Decidable || h.isConstOf ``PSum || h.isConstOf ``Sum then
           return [ls ++ " :\\; " ++ (← generic st 0 (← inferType lhs))]
@@ -1528,6 +1791,81 @@ def stmt : RoleExpanderOf StmtConfig
     match ← (stmtOf n cfg.width : MetaM (Option String)) with
     | Option.some tex => `(Verso.Doc.Inline.math .display $(quote tex))
     | Option.none => `(Verso.Doc.Inline.concat #[])
+  | _, _ => throwError "Expected exactly one code literal"
+
+/-- `{clauses}`n₁ n₂ …``: the statements of the named lemmas as the rows of
+one display, each written as a schema, without its leading quantifiers: the
+clauses of a recursive definition, each proved as a lemma (the stabilisation
+paper, 2026-12-18). -/
+@[role]
+def clauses : RoleExpanderOf StmtConfig
+  | cfg, #[arg] => do
+    let `(inline|code( $names:str )) := arg
+      | throwErrorAt arg "Expected a code literal with declaration names"
+    let mut items : Array String := #[]
+    for w in (names.getString.splitOn " ").filter (· ≠ "") do
+      let identStx := mkIdentFrom arg w.toName (canonical := true)
+      let n ← realizeGlobalConstNoOverloadWithInfo identStx
+      let some ci := (← getEnv).find? n | throwError "unknown constant {n}"
+      let s ← (quant {flat := true, schematic := true} 0 ci.type : MetaM String)
+      -- a clause too long for the row is broken, its later rows indented
+      items := items ++ (breakRow s cfg.width).toArray
+    `(Verso.Doc.Inline.math .display $(quote (rows items.toList)))
+  | _, _ => throwError "Expected exactly one code literal"
+
+/-- The rows of `{schemas}`: for each constructor of the inductive family
+`n`, whose conclusion is `n s χ` with `s` a constructor of an enumeration, the
+name of `s`, the formula `χ`, and the constructor's premises as side
+conditions. -/
+def schemaRows (n : Name) : MetaM (List (String × String × List String)) := do
+  let some (.inductInfo iv) := (← getEnv).find? n
+    | throwError "schemas: {n} is not an inductive family"
+  iv.ctors.mapM fun c => do
+    forallTelescope (← getConstInfo c).type fun xs body => do
+      let st : St := {flat := true, nested := true}
+      let mut conds : Array String := #[]
+      for x in xs do
+        let ty ← inferType x
+        if ← isProp ty then conds := conds.push (← generic st 3 ty)
+      let args := body.getAppArgs
+      if args.size < 2 then throwError "schemas: {c} does not conclude a schema instance"
+      let nm := match args[args.size - 2]!.consumeMData.getAppFn.constName? with
+        | Option.some k => k.getString!
+        | Option.none => c.getString!
+      return (nm, ← form st 0 args[args.size - 1]!, conds.toList)
+
+/-- `{schemas}`: which rows.  `skip` and `only` are lists of schema names
+separated by spaces; `only`, when not empty, wins. -/
+structure SchemasConfig where
+  skip : String := ""
+  only : String := ""
+
+instance : FromArgs SchemasConfig DocElabM :=
+  ⟨(fun s o => ({skip := s, only := o} : SchemasConfig)) <$> .namedD' `skip "" <*>
+    .namedD' `only ""⟩
+
+/-- `{schemas}`Name``: the axiom schemas of a calculus, one row each, from the
+constructors of the inductive family of their instances: name, formula, side
+conditions (the stabilisation paper, 2026-12-18).  `{schemas (skip := "a b")}`
+leaves the schemas `a`, `b` out; `{schemas (only := "a")}` shows `a` alone. -/
+@[role]
+def schemas : RoleExpanderOf SchemasConfig
+  | cfg, #[arg] => do
+    let `(inline|code( $name:str )) := arg
+      | throwErrorAt arg "Expected a code literal with the declaration name"
+    let identStx := mkIdentFrom arg name.getString.toName (canonical := true)
+    let n ← realizeGlobalConstNoOverloadWithInfo identStx
+    let rs ← (schemaRows n : MetaM _)
+    let names (l : String) : List String := (l.splitOn " ").filter (· ≠ "")
+    for w in names cfg.skip ++ names cfg.only do
+      unless rs.any (·.1 == w) do throwErrorAt arg "schemas: {n} has no schema named {w}"
+    let rs := if (names cfg.only).isEmpty then rs.filter (fun r => !(names cfg.skip).contains r.1)
+      else rs.filter (fun r => (names cfg.only).contains r.1)
+    let line (r : String × String × List String) : String :=
+      "\\textit{" ++ r.1 ++ "} & " ++ r.2.1 ++ " & " ++
+        (if r.2.2.isEmpty then "" else ",\\ ".intercalate r.2.2)
+    let tex := "\\begin{array}{@{}lll@{}}" ++ " \\\\[2pt] ".intercalate (rs.map line) ++ "\\end{array}"
+    `(Verso.Doc.Inline.math .display $(quote tex))
   | _, _ => throwError "Expected exactly one code literal"
 
 end PaperKit.Math
