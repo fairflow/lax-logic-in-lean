@@ -62,6 +62,8 @@ The standing list:
 
 Not proved, and not attempted before the campaign: the complexity of the
 decision problem; independence of the seven schemas; a cut-free calculus.
+(Independence was settled in stage 2: six of the seven are independent,
+*wait* is derivable from *bounded*; `statements.md`, G6 and G7.)
 
 **3. What should run, and why?**  A decision of validity exists
 (`decUnboundedValid`), by evaluation over all pairs of sets of sets of atoms;
@@ -90,8 +92,10 @@ instance: a derivation a move at a time, an axiom instance as one move.
 * iLC-h (Studia Logica 2003): PLL with `¬◯⊥` and a linearity schema for
   ∨-free formulas, complete for models in which a step may take infinite
   time.  Its formula (4) is valid here and is not a theorem there, so the
-  two logics differ on ∨-free formulas (checked by `decide`, not kernel
-  checked; record of 2026-12-18).
+  two logics differ on ∨-free formulas.  (When this record was written the
+  validity was a verdict of `decide`, evaluated compiled.  Since PROVED in
+  stage 2: `Examples.fm4Derivable`, `Examples.validFm4`, and
+  `Examples.fm4NeedsDelay`, in `LaxLogic/PLL/PST/Results/Examples.lean`.)
 * LJS (Mendler, Formal Methods in System Design 17, 2000): another language,
   sound only; not compared.
 * Inquisitive logics (Ciardelli, Iemhoff and Yang; Punčochář): the same
