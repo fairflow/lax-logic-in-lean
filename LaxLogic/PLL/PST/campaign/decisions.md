@@ -429,3 +429,20 @@ Entered at 17:34; the paper was written between about 16:30 and 17:12
   (55).  Result: the two agree on every constant; no declaration is within
   `[propext, Quot.sound]` by `collectAxioms` and outside it by the walk.
   To be run again on the modules of stage 3 when they are checked.
+
+## 2026-12-18 18:00 GMT. Paused, and resumed on another model
+
+* **The reviewer's words**, 17:56: "Please pause your agents as we are
+  about to run out of Fable credits. We will switch to Opus until
+  tomorrow when we reset."  Then, about 17:58: "Can you start the effort
+  again with Opus agents not Fable please".
+* **Done, 17:56**: the agent of stage 3 was stopped before it reported;
+  its files were committed as it left them, with `PAUSED.md` (`a7e026d2`),
+  and pushed to `medvedev-circuits`.  The agent of stage 4 had already
+  reported and been checked.
+* **Done, 17:59**: stage 3 handed to a new agent on Opus 5.5, from the
+  same brief, told to start from the files as they are, check them before
+  building on them, write `measurements.md`, and stop at 90 minutes.  The
+  operator from here on is also Opus 5.5 (the session's model changed at
+  the reviewer's word).  What a check by the operator is does not change.
+* **Cost to reverse**: little.
