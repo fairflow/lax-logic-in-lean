@@ -576,29 +576,36 @@ theorem disj_maps {T : Type} (p : Nat → String) (t : Nat → T) (k : Nat) :
       · exact (H Y X h).1 e he
       · exact (h (k + 1)).1 he
 
-/-- An injective supply of names. -/
-def atomName (a : String) (i : Nat) : String :=
-  String.ofList (List.replicate i 'a' ++ 'b' :: a.toList)
+/-- An injective supply of names: `atomName a i` is `i` letters `a`, then one
+`b`, then `a`.  Built by `++`: the earlier definition went through
+`String.toList`, whose proofs in core Lean use `Classical.choice`, so every
+formula built with it did (2026-12-19).  The strings are the same. -/
+def atomName (a : String) : Nat → String
+  | 0 => "b" ++ a
+  | i + 1 => "a" ++ atomName a i
+
+theorem atomName_head_ne (x y : String) : "a" ++ x ≠ "b" ++ y := by
+  intro h
+  have ha : "a".toByteArray.data = #[97] := by decide
+  have hb : "b".toByteArray.data = #[98] := by decide
+  have h1 := congrArg (fun s : String => s.toByteArray.data[0]?) h
+  simp only [String.toByteArray_append, ByteArray.data_append, ha, hb] at h1
+  rw [Array.getElem?_append_left (by decide), Array.getElem?_append_left (by decide)] at h1
+  exact absurd h1 (by decide)
 
 theorem atomName_inj {a b : String} {i j : Nat} (h : atomName a i = atomName b j) :
     a = b ∧ i = j := by
-  have key : ∀ (i j : Nat) (l m : List Char),
-      List.replicate i 'a' ++ 'b' :: l = List.replicate j 'a' ++ 'b' :: m → l = m ∧ i = j := by
-    intro i
-    induction i with
-    | zero =>
-        rintro (_ | j) l m h
-        · exact ⟨(List.cons.inj h).2, rfl⟩
-        · exact absurd (List.cons.inj h).1 (by decide)
-    | succ i ih =>
-        rintro (_ | j) l m h
-        · exact absurd (List.cons.inj h).1 (by decide)
-        · obtain ⟨h₁, h₂⟩ := ih j l m (List.cons.inj h).2
-          exact ⟨h₁, h₂ ▸ rfl⟩
-  have h := congrArg String.toList h
-  simp only [atomName, String.toList_ofList] at h
-  obtain ⟨h₁, h₂⟩ := key _ _ _ _ h
-  exact ⟨String.toList_injective h₁, h₂⟩
+  induction i generalizing j with
+  | zero =>
+      cases j with
+      | zero => exact ⟨(String.append_right_inj _).1 h, rfl⟩
+      | succ j => exact absurd h.symm (atomName_head_ne _ _)
+  | succ i ih =>
+      cases j with
+      | zero => exact absurd h (atomName_head_ne _ _)
+      | succ j =>
+          obtain ⟨h1, h2⟩ := ih ((String.append_right_inj _).1 h)
+          exact ⟨h1, h2 ▸ rfl⟩
 
 /-- **`ML` is the schematic part of the singleton logic.** -/
 theorem finiteProblem_iff_schematic (φ : PLLFormula) :
@@ -880,3 +887,7 @@ end PLLND.Circuits
 #axioms_within PLLND.Circuits.dne_not_finiteProblem [propext, Classical.choice, Quot.sound]
 #axioms_within PLLND.Circuits.kp_finiteProblem []
 #axioms_within PLLND.Circuits.somehow_proper [propext, Quot.sound]
+-- `atomName` was within [propext, Classical.choice, Quot.sound] through
+-- `String.toList` until 2026-12-19.
+#axioms_within PLLND.Circuits.atomName [propext]
+#axioms_within PLLND.Circuits.atomName_inj [propext, Quot.sound]
