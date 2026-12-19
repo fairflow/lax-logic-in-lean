@@ -7,11 +7,12 @@ import PaperKit.Stamp
 import PSTPaper.Math
 import PSTPaper.Blocks
 import LaxLogic.PLL.PST.Undecidability.Results
+import LaxLogic.PLL.PST.Effective.Results
 
 open Verso.Genre
 open Verso.Genre.Manual
 open CLPPaper CLPPaper.Cite PaperKit.Math PaperKit.Blocks PaperKit.Stamp
-open PLLND PLLND.Circuits PLLND.PST
+open PLLND PLLND.Circuits PLLND.PST PLLND.PST.Eff
 
 set_option paperkit.notation "pst"
 set_option paperkit.pins true
@@ -39,10 +40,11 @@ Medvedev's logic of finite problems ML, and its closure under substitution
 is Dummett's LC.  So a decidable, finitely axiomatised calculus has ML as
 its core, and the recent proofs that ML is undecidable
 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` bear directly on it; we have
-joined the formalisation of the second to our ML.  Every
+joined the formalisation of the second to our ML, and made its reduction
+from periodic tiling a program of ours in Lean.  Every
 result is mechanised in Lean 4, with the exceptions stated, and every
 statement displayed below is printed from the checked development.  This
-is an extended abstract of the full paper (55 pages); we write PROVED for
+is an extended abstract of the full paper (57 pages); we write PROVED for
 a statement the Lean kernel has checked, REFUTED for one it has checked a
 countermodel to, and OPEN otherwise.
 
@@ -142,22 +144,50 @@ parts.
 3. _Decidability._  {cite}`Pawlowski2026` and {cite}`AlmeidaKnudstorp2026`
    both reduce periodic tiling to the complement of ML, and both formalise
    the combinatorial core in Lean.  We have joined the second formalisation
-   to the ML of this paper.  The first step is ours, proved for our ML
-   directly from its frames, without the general correspondence theorem
-   the preprint passes through (PROVED): for a finite poset with a least
-   element and a closed domain relating upsets only, the canonical formula
-   is outside ML if and only if the poset has a Medvedev cover (Theorem 2.16
-   of {cite}`AlmeidaKnudstorp2026`).  With their Lean, which builds
-   unchanged under our toolchain, it gives their Theorem 10.1 for our ML
-   (PROVED, by a file that imports their code and is not yet in our
-   repository): a finite set of tiles tiles a torus if and only if, for
-   some nonempty subset, the canonical formula of its poset is not in ML.
-   Periodic tiling is r.e.-complete {pcite}`GurevichKoryakov1972`, so on
-   paper ML is Π⁰₁-complete, the core of St has no effective
-   axiomatisation at all, and St is a decidable, finitely axiomatised
-   calculus whose largest substitution-closed sublogic is Π⁰₁-complete.
-   The theorem of Gurevich and Koryakov, and the computability of the
-   reduction, are not mechanised.
+   to the ML of this paper, in three steps.
+
+   First, their criterion, proved for our ML directly from its frames,
+   without the general correspondence theorem the preprint passes through
+   (PROVED): for a finite poset with a least element and a closed domain
+   relating upsets only, the canonical formula is outside ML if and only if
+   the poset has a Medvedev cover (Theorem 2.16 of
+   {cite}`AlmeidaKnudstorp2026`).
+
+   Second, both problems in effective form (PROVED).  ML is $`\Pi^0_1` with
+   a decidable matrix: $`\mathit{mlCheckN}(n, \varphi)` decides validity in
+   the Medvedev frame on $`n` points, its worlds coded as bit masks, and a
+   refutation is a finite object whose check is a program proved sound
+   without the axiom of choice.  Periodic tiling,
+   $`W \in \mathrm{PER}` (the tile set $`W` tiles a torus), is
+   $`\Sigma^0_1` in the same way, without choice.
+
+   {stmt}`Eff.ml_pi1`
+
+   Third, the reduction as a program of ours.  For a tile set $`W`,
+   $`P_W` is a partial order on $`19 + 4|W|` points given as a Boolean
+   table, $`D_W` a list of pairs of bit masks, $`\rho_W` the canonical
+   formula of $`P_W` and $`D_W`, and $`\Phi(W)` the conjunction of
+   $`\rho_{W'}` over the nonempty parts $`W'` of $`W`; all are definitions
+   without choice.  Their Theorem 10.1 holds for $`\Phi` given their
+   Propositions 8.5 and 9.4, which say that a cover of $`P_V` gives a
+   tiling, and that a tiling using every tile of $`V`
+   ($`V \in \mathrm{PER}_{\mathrm{all}}`) gives a cover (PROVED):
+
+   {stmt}`Tiling.tiling_reduction`
+
+   Their Lean proves the two propositions for their own poset; a file of
+   ours that imports it transfers them to $`P_W` and $`D_W`, so that the
+   reduction holds for our ML with nothing assumed (PROVED, by a file not
+   yet in our repository, since their code carries no licence).  $`\Phi` is
+   a program, but not one that can be run: for one tile, $`\rho_W` has
+   about $`1.5 \cdot 10^{10}` conjuncts.  Periodic tiling is r.e.-complete
+   {pcite}`GurevichKoryakov1972`, so on paper ML is $`\Pi^0_1`-complete,
+   the core of St has no effective axiomatisation at all, and St is a
+   decidable, finitely axiomatised calculus whose largest
+   substitution-closed sublogic is $`\Pi^0_1`-complete.  The theorem of
+   Gurevich and Koryakov is not mechanised, and Lean has no notion of a
+   computable function, so the undecidability itself is not a Lean
+   statement.
 
 # Further results
 
@@ -177,12 +207,19 @@ and that it is not complete for Mendler's elementary formulas.
 
 # The mechanisation
 
-The development for this paper is about 24,000 lines of Lean 4 with
+The development for this paper is about 28,000 lines of Lean 4 with
 Mathlib, within the axioms propext, Classical.choice and Quot.sound, each
-theorem's axioms pinned and checked when it is built.  Not mechanised: the
-theorem of Maksimova, Skvortsov and Shehtman (a hypothesis); the
-complexity class (on paper); the reduction of Circuit-PLL to words, which
-is Fairtlough and Mendler's; and two remarks on bounds (on paper).
+theorem's axioms pinned and checked when it is built.  Where a procedure is
+the point, choice is kept out: the decision procedure for St is a term the
+kernel runs; the check of a refutation of ML, the matrices of the
+$`\Pi^0_1` and $`\Sigma^0_1` forms and the map from tile sets to formulas
+are definitions without choice, and the soundness of the check is proved
+without it.  The semantic theorems use choice.  Not mechanised: the
+theorem of Maksimova, Skvortsov and Shehtman (a hypothesis); Propositions
+8.5 and 9.4 of Almeida and Knudstorp (hypotheses in our repository) and the
+theorem of Gurevich and Koryakov; the complexity class (on paper); the
+reduction of Circuit-PLL to words, which is Fairtlough and Mendler's; and
+two remarks on bounds (on paper).
 
 The Lean was written with an AI assistant, Claude (Anthropic), working to
 a fixed discipline: each statement is written down, as a Lean type, and
