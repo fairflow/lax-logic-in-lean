@@ -859,3 +859,42 @@ the second, `{T_{10,1}}` for the third); the grid checker accepts the 1 × 1 and
 (`Effective/TilingFormula.lean`); B, T5 and T7 (`Effective/TilingGrid.lean`);
 C, `Prop85` and `Prop94` from Almeida and Knudstorp's Lean, local only
 (`_out/akbridge/TilingBridge.lean`).  T6 is the operator's, joining them.
+
+## 2026-12-19, 15:50 GMT — stage 5, task 12: results; the local join
+
+**T1 to T7 PROVED** (`statements.md`, "Stage 5, task 12", with the operator's
+checks of 15:43): two Opus agents (A: T1 to T4; B: T5, T7) and the operator
+(T6).  T1, T2, T5 and T7 are within [propext, Quot.sound].  Both agents had
+proved `testBit_maskOf` and `maskOf_lt`, the same statements, in the same
+namespace; the operator kept B's and made `TilingFormula` import `TilingGrid`
+(found before the join would have failed on import).  Cost to reverse: little.
+
+**Their Propositions 8.5 and 9.4 for our objects, locally** (agent C;
+`_out/akbridge/TilingBridge.lean`, about 800 lines, ours, not tracked: it
+imports their unlicensed Lean; copied to
+`~/Downloads/papers/pst-campaign/ak-bridge/` beside the earlier join).
+`prop85 : Prop85` from their `epd_to_tiling`, `prop94 : Prop94` from their
+`prop_9_4`, with their tile type `{i : Nat // i < |W|}` (not `Fin`).  The
+dictionary: an order isomorphism between their `Pt` and our `(PW W).Pt`
+(their `ple` is our `leW` exactly, under the numbering of the statements
+file); `Cover` transported along an order isomorphism (a general lemma,
+`cover_map`); their `DW` against our `decodeD (DW W)`, cut by cut in both
+directions; their tilings against ours.  The agent found no mismatch between
+our `P_W`, `D_W` and theirs.  With T6, the operator's
+`tiling_iff_not_ML_program`:
+
+    W.Nodup → (Tiles W ↔ ¬ KripkeValid (Phi W))
+
+PROVED locally, [propext, Classical.choice, Quot.sound], with nothing assumed.
+Checked: compiled against their built modules (exit 0, no errors; 16 lint
+warnings); a byte scan (no `sorry`, `native_decide`, `axiom`,
+`implemented_by`); an independent walk of the axioms of `prop85`, `prop94`
+and the join (cones 5949, 6098, 10160 constants) agreeing with
+`collectAxioms` on each; own inputs: one tile coloured 0 has `Φ` outside ML,
+one tile with west 0 and east 1 has `Φ` in ML, both now with no hypotheses.
+
+So, of Almeida and Knudstorp's work, our public repository uses nothing; the
+local join uses their Propositions 8.5 and 9.4 and nothing else (not their
+`P_W`, `D_W`, Lemma 6.1, Lemma 7.1, Corollary 4.2 or the criterion).
+Tracking the join waits, as before, on their licence (the reviewer's).  Still
+not mechanised: the undecidability of `PER` (Gurevich and Koryakov 1972).

@@ -782,6 +782,14 @@ east 1 is in ML.  The independent axiom walk over `LaxLogic.PLL.PST.Effective`
 `LaxLogic.PLL.Semantics.Circuits` (132 constants, 19 and 19, 0 differ, 0 false
 greens).
 
+**Locally** (not tracked: it imports Almeida and Knudstorp's unlicensed
+Lean; `decisions.md`, entry of 15:50): `Prop85` and `Prop94` PROVED from their
+Propositions 8.5 and 9.4 through a dictionary of ours (agent C), and so,
+with T6, for a tile set `W`, `W.Nodup → (Tiles W ↔ ¬ KripkeValid (Phi W))`
+with nothing assumed, [propext, Classical.choice, Quot.sound]
+(`tiling_iff_not_ML_program`; the independent walk agrees).  The agent found
+no mismatch between our `P_W`, `D_W` and theirs.
+
 Choice found in core and Mathlib on the way, and avoided (the agents'
 `#axiom_path` reports): core `List.pairwise_lt_range`; Mathlib
 `List.Nodup.filterMap`; `omega` on a goal that is a conjunction (it draws in
