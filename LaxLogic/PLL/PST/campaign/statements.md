@@ -347,7 +347,7 @@ and its history: `cutfree-notes.md`.
 | C2 | `Γ, C ◯-free → IpcD IAx {x ∣ x ∈ Γ} C → G Γ C` | PROVED | `CutFree.c2` | `[propext, Classical.choice, Quot.sound]` |
 | C3 | cut admissible on ◯-free sequents | PROVED | `CutFree.c3` | `[propext, Classical.choice, Quot.sound]` |
 | C4 | every formula of a derivation of `Γ ⇒ C` is in `cl Γ C` | PROVED | `CutFree.c4` | `[propext, Quot.sound]` |
-| C5 | a Boolean decision of `G`, by a choice-free proof | OPEN | none | |
+| C5 | a Boolean decision of `G`, by a choice-free proof | PROVED (2026-12-19, task 2) | [propext, Quot.sound] | `CutFreeO.DecideG.c5`, `decG_iff`: a bounded backward search whose fuel is the number of normalised sequents over `cl`; a decidability theorem, not a usable procedure |
 
 Beside the goals: `decides` (`CutFree/Decide.lean`), `Run.validB`
 applied to the sequent decides `G` on ◯-free sequents, with choice.
@@ -360,6 +360,51 @@ with antecedent `¬p` derivable; Peirce's law, `¬p ∨ ¬¬p`,
 `(p → q) ∨ (q → p)` and *split* with antecedent `p ∨ q` not derivable);
 the independent axiom walk over `LaxLogic.PLL.PST` (2106 constants,
 differ 0, false green 0).
+
+## Stage 5, task 2: a cut-free calculus for St with ◯
+
+Statements: `LaxLogic/PLL/PST/CutFreeO/Statements.lean` (committed 680f695b,
+43704c11, before any proof).  The calculus `H`: G3iLL (`SCh`) with
+left rules that keep their principal formula, the rule `◯∨R`, and *Split*
+(by `dnf`, now on every formula with a `∨`), *Lin* (flat `α`, `β` of the
+comparison set `K`, `∨`-free conclusion), *Delay* (the same pairs),
+*Bounded* (`std c` for `c` of the bound set `K'`, flat goals only) and
+*NoFail*; `K`, `K'` computed from the end sequent.  The rules are displayed
+in the module docstring.
+
+| | statement | status | axioms | where |
+|---|---|---|---|---|
+| D1 | `H Γ C → StD Γ C` | PROVED | [propext, Classical.choice, Quot.sound] | `CutFreeO.d1` (Sound.lean); choice through `CirD.split_bigOr` |
+| D2 | `StD Γ C → H Γ C` | OPEN | | PROVED for goals with no strictly positive `◯` (`d2_noPosO`); PROVED from `ClaimW2` (`d2_of_claimW2`, Reduce.lean) |
+| D3 | `H Γ A → H (A :: Γ) C → H Γ C` | OPEN | | PROVED for `C` with no strictly positive `◯` (`d3_noPosO`); PROVED from `ClaimW2` (`d3_of_claimW2`) |
+| D4 | every formula of a derivation of `Γ ⇒ C` is in `clO Γ C` | PROVED | [propext, Quot.sound] | `CutFreeO.d4` (Results.lean) |
+| D5 | a Boolean decision of `H` | PROVED | [propext, Quot.sound] | `CutFreeO.Decide.d5`; fuel the number of normalised sequents over `clO`: a decidability theorem, not a usable procedure |
+
+Further results of the task:
+
+| statement | status | axioms | where |
+|---|---|---|---|
+| flat cut: `α` flat, `Der K K' Γ α`, `Der K K' (α :: Γ) C` give `Der K K' Γ C` (same `K`, `K'`) | PROVED | [propext, Quot.sound] | `CutFreeO.FlatCut.flat_cut` |
+| `ClaimW`: a decided leaf `F ⇒ ◯D` valid in St is derivable in PLL from `¬◯⊥`, the decisions `Θ` and `F` | REFUTED | [propext, Classical.choice, Quot.sound] | `CutFreeO.claimW_refuted` (Route.lean); witness `std p ↠ q ⇒ ◯q`, a two-world constraint model with `◯` the identity |
+| `ClaimW2`: the same with the flat St-consequences `Φ` of `F` in `K` added | OPEN | | `CutFreeO.ClaimW2` (Reduce.lean) |
+
+Checked by the operator, 2026-12-19, 03:10 to 03:28 GMT:
+- build by target of Reduce, Route, Decide, DecideG: exit 0;
+- each theorem against the committed statement (`example : D1 := d1`, and
+  the same for D4, D5, C5, the two reductions and `¬ ClaimW`);
+- `#print axioms` as in the table; three narrowed pins (`d5` within
+  `[propext]`, `c5` within `[Quot.sound]`, `d1` within
+  `[propext, Quot.sound]`) fail, as they should;
+- three hand derivations of the operator's own (`⇒ ¬◯⊥`;
+  `◯(p ∨ q) ⇒ ◯p ∨ ◯q`; `◯p ↠ ◯◯q, ◯(p ↠ ¬¬q) ⇒ ◯(p ↠ ◯q)`) as terms of
+  `Der`, and one refutation (`(◯p ↠ ◯q) ↠ ◯(p ↠ q)` is not in `H`, by `d1`,
+  `stComplete` and the frame decision);
+- the independent axiom walk over `LaxLogic.PLL.PST` (2761 constants, cone
+  19873): 224 outside `[propext, Quot.sound]` by the walk and by
+  `collectAxioms`, 0 differ, 0 false greens.
+- One repair: `Route.lean` and `Reduce.lean` both defined
+  `CutFreeO.Decides`, so the two could not be imported together; the
+  definition of `Route.lean` is renamed `DecidesW`.
 
 ## Not goals
 
@@ -380,4 +425,5 @@ differ 0, false green 0).
 | of the other goals of the first act (G1: 2, G2: 2, G3: 4, G5: 3, G6: 7) | 17 | 1 | 0 |
 | of the goals added in stage 2 (G7: 4, G8: 1, G9: 3) | 8 | 0 | 0 |
 | of our own (S1, S2; S3: R1 to R6) | 8 | 0 | 0 |
-| of stage 5 (C1 to C5) | 4 | 0 | 1 |
+| of stage 5, task 1 (C1 to C5) | 5 | 0 | 0 |
+| of stage 5, task 2 (D1 to D5) | 3 | 0 | 2 |

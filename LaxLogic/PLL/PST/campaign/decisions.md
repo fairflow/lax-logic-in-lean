@@ -503,3 +503,43 @@ full text, abstract or memory).  Changes to the entry of 23:44:
 * **The ◯-free fragment of St** is the inquisitive extension of LC of
   Punčochář (2016) and Ferguson–Punčochář (WoLLIC 2023): to be cited
   beside Theorem 7.7 in the paper.
+
+## 2026-12-19, 03:28 GMT — stage 5, task 2: what was proved, and the next attempt at D2
+
+The agent of `brief-5-2.md` (01:07 to 03:08) stopped under the brief's
+five-hour rule with D2 not in sight.  Checked by the operator (register:
+`statements.md`, "Stage 5, task 2"): D1, D4, D5 PROVED; C5 of task 1
+PROVED (choice-free); flat cut PROVED; D2 and D3 PROVED from the statement
+`ClaimW2` about PLL, which is OPEN; its first form `ClaimW` REFUTED.  One
+repair by the operator: a definition of `Route.lean` renamed (`DecidesW`),
+since it clashed with one of `Reduce.lean`.
+
+**Decision: a second attempt at D2, with *Delay* generalised** to pairs of
+`∨`-free formulas that need not be flat.  Why: the agent's account of the
+block (`cutfreeo-notes.md`, 03:07) is that the *Delay* comparisons order
+only flat formulas at the waiting points, while the waiting chain of a frame
+must be ordered on every subformula; its candidate witness O6 needs
+`◯ nn c ⊢ ◯c` for the non-flat `c = p ↠ ◯q`.  The generalised schema
+
+    (◯α ↠ ◯β ↠ D) ↠ (((◯α ↠ ◯β) ↠ ◯α) ↠ D) ↠ D      α, β, D ∨-free
+
+is valid on frames (operator's hand proof: by cases on the values of `α`,
+`β` at the top running point; when both hold there, the sets of waiting
+points where `◯α`, `◯β` hold are up-sets of one chain, hence comparable).
+Untrusted evidence: `Run.validB` gives `true` on eight instances with
+non-flat bodies and `◯`-goals, and `false` on the control, *Lin* on the
+non-flat pair `◯p`, `q` with goal `◯r` (the operator's frame
+`𝒞 = {∅, {q,r}, {p,q,r}}`, `ℰ = {∅, {q,r}}`, root the waiting point `∅`).
+The results for the calculus with flat *Delay* stay as they are.  Brief:
+`brief-5-3.md`.
+
+**Decision: complexity ingredients in parallel** (`brief-5-4.md`): small
+countermodels for `∨`-free formulas (chains of subsets of `n` atoms have at
+most `n + 1` members), and the reduction of classical validity by
+`p ↦ ¬¬p` (Gödel and Gentzen) for `∨`-free, `◯`-free formulas, proved on
+frames (every point sees the one top running point).  Together, on paper:
+validity of `∨`-free formulas of St is coNP-complete.  The class stays
+OPEN in the register.
+
+Cost to reverse: little (an order of work; the design change lives in new
+statements, committed before any proof).
