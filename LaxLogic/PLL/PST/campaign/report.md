@@ -180,3 +180,36 @@ certifier whose bridge to "what holds" is classical certifies the finite
 statement (6); measure the axioms of a check when it is stated (7); what to
 do when the pinned library is older than the tutorial format (8); check an
 agent's result as it arrives (10); and the agents' notes K1–K7, T1–T7.
+
+## 7. Stage 5: the open items (added 2026-12-19 05:29 GMT)
+
+The reviewer asked, after this page was written, for the results it left
+OPEN to be proved.  Each task was checked by the operator before it was
+recorded (`statements.md`, sections "Stage 5" to "Stage 5, task 6").
+
+* **A cut-free calculus.**  For the `◯`-free fragment (G, C1 to C5) and
+  for St with `◯` (H, D1 to D5): sound, complete, cut admissible,
+  analytic, decidable by a choice-free procedure.  PROVED.
+* **Complexity.**  Small countermodels (n + 1 states, attained) and the
+  negative translation: PROVED.  Validity of `∨`-free formulas is
+  coNP-complete by an argument on paper; the class is OPEN in the
+  register.  With `∨`: OPEN.
+* **Circuit-PLL, `◯`-free, in the word semantics of F&M's Proposition
+  7.3.**  IPC sound, F&M's schemes valid, decidable, incomparable with St:
+  PROVED; *split* and closure under substitution: REFUTED.  The reduction
+  from timing diagrams to words is F&M's, not mechanised; a complete
+  axiomatisation, and the logic with `◯`: OPEN.
+* **Mendler's conjecture on bounds.**  PROVED for the Horn fragment, in the
+  form of uniform validity, by PLL with *join* and *race*; REFUTED for that
+  calculus on his elementary formulas (discrete time); PLL's own extraction
+  is sound and intensionally incomplete.  A realiser for *delay*, and a
+  calculus with extraction for all of St: OPEN.
+* **Schematic decidability.**  Not attempted: for `◯`-free formulas it is
+  the decidability of Medvedev's logic, claimed refuted by two preprints of
+  September 2026 that are not peer reviewed.
+
+The paper is at version 0.5 with all of this (§5.8, §6, §11, §12).  What
+to read first: the rules of H (`CutFreeO/Statements.lean`), the word
+semantics (`CircuitPLL/Statements.lean`), and Mendler's order and `BND`
+(`Bounds/Statements.lean`).  Method: note 14 (times written without the
+clock, four times in one night; the remedy is mechanical).

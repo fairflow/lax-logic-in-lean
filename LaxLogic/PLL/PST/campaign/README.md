@@ -29,6 +29,8 @@ Brought up to date on 2026-12-18 after 17:34 GMT.
 | 3. Run | done; checked by the operator, 18:20 | R1 to R6: PROVED; a certifier within `[propext, Quot.sound]` and a decision; 50 facts of the corpus; 8 negative tests watched failing; level 3 (one side always answers) | [brief-3-1.md](brief-3-1.md), `LaxLogic/PLL/PST/RunStatements.lean`, `measurements.md` |
 | 4. Explore | done; checked by the operator, 17:55; the section on stage 3 written 18:20 | the tutorial page: 100 pins, all shown and equal, 20 exercises; `scripts/pst-tutorial-pins.py check` watched failing | [tutorial.md](tutorial.md), [users-guide.md](users-guide.md), [brief-4-1.md](brief-4-1.md) |
 | the paper | version 0.1 built and sent to the reviewer, 17:14 | 32 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/`, `scripts/pst-paper.sh` |
+| 5. The open items | done, 2026-12-19 05:29 GMT (the reviewer's "prove the remaining results"; plan in [decisions.md](decisions.md), entry of 2026-12-18 23:44 and after) | tasks 1 to 6, each rebuilt and checked by the operator: own inputs, narrowed pins watched failing, the independent axiom walk (0 under-reports); totals in [statements.md](statements.md), "Summary" | `LaxLogic/PLL/PST/CutFree/`, `CutFreeO/`, `Complexity/`, `Bounds/`, `LaxLogic/PLL/CircuitPLL/`, briefs 5-0 to 5-8 |
+| the paper, again | version 0.5 built from `e825ca38` and sent to the reviewer, 2026-12-19 05:29 GMT | 52 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/` |
 
 ## Files here
 
