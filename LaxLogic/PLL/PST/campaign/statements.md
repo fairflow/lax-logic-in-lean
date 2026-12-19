@@ -625,6 +625,7 @@ frames).
 | | statement | verdict | axioms | theorem |
 |---|---|---|---|---|
 | U1 | for `P` finite with least element `r`, and `D` relating upsets only, `¬ KripkeValid (canon P r D) ↔ Cover P D` | PROVED | [propext, Classical.choice, Quot.sound] | `canonCriterion` (`canon_criterion` in Results) |
+| U2 | for a finite tile set `(T, cw, ce, cs, cn)`: `HasTorusTiling cw ce cs cn ↔ ∃ p, (∃ t, p t) ∧ ¬ KripkeValid (canon (Pt {t // p t}) root (DW …))`, their Theorem 10.1 for our ML | PROVED, locally (imports Almeida and Knudstorp's unlicensed Lean; not in the repository) | [propext, Classical.choice, Quot.sound] | `tiling_iff_not_ML`, `_out/akbridge/Bridge.lean` |
 
 The proof does not pass through the preprint's general correspondence
 theorem (their Theorem 2.12 for arbitrary closed upsets) or its Lemma 4.1
@@ -646,10 +647,18 @@ canonical formula is not in ML; the independent axiom walk with the new
 modules: 417 outside `[propext, Quot.sound]` by the walk and by
 `collectAxioms`, 0 differ, 0 false greens.
 
-Not mechanised: the reduction from torus tilings to covers (Almeida and
-Knudstorp, their Theorem 10.1, formalised in their Lean, which has no
-licence and has not been built here), and so the undecidability of ML,
-which stays OPEN.
+U2 joins U1 to Almeida and Knudstorp's Lean, built here at the reviewer's
+word (`decisions.md`, entry of 12:35).  It is kernel-checked, with the same
+checks as U1 (narrowed pin failing; the independent axiom walk over their
+modules and ours, 0 differ; own inputs: a one-tile set that tiles, and one
+that cannot, whose canonical formula is then a theorem of ML), but the file
+is not in the repository: their code has no licence.  Rebuilding it needs
+their zip; the files are listed in `decisions.md`.
+
+Not mechanised: the undecidability of periodic tiling (Gurevich and
+Koryakov 1972) and the computability of the map from tile sets to formulas.
+So the undecidability of ML follows on paper from U2 and a cited theorem;
+as a statement in Lean it is OPEN.
 
 ## Not goals
 
@@ -676,4 +685,4 @@ which stays OPEN.
 | of stage 5, task 5 (E1 to E6; E3 refutes *split* for Circuit-PLL) | 6 | 1 | 0 |
 | of stage 5, task 6 (B0 to B4: 15 statements, the realiser for *delay* OPEN) | 12 | 3 | 1 |
 | of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
-| of stage 5, task 10 (U1: the canonical-formula criterion) | 1 | 0 | 0 |
+| of stage 5, task 10 (U1: the canonical-formula criterion; U2: the tiling reduction for our ML, locally) | 2 | 0 | 0 |

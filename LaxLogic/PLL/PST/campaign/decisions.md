@@ -684,3 +684,48 @@ into `almeida-knudstorp-zip/lean/ml/`.
 
 Statement U1 in `LaxLogic/PLL/PST/Undecidability/Statements.lean`; an Opus
 agent proves it (brief-5-10).
+
+## 2026-12-19, 12:35 GMT — stage 5, task 10: the join to Almeida and Knudstorp's Lean
+
+**The reviewer's word**, given through the permission prompt for the one
+command that builds their code: "Permission granted for this exact command
+only".  Asked before it, whether moving to Apache-2.0 on the remote branch
+would allow the build at once: answered that the licence governs pushing
+their code, not building it, and that their code (core Lean only) is the
+short route.
+
+**Done.**
+
+- Their sources (`_out/akport`, a copy of the zip's `lean/ml/` with our
+  `lean-toolchain`; zip sha256 prefix `66eb98e07f21a392`) build unchanged
+  under v4.31.0: 12 jobs, no errors.  Scan before: no `axiom`, `sorry`,
+  `native_decide`, `implemented_by`, `extern`, `unsafe`.
+- U1 was checked before the join (statements.md, "Stage 5, task 10").
+- The join, `_out/akbridge/Bridge.lean` (about 260 lines, ours), compiled
+  against their built modules (`LEAN_PATH` extended; nothing of theirs
+  copied into the repository).  It skips their Corollary 4.2, Lemma 4.1 and
+  the hypothesis `IsCanonicalCriterion`: U1 already has their `EPD` form,
+  so `epd_iff_cover` (a dictionary, condition by condition) and U1 give
+  `notML_iff_epd`, and with their Lemmas 6.1 and 7.1 and Propositions 8.5
+  and 9.4, `tiling_iff_not_ML` (U2 in statements.md).
+- Checks: `#print axioms` [propext, Classical.choice, Quot.sound]; the
+  narrowed pin `[propext, Quot.sound]` fails; the independent axiom walk
+  agrees with `collectAxioms` on the join and on all 776 constants of
+  their modules and ours (111 outside [propext, Quot.sound] both ways, 0
+  false greens); own inputs: one tile coloured 0 on every edge tiles the
+  1 × 1 torus, so some canonical formula is not in ML; one tile with west 0
+  and east 1 has no tiling, so the canonical formula of the whole set is
+  valid, a theorem of ML got through the reduction.
+
+**Not tracked, and why.**  The join imports their code, which has no
+licence ("All right reserved" on the project page).  The bridge, the test
+file and the audit file are kept in `_out/akbridge/` and copied to
+`~/Downloads/papers/pst-campaign/ak-bridge/` beside the downloads, so that
+they survive the worktree.  Whether to track the bridge (it contains none
+of their code), to vendor their code, or to ask the authors for a licence
+is the reviewer's.  Cost to reverse: little.
+
+**Still not mechanised**: the undecidability of periodic tiling (Gurevich
+and Koryakov 1972, cited by both preprints) and the computability of the
+map from tile sets to formulas; so "ML is undecidable" follows on paper
+from U2 and a cited theorem, and is not stated in Lean.

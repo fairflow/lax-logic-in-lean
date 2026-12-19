@@ -37,8 +37,9 @@ cut-free sequent calculus.  St is not closed under substitution.  On
 formulas without the modality, its largest substitution-closed part is
 Medvedev's logic of finite problems ML, and its closure under substitution
 is Dummett's LC.  So a decidable, finitely axiomatised calculus has ML as
-its core, and the recent claims that ML is undecidable
-{pcite}`Pawlowski2026 AlmeidaKnudstorp2026` bear directly on it.  Every
+its core, and the recent proofs that ML is undecidable
+{pcite}`Pawlowski2026 AlmeidaKnudstorp2026` bear directly on it; we have
+joined the formalisation of the second to our ML.  Every
 result is mechanised in Lean 4, with the exceptions stated, and every
 statement displayed below is printed from the checked development.  This
 is an extended abstract of the full paper (55 pages); we write PROVED for
@@ -139,20 +140,24 @@ parts.
    and is not mechanised.
 
 3. _Decidability._  {cite}`Pawlowski2026` and {cite}`AlmeidaKnudstorp2026`
-   both reduce periodic tiling to the complement of ML, the first proving
-   that ML is Π⁰₁-complete; both report formalisations in Lean of the
-   combinatorial core.  If these results stand, the core of St has no
-   effective axiomatisation at all, and St is a decidable, finitely
-   axiomatised calculus whose largest substitution-closed sublogic is
-   Π⁰₁-complete.  In our register the undecidability of ML is OPEN: the
-   preprints are not yet refereed, and their formalisations are not yet
-   joined to the ML of this paper.  The first step of that join is
-   PROVED, for our ML and directly from its frames, without the general
-   correspondence theorem the preprint passes through: for a finite poset
-   with a least element and a closed domain relating upsets only, the
-   canonical formula is outside ML if and only if the poset has a Medvedev
-   cover (Theorem 2.16 of {cite}`AlmeidaKnudstorp2026`).  What remains is
-   the reduction from tilings to covers, which both preprints formalise.
+   both reduce periodic tiling to the complement of ML, and both formalise
+   the combinatorial core in Lean.  We have joined the second formalisation
+   to the ML of this paper.  The first step is ours, proved for our ML
+   directly from its frames, without the general correspondence theorem
+   the preprint passes through (PROVED): for a finite poset with a least
+   element and a closed domain relating upsets only, the canonical formula
+   is outside ML if and only if the poset has a Medvedev cover (Theorem 2.16
+   of {cite}`AlmeidaKnudstorp2026`).  With their Lean, which builds
+   unchanged under our toolchain, it gives their Theorem 10.1 for our ML
+   (PROVED, by a file that imports their code and is not yet in our
+   repository): a finite set of tiles tiles a torus if and only if, for
+   some nonempty subset, the canonical formula of its poset is not in ML.
+   Periodic tiling is r.e.-complete {cite}`GurevichKoryakov1972`, so on
+   paper ML is Π⁰₁-complete, the core of St has no effective
+   axiomatisation at all, and St is a decidable, finitely axiomatised
+   calculus whose largest substitution-closed sublogic is Π⁰₁-complete.
+   The theorem of Gurevich and Koryakov, and the computability of the
+   reduction, are not mechanised.
 
 # Further results
 
