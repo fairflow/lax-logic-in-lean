@@ -62,7 +62,8 @@ derivable from *bounded*.
 * `compSet Γ C`: the subformulas of `nn φ` (`◯` written as `¬¬`,
   `CircuitFrames.lean`) for every `∨`-free `φ` in `cl₀ Γ C` (the subformulas
   of the end sequent and of the normal forms of its subformulas with `∨`,
-  `CutFree/Statements.lean`).  Its members are flat.
+  `CutFree/Statements.lean`), and `¬p`, `p`, `⊥` for every atom `p` of
+  `cl₀ Γ C`.  Its members are flat.
 * `boundSet Γ C`: the bodies `C'` of the `∨`-free `◯C'` in `cl₀ Γ C`, and
   the members of `compSet Γ C`.
 * `clO Γ C`, the closure: `cl₀ Γ C`, `◯⊥`, `⊥`, `compSet Γ C`, the formulas
@@ -148,10 +149,15 @@ def Der.Within {K K' : List PLLFormula} (P : PLLFormula → Prop) :
 
 /-! ## 2. The sets, and the calculus of the goals -/
 
+/-- Atoms. -/
+def isAtom : PLLFormula → Bool
+  | .prop _ => true
+  | _ => false
+
 /-- The comparison set of the end sequent: the subformulas of `nn φ` for the
-`∨`-free `φ` in `cl₀ Γ C`. -/
+`∨`-free `φ` in `cl₀ Γ C`, and of `¬p` for the atoms `p` of `cl₀ Γ C`. -/
 def compSet (Γ : List PLLFormula) (C : PLLFormula) : List PLLFormula :=
-  ((cl₀ Γ C).filter orFreeB).flatMap fun φ => sub (nn φ)
+  ((cl₀ Γ C).filter orFreeB ++ ((cl₀ Γ C).filter isAtom).map notPLL).flatMap fun φ => sub (nn φ)
 
 /-- The body of a `◯`-formula. -/
 def body : PLLFormula → Option PLLFormula
