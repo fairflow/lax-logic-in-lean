@@ -721,6 +721,38 @@ name the instance (`@`).  The statements name it.  The operator met it again
 in the own input for M1.  A redundancy: M1's hypothesis on `D` includes
 `a < 2 ^ Q.n ∧ b < 2 ^ Q.n`, which `decodeD` already requires; unused.
 
+## Stage 5, task 12: the tiling reduction as a program
+
+Statements: `LaxLogic/PLL/PST/Effective/Tiling.lean` (namespace
+`PLLND.PST.Eff.Tiling`), committed before any proof; brief 5-12; the reviewer's
+word and the decisions in `decisions.md`, entry of 2026-12-19 15:31.  Every
+definition is a program within [propext].  Source of record: Almeida and
+Knudstorp's notes of 8 September 2026 (§6, §7, Lemmas 6.1 and 7.1,
+Propositions 8.5 and 9.4, Theorem 10.1).  A tile set `W` is a list of tiles
+(four colours each) without repetitions; `P_W` (`PW W`) a Boolean table on
+`19 + 4 |W|` points; `D_W` (`DW W`) a Boolean relation on masks;
+`ρ_W = canonE (P_W) 0 (D_W)`; `Φ(W)` the conjunction of `ρ_{W'}` over the
+nonempty sub-lists `W'`; `E(P_W, D_W)` (`CoverW`) is `Cover` for them.
+
+Two typed obligations, not ours to prove: `Prop85` (their Proposition 8.5:
+`E(P_W, D_W)` gives a torus tiling) and `Prop94` (their Proposition 9.4: a torus
+tiling using every tile of a tile set `W` gives `E(P_W, D_W)`).  They are
+parameters of T6, and are derived from their Lean only in the local join
+(their code has no licence).
+
+| | statement | verdict | axioms (bound) | theorem |
+|---|---|---|---|---|
+| T1 | `P_W` is a partial order with least element `0` | OPEN | [propext, Quot.sound] | `pwRooted` |
+| T2 | `D_W` relates upsets of `P_W` only (their Lemma 7.1) | OPEN | [propext, Quot.sound] | `dwUpsets` |
+| T3 | `¬ KripkeValid ρ_W ↔ E(P_W, D_W)` | OPEN | [propext, Classical.choice, Quot.sound] | `rhoCriterion` |
+| T4 | `¬ KripkeValid Φ(W) ↔ ∃ ∅ ≠ W' ⊆ W, ¬ KripkeValid ρ_{W'}` | OPEN | [propext, Classical.choice, Quot.sound] | `phiCriterion` |
+| T5 | `W` tiles a torus iff some nonempty `W' ⊆ W` tiles one using every tile of `W'` (their Lemma 6.1) | OPEN | [propext, Quot.sound] | `surjRange` |
+| T6 | `Prop85 → Prop94 → (W.Nodup → (W ∈ PER ↔ ¬ KripkeValid Φ(W)))` (their Theorem 10.1, as a program) | OPEN | [propext, Classical.choice, Quot.sound] | `reduction` |
+| T7 | `W ∈ PER ↔ ∃ m l g, checkGrid W m l g = true` (`PER` is `Σ⁰₁` with a decidable matrix) | OPEN | [propext, Quot.sound] | `perSigma1` |
+
+Screened on three designed cells (`decisions.md`, entry of 15:31).  `Φ(W)`
+cannot be evaluated: for one tile, `ρ_W` has about `1.5 · 10¹⁰` conjuncts.
+
 ## Not goals
 
 | result | the reason |
@@ -748,3 +780,4 @@ in the own input for M1.  A redundancy: M1's hypothesis on `D` includes
 | of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
 | of stage 5, task 10 (U1: the canonical-formula criterion; U2: the tiling reduction for our ML, locally) | 2 | 0 | 0 |
 | of stage 5, task 11 (M1 to M5: effective versions; M2 within [propext, Quot.sound]) | 5 | 0 | 0 |
+| of stage 5, task 12 (T1 to T7) | 0 | 0 | 7 |

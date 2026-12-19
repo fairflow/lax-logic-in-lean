@@ -794,3 +794,68 @@ certificate carries choice through M3, though the check does not: the
 choice is in `KripkeValid`'s worlds being arbitrary sets.  A statement of ML
 over masks only (or over decidable sets) would remove it; not done.  (2) The
 instance trap on `Q.Pt` (`statements.md`).
+
+## 2026-12-19, 15:31 GMT — stage 5, task 12: the tiling reduction as a program; `atomName` rebuilt (the reviewer's word)
+
+**The reviewer's word**, copied: "Y", answering "Shall I go on with step 4 and
+the `atomName` rebuild here?" (step 4: the tile side of the reduction as our own
+program, `W ↦ Φ(W)`, so that the dependence on Almeida and Knudstorp's code
+shrinks to their Propositions 8.5 and 9.4).
+
+**`atomName` rebuilt** (`LaxLogic/PLL/Semantics/Circuits.lean`).  By recursion,
+`atomName a 0 = "b" ++ a`, `atomName a (i + 1) = "a" ++ atomName a i`: the same
+strings as before, built by `++` and not through `String.toList`.  Its
+injectivity is proved by `String.append_right_inj` and the first byte
+(`atomName_head_ne`).  Pins: `atomName` within [propext], `atomName_inj` within
+[propext, Quot.sound]; before, both carried `Classical.choice` (the finding of
+13:10).  Found on the way, core v4.31: `String.ofList_injective`,
+`String.ext`, `String.toList_injective` carry choice; `String.append_right_inj`,
+`String.append_left_inj` do not; `String.ofList` uses no axiom.  Checked: the
+105 modules that import `Circuits` (directly or not), less the two Verso papers
+and `Audit.Production` (the nightly build has them), rebuilt by target, 79
+modules, exit 0; the three `Play/` files elaborated, no errors.  No proof
+unfolded `atomName` but `atomName_inj`'s own.  Cost to reverse: little.
+
+**Task 12, statements** (`LaxLogic/PLL/PST/Effective/Tiling.lean`, T1 to T7;
+the labels B, C, D, E, L, M, R, U, X are taken).  A tile is four colours, a tile
+set a list without repetitions; `P_W` a Boolean table on `19 + 4 |W|` points;
+`D_W` the list of pairs of masks of the cuts of the notes' §7.2–§7.4;
+`ρ_W = canonE (P_W) 0 (D_W)`; `Φ(W) = ⋀_{∅ ≠ W' ⊆ W} ρ_{W'}`.  Their
+Propositions 8.5 and 9.4 are typed obligations (`Prop85`, `Prop94`), parameters
+of T6 (rule lean-2: an open case is a parameter, never a sorried theorem).
+Decided:
+
+* **The source of record is their notes** (`notes_on_undecidability_medvedev_logic
+  (2).pdf`, 8 September 2026, 35 pages, in the documentation archive of 11:47),
+  which their Lean follows, numbering included.  Their arXiv preprint (v1, §3)
+  differs: tile points only for `t ∈ W_{ij}`, four tile sets by parity.  Cost to
+  reverse: a stage.
+* **A tile set is a list without repetitions** (`W.Nodup` in `Prop94` and T6).
+  Found from the structure before any proof: with a tile listed twice, `P_W` has
+  a tile point for each copy, and a cover (onto) needs a tiling that uses both
+  copies; their Proposition 9.4 is about a set.  For any list, apply `Φ` to
+  `W.eraseDups`.  Cost to reverse: little.
+* **Φ is a program and not a feasible one**: for one tile `P_W` has 23 points and
+  86 630 upsets, so `ρ_W` has about `1.5 · 10¹⁰` conjuncts (two tiles: 27 points,
+  1 341 230 upsets).  So the screen tests the parts (`P_W`, `D_W`, the grid
+  checker) and not `Φ`.
+* **T7**, `PER` as `Σ⁰₁` with a decidable matrix (`checkGrid`), added so that both
+  sides of the reduction are effective: with T6 and M5, and Gurevich–Koryakov
+  (not mechanised), ML is `Π⁰₁`-complete, on paper.
+
+**Screen** (`_out/op7/TileScreen.lean`, three designed cells: one tile
+coloured 0, which tiles the 1 × 1 torus; one tile with west 0 and east 1,
+which tiles nothing; two tiles that tile the 2 × 1 torus).  `P_W` a partial
+order rooted at 0 on all three (a Boolean check over all triples); the covers
+of `g_{H₀}`, `R₀₀`, `T_{10,0}`, `T_{11,0}` as in §7.1; `6 + 4 + 8 |W|` cuts; every
+pair of `D_W` a pair of upsets; each cut's `U ∖ V`, `V ∖ U` and complement as
+the notes state them (serial `H₀ → H₁`: `{g_{H₁}}`, `{R₀₀, R₁₀}`, `{r, R₀₁}`;
+compatibility, horizontal `(0, 0, 0)`: `{R₀}`, `{T_{00,0}}`,
+`{r, d_{H₀}, g_{H₀}} ∪ G^H`, with `G^H = {T_{10,0}}` for the first cell, empty for
+the second, `{T_{10,1}}` for the third); the grid checker accepts the 1 × 1 and
+2 × 1 tilings (one by `decide`) and rejects four wrong rectangles.
+
+**Next**: three Opus agents from brief 5-12, side by side: A, T1 to T4
+(`Effective/TilingFormula.lean`); B, T5 and T7 (`Effective/TilingGrid.lean`);
+C, `Prop85` and `Prop94` from Almeida and Knudstorp's Lean, local only
+(`_out/akbridge/TilingBridge.lean`).  T6 is the operator's, joining them.
