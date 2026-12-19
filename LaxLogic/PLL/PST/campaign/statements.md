@@ -537,7 +537,10 @@ earlier).
 | B4 | `BND` is intensionally complete for Mendler's elementary formulas | REFUTED | [propext, Classical.choice, Quot.sound] | `not_elementaryComplete`: `BND` extraction is homogeneous in the delays (`bext_rh2`) and `s ↦ s ∸ 1` is not |
 
 What this settles of Mendler's conjecture: it is PROVED for the Horn
-fragment, by `BND`; and no calculus whose extraction is homogeneous in the
+fragment, by `BND`, in the form of uniform validity (`UValid`: a bound
+valid for every reading of the atoms; under one fixed reading least bounds
+can be smaller, as `not_cellMaxLeastInjective` shows, and completeness for
+a fixed reading is OPEN, on the Horn fragment too); and no calculus whose extraction is homogeneous in the
 delays, as `BND`'s is, is complete for his elementary formulas, which is
 REFUTED for `BND` in Lean (for other calculi it is the same argument, not
 stated in Lean).  The obstacle is discrete time: one step before `a`

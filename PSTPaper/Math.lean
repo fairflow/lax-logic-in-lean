@@ -8,7 +8,11 @@ the semantics, the calculus and its completeness
 clauses and results (`LaxLogic/PLL/PST/`).  Version 0.4 (2026-12-19) adds
 the cut-free calculi (`PST/CutFree/`, `PST/CutFreeO/`), the ingredients of
 the complexity of validity (`PST/Complexity/`) and the `◯`-free fragment of
-Circuit-PLL (`LaxLogic/PLL/CircuitPLL/`).
+Circuit-PLL (`LaxLogic/PLL/CircuitPLL/`).  Version 0.5 (2026-12-19) adds
+Mendler's bounds (`PST/Bounds/`), and `LaxLogic/PLL/PST/Bounds/Clauses.lean`, the
+clauses of the definitions of `PST/Bounds/Statements.lean` that the section
+"Bounds" prints, one lemma each: the one module of the paper that is not a
+library module (see its header).
 -/
 import PaperKit.Math
 import LaxLogic.PLL.Semantics.CircuitSchematicFrames
@@ -30,3 +34,7 @@ import LaxLogic.PLL.PST.Complexity.Cells
 import LaxLogic.PLL.CircuitPLL.Results
 import LaxLogic.PLL.CircuitPLL.Decide
 import LaxLogic.PLL.CircuitPLL.Cells
+import LaxLogic.PLL.PST.Bounds.Horn
+import LaxLogic.PLL.PST.Bounds.Conjecture
+import LaxLogic.PLL.PST.Bounds.Realisers
+import LaxLogic.PLL.PST.Bounds.Clauses

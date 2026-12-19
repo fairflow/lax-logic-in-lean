@@ -101,7 +101,9 @@ exclude an axiomatisation of the fragment by schemes that are not closed
 under substitution.  He conjectures one, by a variant of the schema of
 {cite}`KreiselPutnam1957` and a restricted form of the linearity axiom of
 {cite}`Dummett1959`.  A complete axiomatisation of PST, and the complexity
-of its decision problem, are named as open at the end of his paper.
+of its decision problem, are named as open at the end of his paper, where
+he also conjectures a proof system that computes worst-case bounds and is
+complete for them, at least for a class of formulas he calls elementary.
 
 # Results
 
@@ -172,7 +174,25 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   _split_ is not, validity is not closed under substitution (Proposition 11.4), the
   logic is incomparable with the fragment of St without $`\bigcirc`
   (Theorem 11.5), and it is decidable (Theorem 11.6).
-* _Other calculi_ (Section 12).  St is compared with the calculus iLC-h of
+* _Bounds_ (Section 12).  A derivation in natural deduction for PLL
+  computes a bound of its conclusion from bounds of its hypotheses, and the
+  bound serves wherever theirs do (Theorem 12.4); but it adds delays where
+  the least bound, in Mendler's order, takes the later one: for
+  $`\bigcirc p \land \bigcirc q \twoheadrightarrow \bigcirc(p \land q)` no
+  derivation in PLL computes the least bound (Theorem 12.7).  Realisers
+  defined without choice extend extraction to the derivations in St that
+  use neither _delay_ nor _split_ with an informative antecedent
+  (Theorems 12.10 and 12.11); for one instance of the latter no uniformly valid bound
+  is continuous in its argument (Theorem 12.12).  PLL with two rules added
+  for $`\bigcirc`, which take the later
+  and the earlier of two delays, is complete for the bounds of the formulas
+  $`\bigcirc P_1 \twoheadrightarrow \cdots \twoheadrightarrow \bigcirc P_n \twoheadrightarrow \bigcirc Q`
+  (Theorem 12.16), which proves Mendler's conjecture on bounds for that
+  fragment, in the form of uniform validity; and it is not complete for his
+  elementary formulas (Theorem 12.19), because the least bound of
+  $`\bigcirc a \twoheadrightarrow \bigcirc(((b \twoheadrightarrow a) \twoheadrightarrow b) \twoheadrightarrow b)`
+  is one step less than the delay of $`a`.
+* _Other calculi_ (Section 13).  St is compared with the calculus iLC-h of
   {cite}`FairtloughMendler2003`, whose proofs compute bounds.  A formula
   shown there to have no uniform bound, when a step may take infinitely
   long, is a theorem of St, by the schema _delay_.
@@ -281,7 +301,7 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
 * * It is decidable whether all instances of a formula are valid.  Two preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim that Medvedev's logic is undecidable, which by Theorem 8.7 would make this undecidable; neither has been peer reviewed
   * OPEN
   * –
-  * 12
+  * 13
 * * Each of the six schemas is independent of the other five
   * PROVED
   * {pinsOf}`independenceClassified`
@@ -318,14 +338,58 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   * PROVED
   * {pinsOf}`CircuitPLL.Decide.shortRefutation CircuitPLL.Decide.decides`
   * 11
-* * Formula (4) of {cite}`FairtloughMendler2003` is a theorem of St, and is not derivable without _delay_
+* * Mendler's order on bounds is a preorder, and a bound looser than one that serves also serves (his Proposition 2.1)
   * PROVED
-  * {pinsOf}`Examples.fm4Derivable Examples.fm4NeedsDelay`
+  * {pinsOf}`Bounds.lePreorder Bounds.boundMono`
   * 12
-* * A complete axiomatisation of Circuit-PLL, the logic of §7.1 of {cite}`FairtloughMendler1997`, with or without $`\bigcirc`
+* * Extraction of bounds from derivations in natural deduction for PLL is sound
+  * PROVED
+  * {pinsOf}`Bounds.extractSound`
+  * 12
+* * For $`\bigcirc p \land \bigcirc q \twoheadrightarrow \bigcirc(p \land q)`, $`p \ne q`: the later of the two delays is the least uniformly valid bound, and the least bound under any reading that puts $`p`, $`q` on two signals; a derivation in PLL extracts the sum, and none extracts a bound below the maximum
+  * PROVED
+  * {pinsOf}`Bounds.cellMaxValid Bounds.cellMaxLeast Bounds.cellMaxLeastFor Bounds.cellExtractSum Bounds.cellLaxNDAboveMax`
+  * 12
+* * The same bound is the least under every injective reading
+  * REFUTED
+  * {pinsOf}`Bounds.not_cellMaxLeastInjective`
+  * 12
+* * Mendler's example: the bounds of $`\bigcirc\bigcirc a` that serve in one execution have no meet
+  * PROVED
+  * {pinsOf}`Bounds.mendlerNoMeet`
+  * 12
+* * Realisers defined without choice for the schemas, except _delay_ and _split_ with an informative antecedent; extraction from the derivations in St that use only those is sound
+  * PROVED
+  * {pinsOf}`Bounds.realiserSound Bounds.extractCSound`
+  * 12
+* * The instance of _split_ with antecedent $`\bigcirc a` has a uniformly valid bound that is continuous in its argument
+  * REFUTED
+  * {pinsOf}`Bounds.not_splitContinuousRealiser`
+  * 12
+* * The calculus BND, PLL with the rules _join_ and _race_: extraction is sound, and complete for the bounds of $`\bigcirc P_1 \twoheadrightarrow \cdots \twoheadrightarrow \bigcirc P_n \twoheadrightarrow \bigcirc Q` (Mendler's conjecture on bounds for this fragment, in the form of uniform validity)
+  * PROVED
+  * {pinsOf}`Bounds.bNDSound Bounds.hornComplete`
+  * 12
+* * The least uniformly valid bound of $`\bigcirc a \twoheadrightarrow \bigcirc(((b \twoheadrightarrow a) \twoheadrightarrow b) \twoheadrightarrow b)` is $`s \mapsto s - 1`
+  * PROVED
+  * {pinsOf}`Bounds.predCellValid Bounds.predCellLeast`
+  * 12
+* * BND is complete for the bounds of Mendler's elementary formulas
+  * REFUTED
+  * {pinsOf}`Bounds.not_elementaryComplete`
+  * 12
+* * A calculus complete for the bounds of the elementary formulas, which by an argument on paper needs an extraction that is not homogeneous in the delays; a realiser for _delay_; a calculus for all of St whose proofs compute bounds; Mendler's conjecture for his own reading
   * OPEN
   * –
   * 12
+* * Formula (4) of {cite}`FairtloughMendler2003` is a theorem of St, and is not derivable without _delay_
+  * PROVED
+  * {pinsOf}`Examples.fm4Derivable Examples.fm4NeedsDelay`
+  * 13
+* * A complete axiomatisation of Circuit-PLL, the logic of §7.1 of {cite}`FairtloughMendler1997`, with or without $`\bigcirc`
+  * OPEN
+  * –
+  * 13
 :::
 
 # The mechanisation
@@ -339,26 +403,35 @@ printed from the compiled declarations, in the notation of the paper, and
 those repeated in Lean's own notation are printed from the same source.
 Nothing is assumed: the one result taken from the literature without proof,
 the theorem of {cite}`MaksimovaSkvortsovShehtman1979`, enters as a
-hypothesis of the statement that uses it.  Two arguments are not
+hypothesis of the statement that uses it.  Four arguments are not
 mechanised, and the text says so where they occur: the coNP-completeness
 of validity for $`\lor`-free formulas (Section 5), since the mechanisation
-has no notion of complexity class, and the reduction of Circuit-PLL to a
+has no notion of complexity class; the reduction of Circuit-PLL to a
 semantics by words (Section 11), which is the argument of
-{cite}`FairtloughMendler1997`; the results of Section 11 are about that
-semantics.
+{cite}`FairtloughMendler1997`, so that the results of Section 11 are about
+that semantics; and two remarks of Section 12, that no calculus whose
+extraction is homogeneous in the delays is complete for Mendler's
+elementary formulas, of which the mechanised statement is the one for the
+calculus BND, and that a realiser defined without choice is continuous.
 
 The pin of a result lists the axioms of Lean on which its proof depends.
 The semantic theorems use classical logic and the axiom of choice: the
 bound of an implication is a function chosen for each bound of the
 antecedent (Theorem 2.7), and the worlds of the completeness proof are
-maximal sets of formulas.  The derivations in St of Sections 3 and 12
+maximal sets of formulas.  The derivations in St of Sections 3 and 13
 depend on propositional extensionality alone, and the two syntactic
 theorems of Section 8, conservativity and the equivalence of the two
 axiomatisations of the fragment, do not use choice.  The decision
 procedure of Theorem 5.15 is a term that the kernel can run, and the small
 examples of Section 5 are decided in that way.  The completeness of the
 sequent calculi of Section 6 uses choice, through the frames; their
-decision procedures do not.
+decision procedures do not.  The bounds of Section 12 are computed by
+definitions that do not use choice (pin
+{pinsOf}`Bounds.extract Bounds.bext Bounds.rz Bounds.extractC`), and the
+soundness of extraction from PLL and from BND does not use it either; the
+soundness of the realisers, the completeness of BND for the Horn fragment,
+the leastness of bounds and the validity of the bound of Proposition 12.18
+do.
 
 The proofs in the text are outlines of the mechanised proofs.  Each section
 ends with a table of the declarations it rests on.  Results of

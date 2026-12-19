@@ -72,7 +72,7 @@ Each schema states a property of executions.
   to an $`\lor`-free conclusion $`D`; without that restriction it is not
   valid (Section 5).  In this form it is the axiom of weak linearity of the
   calculus iLC-h of {cite}`FairtloughMendler2003`, whose language has no
-  disjunction (Section 12).
+  disjunction (Section 13).
 * _delay_: for flat $`\alpha` and $`\beta`, either $`\beta` stabilises a
   bounded time after $`\alpha` does, which is
   $`\bigcirc\alpha \twoheadrightarrow \bigcirc\beta`, or the delays between

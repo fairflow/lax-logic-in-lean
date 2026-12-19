@@ -11,6 +11,7 @@ import PSTPaper.Sections.Fragment
 import PSTPaper.Sections.Independence
 import PSTPaper.Sections.Special
 import PSTPaper.Sections.CircuitPLL
+import PSTPaper.Sections.Bounds
 import PSTPaper.Sections.Related
 import PSTPaper.Sections.References
 import CLPPaper.Src
@@ -68,12 +69,19 @@ circuits, whose theory is Medvedev's logic of singleton problems; with the
 fragment without the modality of Circuit-PLL, the logic of the first class
 of circuit models of Fairtlough and Mendler, which in the semantics by words
 of their decidability proof contains intuitionistic logic, is not closed
-under substitution, is incomparable with St and is decidable; and with a
-comparison of St and the calculus iLC-h of Fairtlough and Mendler, in which
-proofs compute bounds.  The results are mechanised in Lean 4, with
-three exceptions: the theorem of Maksimova, Skvortsov and Shehtman, which
-enters as a hypothesis; the complexity class, which is argued on paper; and
-the reduction of Circuit-PLL to words, which is Fairtlough and Mendler's.
+under substitution, is incomparable with St and is decidable; with bounds
+computed from proofs, where the bounds extracted from derivations in PLL
+serve their formulas, and PLL with two rules added for the modality,
+which take the later and the earlier of two delays, is complete for the
+bounds of the formulas
+$`\bigcirc P_1 \twoheadrightarrow \cdots \twoheadrightarrow \bigcirc P_n \twoheadrightarrow \bigcirc Q`,
+a case of a conjecture of Mendler, and is not complete for his elementary
+formulas; and with a comparison of St and the calculus iLC-h of Fairtlough
+and Mendler, in which proofs compute bounds.  The results are mechanised in
+Lean 4, with these exceptions: the theorem of Maksimova, Skvortsov and
+Shehtman, which enters as a hypothesis; the complexity class, which is
+argued on paper; the reduction of Circuit-PLL to words, which is Fairtlough
+and Mendler's; and two remarks on bounds, which are argued on paper.
 The statements displayed in the paper are printed from the checked
 development.
 
@@ -88,5 +96,6 @@ development.
 {include 0 PSTPaper.Sections.Independence}
 {include 0 PSTPaper.Sections.Special}
 {include 0 PSTPaper.Sections.CircuitPLL}
+{include 0 PSTPaper.Sections.Bounds}
 {include 0 PSTPaper.Sections.Related}
 {include 0 PSTPaper.Sections.References}

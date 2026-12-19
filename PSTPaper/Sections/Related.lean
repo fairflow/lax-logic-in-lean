@@ -80,7 +80,8 @@ axiomatisation of PST, and the complexity of its decision problem, as
 future work: Corollary 7.3 is such an axiomatisation, and by Theorem 7.4
 the problem is decidable.  Its complexity remains open (below).  For St,
 validity of formulas without $`\lor` is coNP-complete, by the argument
-after Theorem 5.21, which is not mechanised.  The
+after Theorem 5.21, which is not mechanised.  A third, its conjecture of a
+proof system complete for bounds, is answered in part in Section 12.  The
 companion paper {pcite}`Mendler2000a` gives a proof system that is sound
 for a timing interpretation of intuitionistic propositional logic, and
 leaves completeness open; we have not compared that system with St.
@@ -115,9 +116,21 @@ St is properly stronger, and _delay_ separates the two calculi on this
 formula.  What St does not have is the other half of that paper: a proof
 in St shows that a bound exists, and does not compute one.  The
 completeness proof of Section 5 is not constructive, since it passes
-through maximal sets of formulas.  {cite}`Mendler2000` conjectures a proof
-system for PST that is sound and complete for the bounds themselves.
-Nothing here decides that conjecture.
+through maximal sets of formulas.  Section 12 recovers part of it:
+derivations in St compute bounds when they use neither _delay_ nor _split_
+with an informative antecedent (Theorem 12.11).  Formula (4) is a theorem
+only by _delay_, and no bound of it is computed there.
+{cite}`Mendler2000` conjectures a proof system for PST that is sound and
+complete for the bounds themselves, at least for his elementary formulas.
+In the form of uniform validity, over all readings, Section 12 proves the
+conjecture for the formulas
+$`\bigcirc P_1 \twoheadrightarrow \cdots \twoheadrightarrow \bigcirc P_n \twoheadrightarrow \bigcirc Q`,
+by the calculus BND (Theorem 12.16), and refutes completeness of BND for
+the elementary formulas (Theorem 12.19).  Whether some calculus is complete
+for them is OPEN, and so is the conjecture for Mendler's own reading.  The
+fragment of iLC-h on which it is complete and the Horn fragment of BND
+differ: $`\bigcirc` occurs to the left of implications in the second and
+not in the first.
 
 # Medvedev's logic and inquisitive logic
 
@@ -167,10 +180,15 @@ _bounded_ relate bounded stabilisation to stabilisation.
   run.  A calculus for St in which backward search terminates without such
   a bound, in the manner of the contraction-free calculus of
   {cite}`Dyckhoff1992` for intuitionistic logic, is OPEN.
-* _Bounds from proofs._  A calculus for St whose proofs compute bounds,
-  and which is complete for them in the sense of
-  {cite}`FairtloughMendler2003` or of the conjecture of
-  {cite}`Mendler2000`, is OPEN.
+* _Bounds from proofs._  A calculus for all of St whose proofs compute
+  bounds is OPEN: no realiser is known for _delay_, and for one instance
+  of _split_ with an informative antecedent no uniformly valid bound is
+  continuous (Theorem 12.12).  A calculus complete for the bounds of
+  Mendler's elementary formulas, in the sense of Theorem 12.16, is OPEN;
+  by the argument of Section 12, which is on paper, its extraction cannot
+  be homogeneous in the delays.  For PST itself, under Mendler's reading,
+  the conjecture of {cite}`Mendler2000` is OPEN, on the Horn fragment as
+  well.
 * _Substitution._  The logic of the formulas all of whose instances are
   valid has a finite Kripke semantics (Section 8), and its
   $`\bigcirc`-free part is Medvedev's logic.  Whether it is decidable is
