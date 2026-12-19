@@ -24,13 +24,13 @@ everything is finite data, and every definition is a program:
 
 The statements, with the axioms each is to be proved within:
 
-* E1 `CanonECriterion`: U1 for `canonE`.  [propext, Classical.choice, Quot.sound]
-* E2 `CheckSound`: a certificate refutes `MaskValid`.  [propext, Quot.sound]
-* E3 `MaskBridge`: `KripkeValid ↔ MaskValid`.  [propext, Classical.choice, Quot.sound]
-* E4 `CheckComplete`: a formula outside ML has a certificate.  [propext, Classical.choice, Quot.sound]
-* E5 `MLPi1`: `KripkeValid φ ↔ ∀ n, mlCheckN n φ = true`.  [propext, Classical.choice, Quot.sound]
+* M1 `CanonECriterion`: U1 for `canonE`.  [propext, Classical.choice, Quot.sound]
+* M2 `CheckSound`: a certificate refutes `MaskValid`.  [propext, Quot.sound]
+* M3 `MaskBridge`: `KripkeValid ↔ MaskValid`.  [propext, Classical.choice, Quot.sound]
+* M4 `CheckComplete`: a formula outside ML has a certificate.  [propext, Classical.choice, Quot.sound]
+* M5 `MLPi1`: `KripkeValid φ ↔ ∀ n, mlCheckN n φ = true`.  [propext, Classical.choice, Quot.sound]
 
-E3, E4 and E5 are where the classical steps are isolated: a world of
+M3, M4 and M5 are where the classical steps are isolated: a world of
 `KripkeValid` is an arbitrary set of points, and passing from it to a mask
 decides membership point by point; and from "not valid" to a certificate is
 the step from `¬ ∀` to `∃`.  The definitions use `propext` only (the file bound), from core `Nat`.
@@ -195,23 +195,23 @@ def canonE (Q : FinPO) (r : Nat) (D : Nat → Nat → Bool) : PLLFormula :=
 
 /-! ## The goals -/
 
-/-- **E1**: U1 for the computed canonical formula. -/
+/-- **M1**: U1 for the computed canonical formula. -/
 def CanonECriterion : Prop :=
   ∀ (Q : FinPO) (h : Q.IsPO) (r : Nat), r < Q.n → (∀ i < Q.n, Q.le r i = true) →
     ∀ D : Nat → Nat → Bool,
       (∀ a b, D a b = true → Q.isUp a = true ∧ Q.isUp b = true ∧ a < 2 ^ Q.n ∧ b < 2 ^ Q.n) →
       (¬ KripkeValid (canonE Q r D) ↔ @Cover Q.Pt (Q.po h) (Q.decodeD D))
 
-/-- **E2**: a certificate that checks refutes validity in the mask frames. -/
+/-- **M2**: a certificate that checks refutes validity in the mask frames. -/
 def CheckSound : Prop := ∀ φ c, checkCounter φ c = true → ¬ MaskValid φ
 
-/-- **E3**: the mask frames give ML. -/
+/-- **M3**: the mask frames give ML. -/
 def MaskBridge : Prop := ∀ φ, KripkeValid φ ↔ MaskValid φ
 
-/-- **E4**: every formula outside ML has a certificate. -/
+/-- **M4**: every formula outside ML has a certificate. -/
 def CheckComplete : Prop := ∀ φ, ¬ KripkeValid φ → ∃ c, checkCounter φ c = true
 
-/-- **E5**: ML is `Π⁰₁` with a decidable matrix. -/
+/-- **M5**: ML is `Π⁰₁` with a decidable matrix. -/
 def MLPi1 : Prop := ∀ φ, KripkeValid φ ↔ ∀ n, mlCheckN n φ = true
 
 end PLLND.PST.Eff

@@ -747,12 +747,12 @@ about UTF-8 decoding in `Init.Data.String.Decode`), so every formula built with
 it does, whatever the mathematics.  `String.ofList` and `"u" ++ Nat.repr m` do
 not.
 
-**Decided**: statements E1 to E5 in `Effective/Statements.lean` (the file's
+**Decided**: statements M1 to M5 in `Effective/Statements.lean` (the file's
 header lists them, with the axioms each is to be proved within).  Every
 definition is a program within [propext] (the file bound; [] was tried first and
 failed: the bit operations of core `Nat` use `propext`).  The classical steps are
-isolated in E3 to E5: a world of `KripkeValid` is an arbitrary set, and from
-"not valid" to a certificate is `¬ ∀ → ∃`.  The checker's soundness, E2, is to
+isolated in M3 to M5: a world of `KripkeValid` is an arbitrary set, and from
+"not valid" to a certificate is `¬ ∀ → ∃`.  The checker's soundness, M2, is to
 be within [propext, Quot.sound], the standing set for certifiers.  Cost to
 reverse: a stage.
 
@@ -770,3 +770,27 @@ hit its memory cap); it now takes each atom once.
 tile set, W tiles a torus iff Φ(W) ∉ ML), which would remove the dependence
 on Almeida and Knudstorp's unlicensed code except for their Propositions 8.5 and
 9.4; and `atomName` rebuilt without `String.toList`.
+
+## 2026-12-19, 13:25 GMT — stage 5, task 11: results; labels; a library
+
+**M1 to M5 PROVED** (`statements.md`, "Stage 5, task 11", with the
+operator's checks).  M2, the soundness of the checker, is within
+[propext, Quot.sound]; the others carry choice where the statements file put
+it.
+
+**Relabelled.**  The statements were E1 to E5 in the files of 13:10, and in
+the messages of commits `34386b22` and `6c2c4d56`; task 5 already has E1 to
+E6.  They are M1 to M5 from now on (the Lean files, brief 5-11, this file's
+entry of 13:10, the board).  The commit messages keep the old labels.  Cost
+to reverse: little.
+
+**A library, `PSTUndec`**, not in defaultTargets, for the modules of tasks 10
+and 11: the Undecidability modules had been built only through `PSTPaper`'s
+imports, so the nightly integrity build (every `[[lean_lib]]`) did not check
+them on their own.  Cost to reverse: little.
+
+**Found on the way.**  (1) The end-to-end refutation `¬ KripkeValid φ` from a
+certificate carries choice through M3, though the check does not: the
+choice is in `KripkeValid`'s worlds being arbitrary sets.  A statement of ML
+over masks only (or over decidable sets) would remove it; not done.  (2) The
+instance trap on `Q.Pt` (`statements.md`).

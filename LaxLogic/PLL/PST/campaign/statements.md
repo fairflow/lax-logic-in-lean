@@ -660,6 +660,67 @@ Koryakov 1972) and the computability of the map from tile sets to formulas.
 So the undecidability of ML follows on paper from U2 and a cited theorem;
 as a statement in Lean it is OPEN.
 
+## Stage 5, task 11: effective versions
+
+Statements: `LaxLogic/PLL/PST/Effective/Statements.lean` (committed alone,
+`34386b22`; there labelled E1 to E5, relabelled M1 to M5 on 2026-12-19 because
+task 5 already has E1 to E6); proofs: `Effective/Check.lean` (M2 to M5) and
+`Effective/Canon.lean` (M1), two Opus agents from brief 5-11; a producer,
+`Effective/Search.lean`.  Prompted by the reviewer's word of 2026-12-19
+(`decisions.md`, entry of 13:10): reduce the dependence on choice; effective
+procedures are wanted.  Every definition of the statements file is a program
+within [propext]: Medvedev frames on `n` points with masks below `2 ^ n` as
+worlds (`mforce`, `MaskValid`), a certificate `Counter` and its checker
+`checkCounter`, the matrix `mlCheckN n φ` (validity in the frame on `n`
+points, decided), and `canonE`, the canonical formula of a partial order given
+by a Boolean table, its atoms `"u" ++ Nat.repr m` indexed by masks.
+
+| | statement | verdict | axioms | theorem |
+|---|---|---|---|---|
+| M1 | for a Boolean table `Q` that is a partial order with least element `r`, and `D` relating up-masks only, `¬ KripkeValid (canonE Q r D) ↔ Cover Q.Pt (decodeD D)` | PROVED | [propext, Classical.choice, Quot.sound] | `Canon.canonECriterion` |
+| M2 | `checkCounter φ c = true → ¬ MaskValid φ` | PROVED | [propext, Quot.sound] | `Mask.checkSound` |
+| M3 | `KripkeValid φ ↔ MaskValid φ` | PROVED | [propext, Classical.choice, Quot.sound] | `Mask.maskBridge` |
+| M4 | `¬ KripkeValid φ → ∃ c, checkCounter φ c = true` | PROVED | [propext, Classical.choice, Quot.sound] | `Mask.checkComplete` |
+| M5 | `KripkeValid φ ↔ ∀ n, mlCheckN n φ = true` | PROVED | [propext, Classical.choice, Quot.sound] | `Mask.mlPi1` |
+
+So ML is `Π⁰₁` with a decidable matrix (M5), and a refutation is a finite
+object whose check is a program proved sound without choice (M2).  The
+classical steps are where the statements file put them.  M3: a world of
+`KripkeValid` is an arbitrary set of points, and the implication clause ranges
+over all of them; relating them to masks decides membership point by point.
+M4: from "not valid" to a certificate is `¬ ∀ → ∃`.  M1: by transfer to U1,
+whose proof is classical (`Nonempty.some`, and the case split in the
+semantics).  One consequence, found by the operator's check: the end-to-end
+refutation `¬ KripkeValid φ` from a certificate uses M3 and so carries choice,
+though the check itself (M2) does not.  M1 proves U1 for `canonE` by matching
+the clauses of `DeltaE` with those of `Delta` one by one, under a valuation
+built from the other (`kripke_iff`), and does not reprove U1.
+
+Checked by the operator, by 13:25 GMT: build by target of the four modules,
+then `lake build PSTUndec` (exit 0; no `sorry`, `native_decide`, `axiom` or
+`implemented_by` in any of them); `example` against each named statement;
+`#print axioms` as in the table; the narrowed pins fail (`checkSound` against
+[propext], on `Quot.sound`; `mlPi1` and `canonECriterion` against
+[propext, Quot.sound], on `Classical.choice`).  Own inputs: the search
+refutes Peirce's law (2 points) and ¬p ∨ ¬¬p (2 points; the operator's
+first expectation, that it is in ML, was wrong: ML has the disjunction
+property), each certificate checked by `decide` and carried to
+`¬ KripkeValid` through M2 and M3; an instance of the Kreisel–Putnam schema
+and ◯p ↠ p pass `mlCheckN` on 1 and 2 (and 3) points; for M1, a cover of the
+one-point table built by hand gives its canonical formula outside ML, and
+the kernel-checked certificate for the two-element chain's canonical formula
+gives, through M2, M3 and M1, a cover of the chain.  The independent axiom
+walk over `LaxLogic.PLL.PST.Effective`: 285 constants, 36 outside
+[propext, Quot.sound] by the walk and by `collectAxioms`, 0 differ, 0 false
+greens.
+
+A trap, reported by the agent of M1: `Q.Pt` is a subtype of ℕ, and a bare
+`≤` or `IsUpperSet` on it resolves to Mathlib's `Subtype.partialOrder`, the
+order of ℕ, not to `Q.po h`, even under `letI`; a lemma about `Q.po h` must
+name the instance (`@`).  The statements name it.  The operator met it again
+in the own input for M1.  A redundancy: M1's hypothesis on `D` includes
+`a < 2 ^ Q.n ∧ b < 2 ^ Q.n`, which `decodeD` already requires; unused.
+
 ## Not goals
 
 | result | the reason |
@@ -686,3 +747,4 @@ as a statement in Lean it is OPEN.
 | of stage 5, task 6 (B0 to B4: 15 statements, the realiser for *delay* OPEN) | 12 | 3 | 1 |
 | of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
 | of stage 5, task 10 (U1: the canonical-formula criterion; U2: the tiling reduction for our ML, locally) | 2 | 0 | 0 |
+| of stage 5, task 11 (M1 to M5: effective versions; M2 within [propext, Quot.sound]) | 5 | 0 | 0 |
