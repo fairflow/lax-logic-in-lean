@@ -475,3 +475,31 @@ with each (the operator's decision; reversible at a word):
 | literature for all five | brief-5-0.md | before designs are fixed |
 
 Cost to reverse: little (an order of work).
+
+## 2026-12-19, 00:10 GMT — stage 5: what the literature changed
+
+`open-items-literature.md` (agent, 23:46 to 00:03; every citation marked
+full text, abstract or memory).  Changes to the entry of 23:44:
+
+* **Schematic validity.**  The decidability of Medvedev's logic is no
+  longer simply open: two preprints of September 2026 (Pawlowski, arXiv
+  2609.11576; Almeida and Knudstorp, arXiv 2609.13359) claim it is
+  undecidable; neither is peer reviewed, and neither proof was assessed.
+  The decision not to attempt it stands.
+* **Complexity.**  The result on inquisitive logic the brief cited from
+  memory does not exist in that paper (method note 13).  On paper, from the
+  agent: St⁰ validity is coNP-hard and in AEXPTIME(poly), by the
+  translation `p ↦ ¬¬p` of InqB and model checking at a universal model;
+  the class stays OPEN in the register.  Not re-checked by the operator.
+* **The cut-free calculus.**  A designed witness refutes the operator's
+  rule list of `brief-5-1.md`:
+  `((p ∨ q) → r) → (s ∨ t) ⇒ (((p ∨ q) → r) → s) ∨ (((p ∨ q) → r) → t)`
+  is valid and no rule of the list derives it.  Candidate repair:
+  Fjellstad's `HSplitL` (Harrop antecedent).  *Lin* restricted to the
+  atoms and implication subformulas of a flat sequent is argued complete
+  (the agent's proof, checked by the operator on paper; to be
+  mechanised).  Both forwarded to the agent of brief-5-1 at 00:08; the
+  design stays its to fix, with reasons in `cutfree-notes.md`.
+* **The ◯-free fragment of St** is the inquisitive extension of LC of
+  Punčochář (2016) and Ferguson–Punčochář (WoLLIC 2023): to be cited
+  beside Theorem 7.7 in the paper.

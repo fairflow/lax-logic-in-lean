@@ -196,3 +196,12 @@ an error; a delaborator for a `Der` goal before the first move.
     log had shown and not acted on (the comparison file of `pstrun` did not
     elaborate).  For the text: rule 5 could say what to do with the files of
     an agent that did not report.
+
+13. **A citation in a brief, written from memory, was wrong** (2026-12-19,
+    stage 5).  `brief-5-0.md` attributed a result on the complexity of
+    inquisitive logic to Hannula, Kontinen, Virtema and Vollmer (ACM TOCL
+    2018).  The literature agent read that paper: it treats independence,
+    inclusion and team logic, not InqB, and no complexity class for InqB
+    validity was found.  The brief asked the agent to check it, which is
+    how it was caught.  For the text: a brief marks each citation it gives
+    from memory as such, so the agent checks it rather than builds on it.
