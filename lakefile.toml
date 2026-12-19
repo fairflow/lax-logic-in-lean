@@ -306,6 +306,12 @@ root = "tools.PSTRun"
 [[lean_lib]]
 name = "PSTPaper"
 
+# PSTAbstract: the extended abstract of PSTPaper (2026-12-19), a short
+# document for colleagues; same machinery, same notation.  NOT in
+# defaultTargets.  Build HTML + PDF with scripts/pst-abstract.sh.
+[[lean_lib]]
+name = "PSTAbstract"
+
 # BeliefF0: the F0 free-algebra facts the Belief paper cites (faithful IPC
 # embedding, faithful PLL self-embedding), promoted 2026-11-01 as pinned
 # restatements whose proofs are the wip/ theorems (f0FreeBase3, f0FreePLL,
