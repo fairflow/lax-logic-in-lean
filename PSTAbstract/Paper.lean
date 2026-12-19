@@ -152,7 +152,7 @@ parts.
    (PROVED, by a file that imports their code and is not yet in our
    repository): a finite set of tiles tiles a torus if and only if, for
    some nonempty subset, the canonical formula of its poset is not in ML.
-   Periodic tiling is r.e.-complete {cite}`GurevichKoryakov1972`, so on
+   Periodic tiling is r.e.-complete {pcite}`GurevichKoryakov1972`, so on
    paper ML is Π⁰₁-complete, the core of St has no effective
    axiomatisation at all, and St is a decidable, finitely axiomatised
    calculus whose largest substitution-closed sublogic is Π⁰₁-complete.
