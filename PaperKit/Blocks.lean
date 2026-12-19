@@ -222,7 +222,12 @@ block_extension Block.f0Lemmas where
           -- items apart by a stretchable space, where a line may break
           "\\hskip 0.7em plus 0.4em\\relax ".intercalate (f.map fun s => "$" ++ s ++ "$") ++
           pinTeX ++ " & \\oldhref{" ++ texUrl url ++ "}{\\texttt{" ++ lab ++ "}}\\\\\n"
-      let cols := if pins then
+      let cols := if pins && wide then
+          -- the stabilisation paper (2026-12-18): pins, and long module names
+          "\\setlength{\\tabcolsep}{4pt}\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.20\\linewidth}" ++
+          ">{\\raggedright\\arraybackslash}p{0.46\\linewidth}>{\\raggedright\\arraybackslash}p{0.09\\linewidth}" ++
+          ">{\\raggedleft\\arraybackslash}p{0.19\\linewidth}@{}}\n"
+        else if pins then
           "\\setlength{\\tabcolsep}{4pt}\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.22\\linewidth}" ++
           ">{\\raggedright\\arraybackslash}p{0.49\\linewidth}>{\\raggedright\\arraybackslash}p{0.09\\linewidth}" ++
           ">{\\raggedleft\\arraybackslash}p{0.14\\linewidth}@{}}\n"
@@ -276,7 +281,7 @@ def lemmaTable : BlockCommandOf NamesConfig
       if f.isEmpty || f.any (·.trimAscii.isEmpty) then
         throwError "lemmaTable: {n} prints as empty"
       let (path, line, label) ← srcInfo n
-      let wide := PaperKit.Math.paperkit.notation.get (← getOptions) == "sem"
+      let wide := PaperKit.Math.semLike (← getOptions)
       let pin ← if paperkit.pins.get (← getOptions) then
           pure (pinAbbrev (← collectAxioms n)) else pure ""
       rows := rows.push (← shortName n, f, label, path, line, wide, pin)

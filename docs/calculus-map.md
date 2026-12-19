@@ -411,6 +411,58 @@ result is really about**.
   `subtab` (`ExploreTactic.lean`).  The campaign's record is
   `LaxLogic/PLL/SubTab/campaign/`.
 
+### `CirD` / `St` — PLL with axiom schemas for circuits with unbounded delays
+
+* **Files**: `LaxLogic/PLL/Semantics/` (`Circuits.lean`, `CircuitsLax.lean`,
+  `CircuitLogic.lean`, `CircuitFrames.lean`, `CircuitComplete.lean`,
+  `CircuitSchematic.lean`, `CircuitSchematicFrames.lean`; 2026-12-17) and
+  `LaxLogic/PLL/PST/` (library `PST`; the campaign of 2026-12-18, record in
+  `LaxLogic/PLL/PST/campaign/`; the explorer instance, library
+  `PSTExplore`; stage 3, library `PSTRun`).  The paper: `PSTPaper/`,
+  "An Axiomatisation of Propositional Stabilisation Theory".
+* **Semantics**: validity in all circuits with unbounded delays,
+  `UnboundedValid` (`CircuitLogic.lean`): one solution of `φ`, delays
+  chosen in advance, works for every execution.  It is Mendler's
+  Propositional Stabilisation Theory (Logic J. IGPL 8(6), 2000) without his
+  exclusion axiom `¬(a = 1 ∧ a = 0)`; with it, `ValidFor lit`
+  (`PST/Statements.lean`).  Equivalently, truth in all finite frames: a
+  chain `𝒞` of sets of atoms, with the waiting states `ℰ ⊆ 𝒞`
+  (`Tr`, `IsFrame`, `CircuitFrames.lean`).
+* **The calculus**: `LaxND` with axiom schemas, each with a side condition
+  (no `∨`, or no `∨` and no `◯`).  `CirD` (`CircuitLogic.lean`) has seven,
+  `CAx`; `StD` (`PST/StatementsSix.lean`) has six, the seventh (*wait*)
+  being derivable from *bounded*.  `CirND` (`PST/Statements.lean`) is the
+  same as an inductive family into `Type` with one rule `ax` for a schema
+  by name; it is the family of the explorer instance.  Not closed under
+  substitution (`not_substitution_closed`).
+* **Whose**: ours (2026-12-17); the semantics is Mendler's.  Mendler leaves
+  an axiomatisation open (§5 of his paper).
+* **Status** (PROVED; the theory within `[propext, Classical.choice,
+  Quot.sound]`, the explorer within `[propext, Quot.sound]`; pins in the
+  files, and every statement in `PST/campaign/statements.md`):
+
+      cirD_iff : CirD ∅ φ ↔ UnboundedValid φ
+      stComplete : StD ∅ φ ↔ UnboundedValid φ
+      sixSchemas : StD Γ φ ↔ CirD Γ φ
+      pstComplete : CirD (Excl lit ∪ Same lit) φ ↔ ValidFor lit φ
+      fragmentComplete : isIPL φ → (IpcD IAx ∅ φ ↔ UnboundedValid φ)
+      mendlerConjecture : Injective lit → isIPL φ → (IpcD MAx (Excl lit) φ ↔ ValidFor lit φ)
+      mendlerStandard : ManySignals lit → isIPL φ → (StandardFor lit φ ↔ FiniteProblemValid φ)
+      finiteModelProperty, decUnboundedValid, disjunction_property
+      independenceClassified : Independent s ↔ s ≠ .wait
+
+  Stage 3 (certificates against validity, checked by `refutes`, and a
+  Boolean decision over frames): statements R1 to R6 in
+  `PST/RunStatements.lean`; see `statements.md` for their status.
+* **Do not confuse**: (i) `UnboundedValid` (this logic) with `SchemValid`
+  (`CircuitSchematic.lean`), its substitution-closed part, whose ◯-free
+  formulas are Medvedev's logic `ML`; that part has no finite list of
+  schemas over PLL if `ML` has none over IPC (a cited theorem, taken as a
+  hypothesis).  (ii) St with iLC-h of Fairtlough and Mendler 2003: a
+  different logic; formula (4) there is a theorem of St and not of iLC-h.
+  (iii) The circuit models of F&M 1997 §7.2 (`Circuits.lean`), with fixed
+  delays, are not this semantics.
+
 ### The term calculus and reduction
 
 Not a logic, but frequently confused with one. `LaxLogic/PLL/G4/G4Term.lean` gives
@@ -450,6 +502,8 @@ Lindley–Stark `⊤⊤`-lifting. That is a result about terms, not about deriva
 | choice-free soundness for subframe models, completeness for the finite decidable ones (`CF.derivable_iff_valid`) | `LaxND` + subframe models, completeness via `FRJW` | `LaxLogic/PLL/SubTab/Semantics.lean` |
 | every formula has a closed tableau or a finite subframe countermodel, both certificates checked by certifiers proved sound (`SubTab.complete`, `check_sound`, `SubCM.refutes_sound`) | `SubTab` + subframe models | `LaxLogic/PLL/SubTab/Complete.lean`, `Sound.lean` |
 | a closed tableau is an `LaxND` derivation (`derive_of_check`; as data, `deriveOf`, `termOf`); completeness for finite subframe models from the tableau alone (`completeness_fin`) | `SubTab` → `LaxND` | `LaxLogic/PLL/SubTab/Translate.lean` |
+| validity in all circuits with unbounded delays (Mendler's PST without exclusion): soundness, completeness, finite frames, decision (`cirD_iff`, `stComplete`, `decUnboundedValid`) | `CirD` / `St` (`LaxND` + axiom schemas) + frames | `LaxLogic/PLL/Semantics/CircuitComplete.lean`, `LaxLogic/PLL/PST/Results.lean` |
+| PST with exclusion, the ◯-free fragment, Mendler's conjecture and Theorem 4.10, independence of the schemas | `St`, `IpcD` | `LaxLogic/PLL/PST/Results.lean` and `Results/` |
 | the θ-chain, the GZ-candidate cell, `thetaStabilises` | `LaxND` (certificates from `G4c` search) | `wip/ljfo_theta_*.lean` |
 | the 1-pv ∃p wrapper: `semExC_upper`/`semExC_adjunction` PROVED; the amalgamation conditional on `ClosedCollapse 6` — REFUTED-in-spirit (no collapse ≤ 7; `R₀ = 5` refuted outright), so the kernels stand OPEN; `SemExC1Definable` OPEN | `DerivU` + confluent constraint models | `wip/pcll1pv_stage*.lean`, `wip/closed_frag*.lean` |
 
@@ -469,7 +523,8 @@ proved about them are ours. None of that appears in
 F&M 1997, which contains no "Rieger", no "variable-free", no "closed fragment"
 and no interpolation at all. The subframe tableau `SubTab`, with its
 certificates, its completeness and its translation into `LaxND`, is ours too
-(2026-10).
+(2026-10). The calculus `CirD` / `St` for circuits with unbounded delays is ours
+(2026-12-17); its semantics is Mendler's (2000).
 
 Theirs: the axioms and both sequent presentations; cut elimination; the
 constraint-model semantics with fallible worlds and the `∀∃` clause for `◯`

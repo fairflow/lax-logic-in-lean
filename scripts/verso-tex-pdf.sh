@@ -22,7 +22,7 @@ s = s.replace(r'\setmonofont{DejaVu Sans Mono}',
   r'\setmonofont{DejaVuSansMono}[Extension=.ttf, UprightFont=*, BoldFont=*-Bold, '
   r'ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]')
 fallback = '◯ℚ⊨⊫⋃⋂⋁⊬⊢⊣⊤⊥∧∨⊃≥≤∀∃⟹⟺⇝⋆⋖⋀ℕ∈⊓⊔'   # ⋖⋀ℕ∈⊓: the F0 paper (2026-10-22); ⊔: the semantics paper (2026-10-25)
-fallback2 = '⨅'   # not in DejaVu Sans; STIX Two Math has it (the F0 paper, 2026-10-22)
+fallback2 = '⨅𝒜𝒞ℰ𝒱'   # not in DejaVu Sans; STIX Two Math has them (⨅: the F0 paper, 2026-10-22; the script capitals: the PST paper, 2026-12-18)
 extra = (r'\newfontfamily\symbolfont{DejaVuSans}[Extension=.ttf, UprightFont=*, BoldFont=*-Bold]' '\n'
   + r'\newfontfamily\symbolfontb{STIXTwoMath-Regular}[Extension=.otf]' '\n'
   + ''.join('\\newunicodechar{%s}{{\\symbolfont %s}}\n' % (c, c) for c in fallback)
@@ -45,6 +45,10 @@ extra = (r'\newfontfamily\symbolfont{DejaVuSans}[Extension=.ttf, UprightFont=*, 
   + r'\makepagestyle{titlingpage}\makeoddhead{titlingpage}{}{\versoStampText}{}\makeevenhead{titlingpage}{}{\versoStampText}{}' '\n'
   # an optional per-paper addition to the preamble (e.g. no blank recto pages)
   + os.environ.get('VERSO_TEX_EXTRA', '') + '\n')
+# Verso's template sets the first author alone in sans serif (\author{\sffamily A \and B}):
+# every author in the same face (2026-12-18, the PST paper, the first with two authors)
+import re as _re
+s = _re.sub(r'(\\author\{\\sffamily [^\n]*)', lambda m: m.group(1).replace(r' \and ', r' \and \sffamily '), s, count=1)
 # the stamp is defined where {buildStamp} is rendered, after the title page and
 # the contents; a copy in the preamble puts it in those pages' headers too
 # (2026-10-22, the F0 paper)
