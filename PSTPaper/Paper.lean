@@ -58,10 +58,13 @@ substitution: four of its schemas restrict the formulas that may be
 substituted.  Its fragment without the modality is axiomatised over
 intuitionistic logic by two of the schemas, which proves a conjecture of
 Mendler.  The formulas of that fragment all of whose substitution instances
-are valid are the theorems of Medvedev's logic of finite problems, a
-theorem of Mendler which we prove anew; by the theorem of Maksimova,
-Skvortsov and Shehtman it follows that the largest logic inside St that is
-closed under substitution has no finite axiomatisation by schemas.  Each of
+are valid are exactly the members of Medvedev's logic of finite problems, a
+theorem of Mendler which we prove anew.  So Medvedev's logic is the largest
+logic inside St that is closed under substitution, and by the theorem of
+Maksimova, Skvortsov and Shehtman this core has no finite axiomatisation by
+schemas.  What St derives when the rule of substitution is added is a
+different logic, the least one containing St: Dummett's LC, with the
+modality read as double negation.  Each of
 the six schemas is independent of the others.
 
 We conclude with special classes of circuits, among them the constant

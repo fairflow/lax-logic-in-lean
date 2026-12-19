@@ -213,3 +213,21 @@ to read first: the rules of H (`CutFreeO/Statements.lean`), the word
 semantics (`CircuitPLL/Statements.lean`), and Mendler's order and `BND`
 (`Bounds/Statements.lean`).  Method: note 14 (times written without the
 clock, four times in one night; the remedy is mechanical).
+
+## 8. Closure and core under substitution (added 2026-12-19 09:39 GMT)
+
+The reviewer read the paper's account of St and Medvedev's logic as
+incoherent: St is finitely axiomatised, and ML, which has no finite
+axiomatisation, was described as obtained from St by substitution.  The
+mathematics was sound and the exposition at fault: the paper defined ML as
+the *core* of St (the formulas all of whose instances are valid) and never
+contrasted it with the *closure* (St with the rule of substitution).  Now
+PROVED (`statements.md`, "Stage 5, task 9", L1 to L7): the closure is
+Dummett's LC with `◯` read as `¬¬`, and on `◯`-free formulas
+`ML ⊊ St₀ ⊊ LC`.  The paper (0.6, §8, "Closure and core" and
+"Axiomatisation and decision") adds the recursion-theoretic step, not
+mechanised: ML is co-r.e., so it has an effective axiomatisation of any
+kind exactly when it is decidable.  The preprints that claim ML
+undecidable report formalisations in Lean; whether to fetch and read them
+is the reviewer's to say.
+

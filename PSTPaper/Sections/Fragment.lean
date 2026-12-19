@@ -21,8 +21,12 @@ $`\bigcirc`-free theorems include instances of _split_ and _linear_.  This
 section shows that they include nothing else, proves the axiomatisation
 that {cite}`Mendler2000` conjectures for the $`\bigcirc`-free fragment of
 PST, and proves anew, from the frames of Section 5, his theorem that the
-part of the fragment that is closed under substitution is Medvedev's logic of
-finite problems.
+largest logic closed under substitution inside the fragment is Medvedev's
+logic of finite problems.  It then shows that the least logic closed under
+substitution that contains the fragment, which is what the calculus derives
+when the rule of substitution is added, is a different logic: Dummett's LC.
+The last subsection says what follows for the axiomatisation and the
+decision problem of Medvedev's logic.
 
 # The fragment
 
@@ -118,8 +122,11 @@ substitution instances are valid.
 
 The schematically valid formulas are the largest set of valid formulas
 closed under substitution: the _logic_ contained in the theory, or its
-standard part in the terms of {cite}`Mendler2000`.  The schemas _noFail_
-and _orDist_, which carry no side condition, belong to it.  PROVED.
+standard part in the terms of {cite}`Mendler2000`.  We also call this set
+the _core_ of St.  It is not obtained by adding substitution instances to
+St: what that gives, the _closure_ of St, is a larger logic, determined in
+Theorem 8.10 below.  The schemas _noFail_ and _orDist_, which carry no side
+condition, belong to the core.  PROVED.
 
 {stmt}`schemValid_noFail`
 
@@ -135,7 +142,8 @@ $`\bot` has one possible and no actual solution.  A formula is in ML if for
 every $`F` one possible solution of it is actual for every choice of the
 $`X(a)`.  Equivalently, ML is the logic of the Kripke frames of the nonempty
 subsets of a finite set, ordered by reverse inclusion.  PROVED (the
-equivalence).
+equivalence).  Both definitions are semantic.  No calculus for ML is used
+here, and none with finitely many schemas exists (the last subsection).
 
 {stmt}`FiniteProblemValid`
 
@@ -202,26 +210,129 @@ intuitionistic propositional logic.  PROVED.
 
 {stmt}`erase_axiomatises`
 
-By the theorem of {cite}`MaksimovaSkvortsovShehtman1979`, ML has no finite
-axiomatisation by schemas.  So the schematically valid formulas have none
-over PLL.  St is a finite calculus because its schemas carry side
-conditions: the largest logic inside it that is closed under substitution
-has no finite axiomatisation by schemas.  The Lean statement takes the
-theorem on ML as a hypothesis; that theorem is not mechanised.
+# Closure and core
+
+A set of formulas that is not closed under substitution, such as the set of
+valid formulas, lies between two logics that are.  Its _core_ is the largest
+logic inside it: for St, the schematically valid formulas of Definition 8.6.
+Its _closure_ is the least logic containing it: the formulas derivable in
+PLL from substitution instances of its members.  The closure is also what an
+axiomatisation of the set derives when the rule of substitution is added to
+it.  The core is reached by removing every formula that has an invalid
+instance, the closure by adding the instances.  Medvedev's logic is the
+first of these, not the second, and for St the two are far apart.
+
+*Definition 8.9.*  LC is the logic of {cite}`Dummett1959`: intuitionistic
+propositional logic with the instances of
+
+$$`(\varphi \twoheadrightarrow \psi) \lor (\psi \twoheadrightarrow \varphi)`
+
+for $`\bigcirc`-free $`\varphi` and $`\psi`.  We write
+$`\mathrm{nn}(\varphi)` for the formula obtained from $`\varphi` by
+replacing each $`\bigcirc` by $`\lnot\lnot`.
+
+{stmt}`SubstClosure.LC`
+
+{stmt}`SubstClosure.Closure`
+
+*Theorem 8.10* (The closure).  A formula $`\varphi` is in the closure of
+St if and only if $`\mathrm{nn}(\varphi)` is in LC, and a
+$`\bigcirc`-free formula if and only if it is in LC.  The closure is what St
+derives when the rule of substitution is added.  PROVED.
+
+{stmt}`SubstClosure.closure_iff_lc`
+
+{stmt}`SubstClosure.closure_iff_lc_frag`
+
+{stmt}`SubstClosure.derives_cax_iff_closure`
+
+_Proof._  The instance
+
+$$`((p \twoheadrightarrow q) \twoheadrightarrow r) \twoheadrightarrow ((q \twoheadrightarrow p) \twoheadrightarrow r) \twoheadrightarrow r`
+
+of _linear_ is valid.  Put $`(p \twoheadrightarrow q) \lor (q \twoheadrightarrow p)`
+for $`r`: both premises become theorems of intuitionistic logic, so the
+closure contains Dummett's formula and, being closed under substitution,
+all of LC.  In an instance of _bounded_ with atoms, put
+$`\lnot\lnot\varphi \twoheadrightarrow \bigcirc\varphi` for the atom that
+stands for the flat formula $`\alpha` and $`\varphi` for the one that
+stands for $`C`: the premise becomes an identity,
+so the closure contains $`\lnot\lnot\varphi \twoheadrightarrow \bigcirc\varphi`,
+and St proves the converse (Proposition 3.4).  So in the closure
+$`\bigcirc\varphi` and $`\lnot\lnot\varphi` are interchangeable, and
+$`\varphi` is in it when $`\mathrm{nn}(\varphi)` is in LC.  Conversely,
+$`\mathrm{nn}` maps the rules of PLL to derivable rules of intuitionistic
+logic, and every substitution instance of every schema of St, whatever
+formulas are put for its letters, to a theorem of LC: for _split_ and
+_linear_ by a case distinction on Dummett's formula, for _orDist_ and
+_delay_ on $`\lnot\alpha \lor \lnot\lnot\alpha`, which LC proves, and the
+others in intuitionistic logic.  $`\square`
+
+*Corollary 8.11.*  On $`\bigcirc`-free formulas,
+
+$$`\mathrm{ML} \;\subsetneq\; \mathrm{St}_0 \;\subsetneq\; \mathrm{LC}`
+
+where $`\mathrm{St}_0` is the set of valid $`\bigcirc`-free formulas; ML
+is its core and LC its closure.  The instance of _linear_ in the proof
+above is in $`\mathrm{St}_0` and not in ML, since its instance, Dummett's
+formula, is not valid.  Dummett's formula is in LC and not in
+$`\mathrm{St}_0`, which has the disjunction property.  PROVED.
+
+{stmt}`SubstClosure.finiteProblem_valid`
+
+{stmt}`SubstClosure.linear_valid_not_ML`
+
+{stmt}`SubstClosure.dummett_closure_not_valid`
+
+So the finite calculus St, with the rule of substitution added,
+axiomatises LC, which has a finite axiomatisation and a decision procedure.
+ML is reached from St only through a quantifier over all substitutions: a
+formula is in ML when every one of its instances is valid.  That
+definition is not an axiomatisation.  It enumerates the formulas outside
+ML, not those in it.
+
+# Axiomatisation and decision
+
+Three questions about ML are kept apart here.
+
+_A finite axiomatisation closed under substitution_, that is, by finitely
+many schemas.  There is none, by the theorem of
+{cite}`MaksimovaSkvortsovShehtman1979`.  By Theorem 8.8 the core of St has
+none over PLL either.  The Lean statement takes the theorem on ML as a
+hypothesis; that theorem is not mechanised.
 
 {leanStmt schemValid_not_finitely_axiomatised}
 
-A formula fails to be schematically valid exactly if some instance is not
-valid, and validity of an instance is decidable; so the complement is
-recursively enumerable.  Whether schematic validity is decidable is OPEN.
-For $`\bigcirc`-free formulas the question is the decidability of ML.  Two
-preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`
-claim that ML is undecidable; neither has been peer reviewed, and we have
-not examined their proofs.  If the claim holds, schematic validity is
-undecidable, by Theorem 8.7, while validity is decidable (Theorem 5.15).
+_An axiomatisation of any kind_: a recursively enumerable set of axioms and
+effective rules, closed under substitution or not, with side conditions or
+without.  The theorems of such an axiomatisation form a recursively
+enumerable set.  The complement of the core of St is recursively
+enumerable: a formula is outside the core exactly if some instance is not
+valid, and validity is decidable (Theorem 5.15).  PROVED.
 
 {stmt}`not_schemValid_iff`
 
+The complement of ML is recursively enumerable for the same reason, or
+from its finite frames.  A set whose complement is recursively enumerable
+is itself recursively enumerable only if it is decidable.  So ML has an
+axiomatisation of this kind if and only if it is decidable, and the same
+holds for the core of St.  This step is standard recursion theory and is
+not mechanised.
+
+_Decidability._  Whether ML is decidable is OPEN here, and so, by
+Theorem 8.7, is whether the core of St is.  Two preprints of September
+2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim that ML is
+undecidable, the first that it is $`\Pi^0_1`-complete.  Both report
+formalisations in Lean: Almeida and Knudstorp of the central argument of
+their proof, and a public repository {pcite}`MedvedevLean2026` that
+describes itself as a formalisation of Pawłowski's paper, with the
+periodic domino theorem among its hypotheses.  Neither preprint has been
+peer reviewed, and we have not examined either formalisation.  If the
+claim holds, ML and the core of St have no axiomatisation of any effective
+kind, and can be given only by a definition: by finite problems, by
+Medvedev frames, or as the core of St.  St and its closure LC remain
+finitely axiomatised and decidable.
+
 # Supporting declarations
 
-{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises schemValid_not_finitely_axiomatised not_schemValid_iff}
+{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises SubstClosure.closure_iff_lc SubstClosure.closure_iff_lc_frag SubstClosure.derives_cax_iff_closure SubstClosure.closure_somehow_nn SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid schemValid_not_finitely_axiomatised not_schemValid_iff}

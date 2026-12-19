@@ -28,9 +28,12 @@ are restricted as shown, a formula being _flat_ if neither $`\lor` nor
 $`\bigcirc` occurs in it.  We call the calculus St.  As a logic it is
 unusual in one respect: four of the schemas restrict the formulas that may
 be put for their letters.  The set of valid formulas is not closed under
-substitution, so that restrictions of some kind cannot be avoided; and its
-largest subset that is closed under substitution has no finite
-axiomatisation by schemas (Section 8).  In other respects St is well
+substitution, so that restrictions of some kind cannot be avoided.  Its
+largest subset that is closed under substitution is, on formulas without
+the modality, Medvedev's logic of finite problems, and has no finite
+axiomatisation by schemas.  St with the rule of substitution added derives
+something else: Dummett's LC, with the modality read as double negation
+(Section 8).  In other respects St is well
 behaved.  It is sound and complete for the reading just described, it is
 decidable, it has the finite model property with respect to the constraint
 models of PLL, and it has the disjunction property; it has a sequent
@@ -94,8 +97,9 @@ develops the analysis itself.  Of PST as a logic he shows, among other
 things, that it extends PLL properly and has the disjunction property, that
 the modality collapses when the law of double negation is added, and that
 the formulas of the $`\bigcirc`-free fragment all of whose substitution
-instances belong to PST are the theorems of Medvedev's logic of finite
-problems.  That logic has no finite axiomatisation
+instances belong to PST are exactly the members of Medvedev's logic of
+finite problems.  That logic, defined by its semantics, has no finite
+axiomatisation
 {pcite}`MaksimovaSkvortsovShehtman1979`, and he remarks that this does not
 exclude an axiomatisation of the fragment by schemes that are not closed
 under substitution.  He conjectures one, by a variant of the schema of
@@ -159,7 +163,12 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   that, if a set of schemas axiomatises over PLL the formulas all of whose
   instances are valid, then the same schemas with the modality erased
   axiomatise Medvedev's logic (Theorem 8.8).  So no finite set of schemas
-  does.
+  does.  We separate this largest logic inside St, its core, from the
+  least logic containing it, its closure, which is what St derives with the
+  rule of substitution: the closure is Dummett's LC with the modality read
+  as double negation (Theorem 8.10).  Medvedev's logic has an axiomatisation
+  of any effective kind only if it is decidable, which two recent preprints
+  deny.
 * _Independence_ (Section 9).  None of the six schemas is derivable from
   the other five (Theorem 9.2).
 * _Special classes of circuits_ (Section 10).  For circuits in which no
@@ -290,7 +299,7 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   * REFUTED
   * {pinsOf}`Examples.notValidLinModal`
   * 8
-* * The $`\bigcirc`-free formulas all of whose instances are valid are the theorems of Medvedev's logic of finite problems
+* * The $`\bigcirc`-free formulas all of whose instances are valid are exactly the members of Medvedev's logic of finite problems (the core of St)
   * PROVED
   * {pinsOf}`schemValid_iff_finiteProblem instancesIffFiniteProblem mendlerStandard`
   * 8
@@ -298,7 +307,15 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   * PROVED
   * {pinsOf}`erase_axiomatises schemValid_not_finitely_axiomatised`
   * 8
-* * It is decidable whether all instances of a formula are valid.  Two preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim that Medvedev's logic is undecidable, which by Theorem 8.7 would make this undecidable; neither has been peer reviewed
+* * St with the rule of substitution added derives $`\varphi` exactly when $`\mathrm{nn}(\varphi)` is in Dummett's LC (the closure of St)
+  * PROVED
+  * {pinsOf}`SubstClosure.closure_iff_lc SubstClosure.derives_cax_iff_closure`
+  * 8
+* * Medvedev's logic, the valid $`\bigcirc`-free formulas and LC are strictly increasing
+  * PROVED
+  * {pinsOf}`SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid`
+  * 8
+* * It is decidable whether all instances of a formula are valid; equivalently, the core of St has a recursively enumerable axiomatisation.  Two preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim, with formalisations in Lean, that Medvedev's logic is undecidable, which by Theorem 8.7 would make this undecidable; neither has been peer reviewed, and we have not examined the formalisations
   * OPEN
   * –
   * 13

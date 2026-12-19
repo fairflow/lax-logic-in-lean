@@ -38,3 +38,4 @@ import LaxLogic.PLL.PST.Bounds.Horn
 import LaxLogic.PLL.PST.Bounds.Conjecture
 import LaxLogic.PLL.PST.Bounds.Realisers
 import LaxLogic.PLL.PST.Bounds.Clauses
+import LaxLogic.PLL.PST.Closure.Results

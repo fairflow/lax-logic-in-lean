@@ -59,7 +59,7 @@ here, each with a proof from the axiomatisation or from the frames:
   and that $`\bigcirc` is trivial once $`\lnot\lnot\varphi \twoheadrightarrow \varphi`
   is assumed (his Proposition 4.2 and its proof; here Proposition 3.4);
 * that the formulas of the $`\bigcirc`-free fragment all of whose instances
-  are in PST are the theorems of Medvedev's logic of finite problems (his
+  are in PST are exactly the members of Medvedev's logic of finite problems (his
   Theorem 4.10; here Theorem 8.7), with the consequence, drawn there from
   the theorem of {cite}`MaksimovaSkvortsovShehtman1979`, that these
   formulas have no finite axiomatisation.
@@ -140,7 +140,8 @@ Medvedev's logic of finite problems
 {pcite}`MaksimovaSkvortsovShehtman1979`.  The logic of singleton problems
 was studied by {cite}`MiglioliEtAl1989`: {cite}`FairtloughMendler1997`
 refer to them for its axiomatisation, and {cite}`Mendler2000` for the
-theorem that Medvedev's logic is its substitution-closed part.  We have
+theorem that Medvedev's logic is the largest substitution-closed logic
+inside it.  We have
 used that theorem in the form in which it is mechanised here (Section 10).
 
 The logic of singleton problems is now known as inquisitive logic
@@ -151,7 +152,7 @@ as the fallible world; this is a comparison of definitions, and is not
 part of the mechanisation.  {cite}`CiardelliRoelofsen2011` axiomatise the
 logic by the Kreisel–Putnam schema together with
 $`\lnot\lnot p \twoheadrightarrow p` for atoms, and show that its
-substitution-closed part is Medvedev's logic.  The pattern recurs in St: a
+largest substitution-closed sublogic is Medvedev's logic.  The pattern recurs in St: a
 logic that is not closed under substitution; a class of formulas that are
 true or false of single points (there the disjunction-free formulas, which
 behave classically; here the flat formulas, which obey the linearity of
@@ -189,15 +190,19 @@ _bounded_ relate bounded stabilisation to stabilisation.
   be homogeneous in the delays.  For PST itself, under Mendler's reading,
   the conjecture of {cite}`Mendler2000` is OPEN, on the Horn fragment as
   well.
-* _Substitution._  The logic of the formulas all of whose instances are
-  valid has a finite Kripke semantics (Section 8), and its
+* _Substitution._  The core of St, the logic of the formulas all of whose
+  instances are valid, has a finite Kripke semantics (Section 8), and its
   $`\bigcirc`-free part is Medvedev's logic.  Whether it is decidable is
-  OPEN here, and so is an axiomatisation of it relative to Medvedev's
-  logic.  The decidability of Medvedev's logic is an old question.  Two
-  preprints of September 2026 claim that it is undecidable
-  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`; neither has been peer
-  reviewed, and we have not examined them.  If the claim holds, the logic
-  of this item is undecidable as well, by Theorem 8.7.
+  OPEN here; since its complement is recursively enumerable, this is the
+  question whether it has a recursively enumerable axiomatisation of any
+  kind.  An axiomatisation of the core relative to Medvedev's logic is
+  OPEN as well.  The decidability of Medvedev's logic is an old question.
+  Two preprints of September 2026 claim that it is undecidable
+  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` and report formalisations in
+  Lean; neither has been peer reviewed, and we have not examined the
+  proofs or the formalisations.  If the claim holds, the core of St is
+  undecidable as well, by Theorem 8.7, and has no axiomatisation of any
+  effective kind.
 * _Circuit-PLL._  A complete axiomatisation of the logic of the models of
   single timing diagrams {pcite}`FairtloughMendler1997`, with or without
   $`\bigcirc`, is OPEN.  Section 11 decides the fragment without

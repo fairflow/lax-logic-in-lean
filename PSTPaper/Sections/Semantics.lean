@@ -235,8 +235,9 @@ gives a formula that is not valid.  PROVED.
 {leanStmt not_somehow_substitution}
 
 This is why the axiom schemas of Section 3 carry conditions on the shape of
-the formulas that may be substituted in them.  The part of the logic that is
-closed under substitution is the subject of Section 8.
+the formulas that may be substituted in them.  Two logics closed under
+substitution are determined by St, the largest inside it and the least
+containing it; they are the subject of Section 8.
 
 # Supporting declarations
 
