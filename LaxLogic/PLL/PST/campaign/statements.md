@@ -608,6 +608,49 @@ valid (`Examples.notValidStd`); the independent axiom walk with the
 closure modules: 361 outside `[propext, Quot.sound]` by the walk and by
 `collectAxioms`, 0 differ, 0 false greens.
 
+## Stage 5, task 10: the canonical-formula criterion for ML
+
+Statement: `LaxLogic/PLL/PST/Undecidability/Statements.lean` (committed
+alone, `5276b82b`); proof: `Undecidability/Criterion.lean` (an Opus agent,
+brief 5-10); restated with its type written out in
+`Undecidability/Results.lean`.  Prompted by the reviewer's word of
+2026-12-19 (`decisions.md`, entry of 11:56): join the preprints' Lean to
+our ML through a correspondence theorem, and simplify.  `canon P r D` is
+Almeida and Knudstorp's canonical formula α(P, D) (their Definition 2.7)
+over the atoms `p_a`, one for each subset `a` of `P`; `Cover P D` is a
+partial, onto, cofinal Esakia map from a Medvedev frame to `P` with the
+closed domain condition for `D` (their Theorem 2.12, read on Medvedev
+frames).
+
+| | statement | verdict | axioms | theorem |
+|---|---|---|---|---|
+| U1 | for `P` finite with least element `r`, and `D` relating upsets only, `¬ KripkeValid (canon P r D) ↔ Cover P D` | PROVED | [propext, Classical.choice, Quot.sound] | `canonCriterion` (`canon_criterion` in Results) |
+
+The proof does not pass through the preprint's general correspondence
+theorem (their Theorem 2.12 for arbitrary closed upsets) or its Lemma 4.1
+and Corollary 4.2.  Cover to countermodel: the valuation
+`p_a := {D | coneImg f D ⊆ a}`.  Countermodel to cover: through a world's
+points, by an injective map, onto a Medvedev frame refuting at its root;
+`A(D)` the meet of the upsets forced at `D`, and `f D = q` exactly when
+`A(D) = ↑q`.  The hypothesis that `r` is least is not used in the second
+direction.
+
+Checked by the operator, 12:11 GMT: build by target of
+`Undecidability.Criterion` and `Undecidability.Results` (exit 0, no
+`sorry`, no `native_decide`, no new axiom); `example` against the named
+statement; `#print axioms` as in the table; the narrowed pin
+`[propext, Quot.sound]` fails, on `Classical.choice`; own input: the
+one-point poset with the empty domain relation has a cover (the constant
+map on the one-point Medvedev frame, proved by hand), so by U1 its
+canonical formula is not in ML; the independent axiom walk with the new
+modules: 417 outside `[propext, Quot.sound]` by the walk and by
+`collectAxioms`, 0 differ, 0 false greens.
+
+Not mechanised: the reduction from torus tilings to covers (Almeida and
+Knudstorp, their Theorem 10.1, formalised in their Lean, which has no
+licence and has not been built here), and so the undecidability of ML,
+which stays OPEN.
+
 ## Not goals
 
 | result | the reason |
@@ -633,3 +676,4 @@ closure modules: 361 outside `[propext, Quot.sound]` by the walk and by
 | of stage 5, task 5 (E1 to E6; E3 refutes *split* for Circuit-PLL) | 6 | 1 | 0 |
 | of stage 5, task 6 (B0 to B4: 15 statements, the realiser for *delay* OPEN) | 12 | 3 | 1 |
 | of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
+| of stage 5, task 10 (U1: the canonical-formula criterion) | 1 | 0 | 0 |

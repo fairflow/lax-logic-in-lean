@@ -6,6 +6,7 @@ import CLPPaper.Layout
 import PaperKit.Stamp
 import PSTPaper.Math
 import PSTPaper.Blocks
+import LaxLogic.PLL.PST.Undecidability.Results
 
 open Verso.Genre
 open Verso.Genre.Manual
@@ -145,10 +146,13 @@ parts.
    axiomatised calculus whose largest substitution-closed sublogic is
    Π⁰₁-complete.  In our register the undecidability of ML is OPEN: the
    preprints are not yet refereed, and their formalisations are not yet
-   joined to the ML of this paper.  We are mechanising that join: the
-   criterion “a canonical formula is outside ML if and only if its poset
-   has a Medvedev cover” (Theorem 2.16 of {cite}`AlmeidaKnudstorp2026`)
-   is stated for our ML, and its proof is in progress (OPEN).
+   joined to the ML of this paper.  The first step of that join is
+   PROVED, for our ML and directly from its frames, without the general
+   correspondence theorem the preprint passes through: for a finite poset
+   with a least element and a closed domain relating upsets only, the
+   canonical formula is outside ML if and only if the poset has a Medvedev
+   cover (Theorem 2.16 of {cite}`AlmeidaKnudstorp2026`).  What remains is
+   the reduction from tilings to covers, which both preprints formalise.
 
 # Further results
 
