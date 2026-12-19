@@ -192,17 +192,17 @@ _bounded_ relate bounded stabilisation to stabilisation.
   well.
 * _Substitution._  The core of St, the logic of the formulas all of whose
   instances are valid, has a finite Kripke semantics (Section 8), and its
-  $`\bigcirc`-free part is Medvedev's logic.  Whether it is decidable is
-  OPEN here; since its complement is recursively enumerable, this is the
-  question whether it has a recursively enumerable axiomatisation of any
-  kind.  An axiomatisation of the core relative to Medvedev's logic is
+  $`\bigcirc`-free part is Medvedev's logic.  Since its complement is
+  recursively enumerable, it has a recursively enumerable axiomatisation
+  of some kind exactly when it is decidable.  An axiomatisation of the core relative to Medvedev's logic is
   OPEN as well.  The decidability of Medvedev's logic is an old question.
-  Two preprints of September 2026 claim that it is undecidable
-  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` and report formalisations in
-  Lean; neither has been peer reviewed, and we have not examined the
-  proofs or the formalisations.  If the claim holds, the core of St is
-  undecidable as well, by Theorem 8.7, and has no axiomatisation of any
-  effective kind.
+  Two preprints of September 2026 prove that it is undecidable
+  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`, with formalisations in
+  Lean; neither has been peer reviewed.  Section 8 joins the formalisation
+  of Almeida and Knudstorp to our ML: the reduction from periodic tiling is
+  PROVED for it, and with the theorem of Gurevich and Koryakov, not
+  mechanised, the core of St is undecidable, by Theorem 8.7, and has no
+  axiomatisation of any effective kind.
 * _Circuit-PLL._  A complete axiomatisation of the logic of the models of
   single timing diagrams {pcite}`FairtloughMendler1997`, with or without
   $`\bigcirc`, is OPEN.  Section 11 decides the fragment without

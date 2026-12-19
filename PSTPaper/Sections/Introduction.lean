@@ -315,10 +315,14 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   * PROVED
   * {pinsOf}`SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid`
   * 8
-* * It is decidable whether all instances of a formula are valid; equivalently, the core of St has a recursively enumerable axiomatisation.  Two preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim, with formalisations in Lean, that Medvedev's logic is undecidable, which by Theorem 8.7 would make this undecidable; neither has been peer reviewed, and we have not examined the formalisations
+* * A canonical formula of Almeida and Knudstorp is outside Medvedev's logic exactly when its poset has a Medvedev cover {pcite}`AlmeidaKnudstorp2026`
+  * PROVED
+  * {pinsOf}`Undec.canon_criterion`
+  * 8
+* * It is undecidable whether all instances of a formula are valid, and the core of St has no recursively enumerable axiomatisation: through the criterion above, the reduction from periodic tiling of {cite}`AlmeidaKnudstorp2026` holds for our Medvedev's logic (PROVED, by a file outside our development that imports their Lean, which has no licence); with the theorem of {cite}`GurevichKoryakov1972`, not mechanised, Medvedev's logic is undecidable, and so, by Theorem 8.7, is the core of St
   * OPEN
   * –
-  * 13
+  * 8
 * * Each of the six schemas is independent of the other five
   * PROVED
   * {pinsOf}`independenceClassified`

@@ -319,20 +319,61 @@ axiomatisation of this kind if and only if it is decidable, and the same
 holds for the core of St.  This step is standard recursion theory and is
 not mechanised.
 
-_Decidability._  Whether ML is decidable is OPEN here, and so, by
-Theorem 8.7, is whether the core of St is.  Two preprints of September
-2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026` claim that ML is
-undecidable, the first that it is $`\Pi^0_1`-complete.  Both report
-formalisations in Lean: Almeida and Knudstorp of the central argument of
-their proof, and a public repository {pcite}`MedvedevLean2026` that
-describes itself as a formalisation of Pawłowski's paper, with the
+_Decidability._  Two preprints of September 2026
+{pcite}`Pawlowski2026 AlmeidaKnudstorp2026` prove that ML is undecidable,
+the first that it is $`\Pi^0_1`-complete, by reducing the periodic tiling
+problem to the complement of ML.  Both formalise the combinatorial part of
+the proof in Lean: Almeida and Knudstorp in core Lean, with the
+canonical-formula criterion for ML as a hypothesis, and a public repository
+{pcite}`MedvedevLean2026` for Pawłowski's paper, with Mathlib and with the
 periodic domino theorem among its hypotheses.  Neither preprint has been
-peer reviewed, and we have not examined either formalisation.  If the
-claim holds, ML and the core of St have no axiomatisation of any effective
-kind, and can be given only by a definition: by finite problems, by
-Medvedev frames, or as the core of St.  St and its closure LC remain
-finitely axiomatised and decidable.
+peer reviewed.  We have joined the first formalisation to the ML of this
+paper, in two steps.
+
+The first step is the criterion itself, for our ML (Theorem 2.16 of
+{cite}`AlmeidaKnudstorp2026`).  Let $`P` be a finite partial order with
+least element $`r`, and $`D` a relation between upsets of $`P`.  Write
+$`\mathrm{canon}(P, r, D)` for their canonical formula $`\alpha(P, D)`
+(their Definition 2.7), over one atom $`p_a` for each subset $`a` of
+$`P`, and $`\mathrm{Cover}(P, D)` for: some finite Medvedev frame carries
+a partial map onto $`P` that is monotone with the back condition on its
+domain, has as its domain the points whose cone image is principal, is
+cofinal, and meets the closed domain condition for $`D`.  Then the
+canonical formula is outside ML if and only if $`P` has a cover.  PROVED.
+
+{stmt}`Undec.canon_criterion`
+
+The proof works in the Medvedev frames directly.  A cover gives a
+countermodel by the valuation that makes $`p_a` true at a point exactly
+when the cone image of the point lies in $`a`; a countermodel gives a cover
+by sending a point to $`q` exactly when the meet of the upsets forced there
+is the principal upset of $`q`.  The preprint goes through the general
+criterion of Bezhanishvili and Bezhanishvili for closed upsets of a frame,
+and a normalisation to principal cones (its Theorem 3.3, Lemma 4.1 and
+Corollary 4.2); neither is needed here.
+
+The second step uses their Lean, which builds unchanged under our
+toolchain.  Its Theorem 10.1 takes the criterion as a hypothesis; with the
+criterion above in its place, and their Lemmas 6.1 and 7.1 and
+Propositions 8.5 and 9.4, it holds for our ML: a finite set of tiles tiles
+a torus if and only if, for some nonempty subset, the canonical formula of
+the poset of that subset is not in ML.  PROVED, with the axioms
+$`\{\mathsf{propext}, \mathsf{Classical.choice}, \mathsf{Quot.sound}\}`,
+by a file that imports their code; their code carries no licence, so that
+file is not yet part of our development, and the statement is not printed
+here.
+
+The periodic tiling problem is r.e.-complete
+{pcite}`GurevichKoryakov1972`, and the map from tile sets to formulas is
+computable.  So ML is undecidable, indeed $`\Pi^0_1`-complete, and by
+Theorem 8.7 so is the core of St.  Neither the theorem of Gurevich and
+Koryakov nor the computability of the map is mechanised, so the
+undecidability is not a statement in Lean, and is OPEN in the sense of
+this paper.  With the previous paragraph: ML and the core of St have no
+axiomatisation of any effective kind, and can be given only by a
+definition: by finite problems, by Medvedev frames, or as the core of St.
+St and its closure LC remain finitely axiomatised and decidable.
 
 # Supporting declarations
 
-{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises SubstClosure.closure_iff_lc SubstClosure.closure_iff_lc_frag SubstClosure.derives_cax_iff_closure SubstClosure.closure_somehow_nn SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid schemValid_not_finitely_axiomatised not_schemValid_iff}
+{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises SubstClosure.closure_iff_lc SubstClosure.closure_iff_lc_frag SubstClosure.derives_cax_iff_closure SubstClosure.closure_somehow_nn SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid schemValid_not_finitely_axiomatised not_schemValid_iff Undec.canon_criterion}
