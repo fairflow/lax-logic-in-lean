@@ -34,38 +34,38 @@ Notation of the comments: `↠` implication, `¬A` is `A ↠ ⊥`, `nn` writes
 
 ## The goals
 
-* **C1** `ClosureIffLC`.  For every formula `φ`:
+* **L1** `ClosureIffLC`.  For every formula `φ`:
 
       Closure φ  ↔  LC (nn φ)
 
-* **C2** `ClosureIffLCFrag`.  For `◯`-free `φ`:  `Closure φ ↔ LC φ`.
+* **L2** `ClosureIffLCFrag`.  For `◯`-free `φ`:  `Closure φ ↔ LC φ`.
 
-* **C3** `ClosureOfAxioms`.  Adding the rule of substitution to St gives the
+* **L3** `ClosureOfAxioms`.  Adding the rule of substitution to St gives the
   closure: for every `φ`,
 
       Derives {A | CAx A} φ  ↔  Closure φ
 
-* **C4** `ClosureSomehow`.  In the closure `◯` is `¬¬`: for every `φ`,
+* **L4** `ClosureSomehow`.  In the closure `◯` is `¬¬`: for every `φ`,
   `Closure (◯φ ↠ ¬¬φ)` and `Closure (¬¬φ ↠ ◯φ)`.
 
-* **C5** `CoreSubValid`.  ML is inside St₀: a `◯`-free formula in ML is valid.
+* **L5** `CoreSubValid`.  ML is inside St₀: a `◯`-free formula in ML is valid.
 
-* **C6** `CoreWitness`.  `[p ↠ q | q ↠ p] r` is valid (an instance of
+* **L6** `CoreWitness`.  `[p ↠ q | q ↠ p] r` is valid (an instance of
   *linear*) and not in ML: St₀ ≠ ML.
 
-* **C7** `ClosureWitness`.  `(p ↠ q) ∨ (q ↠ p)` is in the closure and is not
+* **L7** `ClosureWitness`.  `(p ↠ q) ∨ (q ↠ p)` is in the closure and is not
   valid: St₀ ≠ LC.
 
 ## Designed cells (the refutation stage, METHOD.md; reasoned, not run)
 
 * `std p = ¬¬p ↠ ◯p`: `nn` gives `¬¬p ↠ ¬¬p`, in IPC; in the closure by
   *bounded* with `α := std p` (not flat, so not an instance of St).  St
-  itself refutes it (`Examples.notValidStd`).  Consistent with C1.
+  itself refutes it (`Examples.notValidStd`).  Consistent with L1.
 * `◯⊥`: `nn` gives `¬¬⊥`, not in LC (LC is consistent); St proves `¬◯⊥`.
-  Consistent with C1 (the closure is consistent).
+  Consistent with L1 (the closure is consistent).
 * `p ∨ ¬p`: not in LC (two-point chain), not in the closure.  `¬p ∨ ¬¬p`:
   in LC (Dummett's schema with `A := p`, `B := ¬p`), so in the closure, though
-  not valid (`Examples.notValidWEM`).  Consistent with C2.
+  not valid (`Examples.notValidWEM`).  Consistent with L2.
 -/
 
 open PLLFormula
@@ -87,21 +87,21 @@ def LC (φ : PLLFormula) : Prop := IpcD LinAx ∅ φ
 from substitution instances of valid formulas. -/
 def Closure (φ : PLLFormula) : Prop := Derives {A | UnboundedValid A} φ
 
-/-- C1. -/
+/-- L1. -/
 def ClosureIffLC : Prop := ∀ φ : PLLFormula, Closure φ ↔ LC (nn φ)
 
-/-- C2. -/
+/-- L2. -/
 def ClosureIffLCFrag : Prop := ∀ φ : PLLFormula, isIPL φ → (Closure φ ↔ LC φ)
 
-/-- C3. -/
+/-- L3. -/
 def ClosureOfAxioms : Prop := ∀ φ : PLLFormula, Derives {A | CAx A} φ ↔ Closure φ
 
-/-- C4. -/
+/-- L4. -/
 def ClosureSomehow : Prop := ∀ φ : PLLFormula,
   Closure (.ifThen (.somehow φ) (notPLL (notPLL φ))) ∧
   Closure (.ifThen (notPLL (notPLL φ)) (.somehow φ))
 
-/-- C5. -/
+/-- L5. -/
 def CoreSubValid : Prop :=
   ∀ φ : PLLFormula, isIPL φ → FiniteProblemValid φ → UnboundedValid φ
 
@@ -109,10 +109,10 @@ def CoreSubValid : Prop :=
 abbrev linCell : PLLFormula :=
   byCases' (.ifThen (.prop "p") (.prop "q")) (.ifThen (.prop "q") (.prop "p")) (.prop "r")
 
-/-- C6. -/
+/-- L6. -/
 def CoreWitness : Prop := UnboundedValid linCell ∧ ¬ FiniteProblemValid linCell
 
-/-- C7. -/
+/-- L7. -/
 def ClosureWitness : Prop :=
   Closure (dummett (.prop "p") (.prop "q")) ∧ ¬ UnboundedValid (dummett (.prop "p") (.prop "q"))
 

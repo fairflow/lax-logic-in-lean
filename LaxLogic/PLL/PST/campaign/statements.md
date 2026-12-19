@@ -565,6 +565,49 @@ resolve to the first, the reason for the `Nodup` hypothesis of
 345 outside `[propext, Quot.sound]` by the walk and by `collectAxioms`, 0
 differ, 0 false greens.
 
+## Stage 5, task 9: closure and core under substitution
+
+Statements: `LaxLogic/PLL/PST/Closure/Statements.lean` (committed alone,
+`9e59c587`; the labels L1 to L7 were C1 to C7 there and in `brief-5-9.md`,
+renamed to avoid a clash with task 1); proofs: `Closure/Proofs.lean`.
+Prompted by the reviewer's question of 2026-12-19 (`decisions.md`).  The
+*core* of St is the set of formulas all of whose substitution instances
+are valid (`SchemValid`), the largest substitution-closed set of valid
+formulas; the *closure* (`Closure`) is what PLL derives from substitution
+instances of valid formulas, the least substitution-closed logic
+containing them.  `LC` is IPC with the instances of
+`(A ↠ B) ∨ (B ↠ A)`; `nn` writes `¬¬` for `◯`.
+
+| | statement | verdict | axioms | theorem |
+|---|---|---|---|---|
+| L1 | `Closure φ ↔ LC (nn φ)` | PROVED | [propext, Classical.choice, Quot.sound] | `closureIffLC` |
+| L2 | for `◯`-free `φ`, `Closure φ ↔ LC φ` | PROVED | [propext, Classical.choice, Quot.sound] | `closureIffLCFrag` |
+| L3 | St with the rule of substitution derives the closure: `Derives {A | CAx A} φ ↔ Closure φ` | PROVED | [propext, Classical.choice, Quot.sound] | `closureOfAxioms` |
+| L4 | `◯φ ↠ ¬¬φ` and `¬¬φ ↠ ◯φ` are in the closure | PROVED | [propext, Classical.choice, Quot.sound] | `closureSomehow` |
+| L5 | a `◯`-free formula of ML is valid (ML ⊆ St₀) | PROVED | [propext, Classical.choice, Quot.sound] | `coreSubValid` |
+| L6 | `[p ↠ q | q ↠ p] r` is valid and not in ML (ML ≠ St₀) | PROVED | [propext, Classical.choice, Quot.sound] | `coreWitness` |
+| L7 | `(p ↠ q) ∨ (q ↠ p)` is in the closure and not valid (St₀ ≠ LC) | PROVED | [propext, Classical.choice, Quot.sound] | `closureWitness` |
+
+So on `◯`-free formulas `ML ⊊ St₀ ⊊ LC`: ML is the core and LC the
+closure.  Not mechanised, and stated in the paper as standard: a set whose
+complement is recursively enumerable has a recursively enumerable
+axiomatisation only if it is decidable; the complement of the core is
+recursively enumerable (`not_schemValid_iff`).  So ML, and the core of St,
+have an effective axiomatisation of any kind exactly when they are
+decidable, which is OPEN here (two preprints of September 2026 claim ML
+undecidable, with formalisations in Lean that we have not examined).
+
+Checked by the operator, 09:37 GMT: build by target of `Closure.Proofs`
+(exit 0, 0 sorry, no `native_decide`); `example` against each named
+statement; `#print axioms` as in the table; two narrowed pins
+(`closureIffLC` within `[propext, Quot.sound]`, `coreWitness` within `[]`)
+fail; own inputs: `¬p ∨ ¬¬p` is in the closure, through L2 and an LC
+derivation of my own from `(p ↠ ¬p) ∨ (¬p ↠ p)`, though not valid
+(`Examples.notValidWEM`), and `std p` is in the closure (L4), though not
+valid (`Examples.notValidStd`); the independent axiom walk with the
+closure modules: 361 outside `[propext, Quot.sound]` by the walk and by
+`collectAxioms`, 0 differ, 0 false greens.
+
 ## Not goals
 
 | result | the reason |
@@ -589,3 +632,4 @@ differ, 0 false greens.
 | of stage 5, task 4 (X1, X2 and their companions; the class itself OPEN) | 4 | 0 | 1 |
 | of stage 5, task 5 (E1 to E6; E3 refutes *split* for Circuit-PLL) | 6 | 1 | 0 |
 | of stage 5, task 6 (B0 to B4: 15 statements, the realiser for *delay* OPEN) | 12 | 3 | 1 |
+| of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
