@@ -566,3 +566,13 @@ Checked by the operator (register: `statements.md`).  So the calculus `H`
 for St is sound, complete, cut-free with cut admissible, analytic, and
 decidable by a choice-free proof.  `ClaimW2` stays OPEN; nothing rests on
 it.
+
+## 2026-12-19, 04:12 GMT — stage 5, task 5: the ◯-free fragment of Circuit-PLL
+
+E1 to E6 PROVED, *split* REFUTED for it, in the word semantics of F&M's
+Proposition 7.3 (`statements.md`, "Stage 5, task 5").  No scheme of F&M's
+list failed.  What stays open about Circuit-PLL: a complete axiomatisation
+of the `◯`-free fragment (F&M's "L* + ¬¬A ⊃ A for atoms", L* not
+obtained), the mechanisation of the reduction from timing diagrams to
+words, and all of Circuit-PLL with `◯` (F&M state its axiomatisation as
+open).  Next: the bounds calculus (Mendler's conjecture), then the paper.

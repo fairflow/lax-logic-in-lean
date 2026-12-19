@@ -460,6 +460,51 @@ the independent axiom walk (2883 constants, cone 20008): 235 outside
 `[propext, Quot.sound]` by the walk and by `collectAxioms`, 0 differ, 0
 false greens.
 
+## Stage 5, task 5: the ◯-free fragment of Circuit-PLL
+
+Statements: `LaxLogic/PLL/CircuitPLL/Statements.lean` (committed alone,
+`cdd30499`); proofs: `Basic.lean`, `Results.lean`, `Decide.lean`,
+`Cells.lean` in the same folder; notes: `campaign/circuitpll-notes.md`.
+The semantics is the word semantics of F&M's proof of their Proposition
+7.3 (non-empty words of states; implication over non-empty factors; an
+atom true at a word iff in every state).  **The reduction from timing
+diagrams to words is F&M's argument and is not mechanised**: every verdict
+below is about Circuit-PLL only through it.
+
+| | statement | verdict | axioms | theorem |
+|---|---|---|---|---|
+| E1 | `isIPL φ → IPLND [] φ → CValid φ`, and the same for `LaxND` | PROVED | [propext, Quot.sound] | `Results.ipcSound`, `Results.laxIPLSound` |
+| E2 | Gabbay and de Jongh, `((L ↠ M ∨ N) ↠ M ∨ N) ∧ ((M ↠ L ∨ N) ↠ L ∨ N) ∧ ((N ↠ L ∨ M) ↠ L ∨ M) ↠ L ∨ M ∨ N`, valid for `◯`-free `L, M, N` | PROVED | [propext, Classical.choice, Quot.sound] | `Results.gdjValid` |
+| E2 | Scott, `((¬¬M ↠ M) ↠ M ∨ ¬M) ↠ ¬M ∨ ¬¬M`, valid for `◯`-free `M` | PROVED | [propext, Classical.choice, Quot.sound] | `Results.scottValid` |
+| E2 | `¬¬p ↠ p` valid for atoms `p` | PROVED | within [propext, Classical.choice, Quot.sound] | `Results.nnAtomValid` |
+| E3 | *split*, `(¬p ↠ q ∨ r) ↠ (¬p ↠ q) ∨ (¬p ↠ r)`, fails at `[{q}, {p}, {r}]`; not valid | REFUTED (the scheme), by a kernel-checked word | [propext, Quot.sound] | `Results.splitFails`, `Results.splitNotValid` |
+| E4 | `¬¬(p ∨ q) ↠ p ∨ q` fails at `[{p}, {q}]`; so validity is not closed under substitution | PROVED | [propext, Classical.choice, Quot.sound] | `Results.nnOrFails`, `Results.notSubstClosed` |
+| E5 | incomparable with the `◯`-free fragment of St: `¬¬p ↠ p` valid here, not in St; the *split* instance in St, not valid here | PROVED | [propext, Classical.choice, Quot.sound] | `Results.incomparable` |
+| E6 | a refuting word of length at most `2 ^ 2 ^ |subs φ|` over the atoms of `φ`; `cvalidB φ = true ↔ CValid φ` (decidability; `cvalidB` and `bound` within [propext], `#certify_structural` passes) | PROVED | [propext, Classical.choice, Quot.sound] | `Decide.shortRefutation`, `Decide.decides` |
+
+E6 is decidability, not a usable procedure: the bound is a tower.  Its
+proof is a Myhill–Nerode argument (the set of profiles of a word's
+suffixes is a right congruence of finite index), F&M's "each `⟦M⟧` is a
+regular language" in that form; `Language.IsRegular` is not stated.  None
+of F&M's `◯`-free schemes failed: on words, Gabbay and de Jongh holds
+because a word has at most two maximal proper factors (drop the first
+letter, drop the last).
+
+Checked by the operator, 04:10 to 04:12 GMT: build by target of Results,
+Decide, Cells (exit 0, 0 sorry); `example` against each named statement;
+`#print axioms` as in the table; two narrowed pins (`gdjValid` within
+`[propext, Quot.sound]`, `cvalidB` within `[]`) fail; own inputs: weak
+excluded middle `¬p ∨ ¬¬p` fails at `[{p}, {}]`, Dummett's
+`(p ↠ q) ∨ (q ↠ p)` fails at `[{p}, {q}]` and holds at the one-letter
+word `[{p, q}]`, the E2 theorems at non-atomic arguments
+(`gdj (p ↠ q) ¬p (p ∧ q)`, `scott (p ∨ ¬q)`), and `¬¬(p ↠ q) ↠ (p ↠ q)`
+at `[{p}, {q}]`, which I predicted false and the kernel found true (a
+failure of `p ↠ q` is witnessed at one letter, where `¬(p ↠ q)` holds: my
+prediction was wrong, not the definition); the independent axiom walk
+over `LaxLogic.PLL.PST` and `LaxLogic.PLL.CircuitPLL` (3328 constants,
+cone 20853): 321 outside `[propext, Quot.sound]` by the walk and by
+`collectAxioms`, 0 differ, 0 false greens.
+
 ## Not goals
 
 | result | the reason |
@@ -482,3 +527,4 @@ false greens.
 | of stage 5, task 1 (C1 to C5) | 5 | 0 | 0 |
 | of stage 5, tasks 2 and 3 (D1 to D5) | 5 | 0 | 0 |
 | of stage 5, task 4 (X1, X2 and their companions; the class itself OPEN) | 4 | 0 | 1 |
+| of stage 5, task 5 (E1 to E6; E3 refutes *split* for Circuit-PLL) | 6 | 1 | 0 |
