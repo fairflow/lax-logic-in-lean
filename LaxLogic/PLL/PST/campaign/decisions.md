@@ -543,3 +543,13 @@ OPEN in the register.
 
 Cost to reverse: little (an order of work; the design change lives in new
 statements, committed before any proof).
+
+## 2026-12-19, 03:47 GMT — stage 5, tasks 4 and 5
+
+Task 4 (complexity ingredients) checked and committed (`statements.md`,
+"Stage 5, task 4"): X1, X2 PROVED; coNP-completeness of `∨`-free validity
+on paper, the class OPEN in the register.  Task 5 started: the `◯`-free
+fragment of Circuit-PLL (`brief-5-5.md`), the item of the 23:44 entry,
+begun beside task 3 since it shares no files with it.  Its definition is
+the word semantics of F&M's proof of their Proposition 7.3; the reduction
+from timing diagrams stays F&M's.  Cost to reverse: little.
