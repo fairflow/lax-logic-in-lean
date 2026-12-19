@@ -31,6 +31,8 @@ Brought up to date on 2026-12-18 after 17:34 GMT.
 | the paper | version 0.1 built and sent to the reviewer, 17:14 | 32 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/`, `scripts/pst-paper.sh` |
 | 5. The open items | done, 2026-12-19 05:29 GMT (the reviewer's "prove the remaining results"; plan in [decisions.md](decisions.md), entry of 2026-12-18 23:44 and after) | tasks 1 to 6, each rebuilt and checked by the operator: own inputs, narrowed pins watched failing, the independent axiom walk (0 under-reports); totals in [statements.md](statements.md), "Summary" | `LaxLogic/PLL/PST/CutFree/`, `CutFreeO/`, `Complexity/`, `Bounds/`, `LaxLogic/PLL/CircuitPLL/`, briefs 5-0 to 5-8 |
 | the paper, again | version 0.5 built from `e825ca38` and sent to the reviewer, 2026-12-19 05:29 GMT | 52 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/` |
+| 6. Closure and core | done, 2026-12-19 09:44 GMT (the reviewer's question on St and Medvedev's logic; [decisions.md](decisions.md), entry of 2026-12-19 09:26) | L1 to L7 PROVED, checked by the operator (own inputs, narrowed pins failing, the independent axiom walk: 0 under-reports); [statements.md](statements.md), "Stage 5, task 9" | `LaxLogic/PLL/PST/Closure/`, brief 5-9 |
+| the paper, 0.6 | built from `9f708722` and sent to the reviewer, 2026-12-19 09:44 GMT | 55 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/` |
 
 ## Files here
 
