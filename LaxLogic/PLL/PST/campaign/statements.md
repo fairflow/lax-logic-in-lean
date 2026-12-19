@@ -331,6 +331,36 @@ paper cites the fact: formula (4) of Fairtlough and Mendler 2003 (G9) was
 expected not to be valid.  It is valid, and derivable in St: `validFm4`,
 `fm4Derivable`.
 
+## Stage 5: a cut-free calculus for the ◯-free fragment
+
+The calculus `G` and the goals: `CutFree/Statements.lean` (committed
+before the proofs, `5d5d24cf`).  `G Γ C` is derivability with the
+comparison set `linSet Γ C` of the end sequent; the rules are G3ip, *Split*
+(a context formula with `∨` is replaced, in one premise each, by the
+members of its normal form `dnf`) and *Lin* (the schema *linear* as a
+rule on a flat conclusion, `α`, `β` in the comparison set).  The design
+and its history: `cutfree-notes.md`.
+
+| | statement | status | theorem | axioms |
+|---|---|---|---|---|
+| C1 | `G Γ C → IpcD IAx {x ∣ x ∈ Γ} C` | PROVED | `CutFree.c1` | `[propext, Quot.sound]` |
+| C2 | `Γ, C ◯-free → IpcD IAx {x ∣ x ∈ Γ} C → G Γ C` | PROVED | `CutFree.c2` | `[propext, Classical.choice, Quot.sound]` |
+| C3 | cut admissible on ◯-free sequents | PROVED | `CutFree.c3` | `[propext, Classical.choice, Quot.sound]` |
+| C4 | every formula of a derivation of `Γ ⇒ C` is in `cl Γ C` | PROVED | `CutFree.c4` | `[propext, Quot.sound]` |
+| C5 | a Boolean decision of `G`, by a choice-free proof | OPEN | none | |
+
+Beside the goals: `decides` (`CutFree/Decide.lean`), `Run.validB`
+applied to the sequent decides `G` on ◯-free sequents, with choice.
+
+Checked by the operator (2026-12-19, 00:50 GMT): the build by target
+(8608 jobs); each theorem typed by its statement; the pins, and two
+narrowed pins that fail; seven inputs of the operator's through
+`decides` and the kernel (`linear` on three atoms, `¬¬(p ∨ ¬p)`, *split*
+with antecedent `¬p` derivable; Peirce's law, `¬p ∨ ¬¬p`,
+`(p → q) ∨ (q → p)` and *split* with antecedent `p ∨ q` not derivable);
+the independent axiom walk over `LaxLogic.PLL.PST` (2106 constants,
+differ 0, false green 0).
+
 ## Not goals
 
 | result | the reason |
@@ -350,3 +380,4 @@ expected not to be valid.  It is valid, and derivable in St: `validFm4`,
 | of the other goals of the first act (G1: 2, G2: 2, G3: 4, G5: 3, G6: 7) | 17 | 1 | 0 |
 | of the goals added in stage 2 (G7: 4, G8: 1, G9: 3) | 8 | 0 | 0 |
 | of our own (S1, S2; S3: R1 to R6) | 8 | 0 | 0 |
+| of stage 5 (C1 to C5) | 4 | 0 | 1 |
