@@ -729,3 +729,44 @@ is the reviewer's.  Cost to reverse: little.
 and Koryakov 1972, cited by both preprints) and the computability of the
 map from tile sets to formulas; so "ML is undecidable" follows on paper
 from U2 and a cited theorem, and is not stated in Lean.
+
+## 2026-12-19, 13:10 GMT — stage 5, task 11: effective versions
+
+**The reviewer's word**, copied: "What can you do to reduce the dependency of
+theorems or definitions on choice, as per standing style guides? Pavel wil be
+interested in effective procedures as I am."
+
+**Where choice entered** (`#axiom_path`, before 13:10): St's decision procedure
+`Run.validB` is within [propext].  Everything about ML carries choice, for three
+reasons: (1) `canon` is not a program (`Finite.equivFin` to number the subsets,
+`Classical.dec` on `D` and on `IsUpperSet`); (2) U1's proof picks an enumeration
+(`Nonempty.some`); (3) the semantics splits cases on forcing
+(`medvedev_force_iff`, `cax_sound`: `Classical.propDecidable`).  And a finding:
+`atomName` reaches `Classical.choice` through core's `String.toList` (a proof
+about UTF-8 decoding in `Init.Data.String.Decode`), so every formula built with
+it does, whatever the mathematics.  `String.ofList` and `"u" ++ Nat.repr m` do
+not.
+
+**Decided**: statements E1 to E5 in `Effective/Statements.lean` (the file's
+header lists them, with the axioms each is to be proved within).  Every
+definition is a program within [propext] (the file bound; [] was tried first and
+failed: the bit operations of core `Nat` use `propext`).  The classical steps are
+isolated in E3 to E5: a world of `KripkeValid` is an arbitrary set, and from
+"not valid" to a certificate is `¬ ∀ → ∃`.  The checker's soundness, E2, is to
+be within [propext, Quot.sound], the standing set for certifiers.  Cost to
+reverse: a stage.
+
+**Screen** (`_out/op6/EffScreen.lean`, designed cells): p ∨ ¬p has the
+certificate (2 points, p at {0}, world {0,1}), checked by `decide` in the
+kernel; `mlCheckN` gives (valid, refuted) on 1 and 2 points; p → p valid on 1
+and 2; the canonical formulas of the 1-point poset and the 2-chain are refuted
+on 1 and 2 points respectively (and the 2-chain's survives on 1), as A–K's
+theory predicts; a certificate for the first checked by `decide`.  One fault
+found and repaired before the commit: `mlCheckN` enumerated valuations per
+occurrence of an atom (4^30 on the 1-point canonical formula, the interpreter
+hit its memory cap); it now takes each atom once.
+
+**Next**, not begun: the tile side as our own program (Φ(W), one formula per
+tile set, W tiles a torus iff Φ(W) ∉ ML), which would remove the dependence
+on Almeida and Knudstorp's unlicensed code except for their Propositions 8.5 and
+9.4; and `atomName` rebuilt without `String.toList`.
