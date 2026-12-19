@@ -204,7 +204,7 @@ _bounded_ relate bounded stabilisation to stabilisation.
   their Propositions 8.5 and 9.4, and those two hold for our objects by
   their Lean.  With the theorem of Gurevich and Koryakov, not mechanised,
   the core of St is undecidable, by Theorem 8.7, and has no axiomatisation
-  of any effective kind.  Pawłowski's repository {pcite}`MedvedevLean2026`
+  of any effective kind.  Pawlowski's repository {pcite}`MedvedevLean2026`
   also treats the side of computability, with Mathlib; we have not
   compared the two constructions.
 * _Circuit-PLL._  A complete axiomatisation of the logic of the models of

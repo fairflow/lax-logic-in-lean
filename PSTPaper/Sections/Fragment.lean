@@ -325,7 +325,7 @@ the first that it is $`\Pi^0_1`-complete, by reducing the periodic tiling
 problem to the complement of ML.  Both formalise the combinatorial part of
 the proof in Lean: Almeida and Knudstorp in core Lean, with the
 canonical-formula criterion for ML as a hypothesis, and a public repository
-{pcite}`MedvedevLean2026` for Pawłowski's paper, with Mathlib and with the
+{pcite}`MedvedevLean2026` for Pawlowski's paper, with Mathlib and with the
 periodic domino theorem among its hypotheses.  Neither preprint has been
 peer reviewed.  We have joined the first formalisation to the ML of this
 paper: the criterion on which it rests, proved for our ML; the two
