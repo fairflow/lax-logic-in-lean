@@ -592,3 +592,33 @@ The paper at 0.4 (`a4e3dac4`): two changes of the operator to the agent's
 text, Cook (1971) cited for the hardness argument, and the remark that
 *Delay* restricted to atoms suffices made OPEN (no Lean check).  The
 bounds results go into 0.5.  Cost to reverse: little.
+
+## 2026-12-19, 09:26 GMT — stage 5, task 9: closure and core under substitution (the reviewer's word)
+
+The reviewer's words (2026-12-19, copied): "There's something incoherent
+about the way you present the relationship. Between ST and Medvedev logic.
+You say, you give an axiomatization of ST, which is not closed under
+substitution, and then you say that Medvedev's logic is the one that you
+get by adding all substitution instances. But that would give an
+axiomatization of Medvedev's logic, which we know doesn't have an
+axiomatization. So the characterization of Medvedev's logic must be a
+semantic one, and indeed you give one, but you don't tie it in the way I
+would expect. [...] So you need to sharpen that one up and explain it
+better, I think. Whether there's a lean proof, I'm not sure. Have you
+formalized Medvedev's logic in lean? So a report on all of those, please,
+and an explanation of the apparent contradiction."
+
+Decided: the paper is at fault in exposition, not in mathematics.  ML is
+the *core* of St₀ (largest substitution-closed subset), never contrasted in
+the paper with the *closure* (St with a rule of substitution).  The closure
+is LC with ◯ read as ¬¬ (argued on paper: the instance `[p ↠ q | q ↠ p] r`
+of *linear* with `r := (p ↠ q) ∨ (q ↠ p)` gives Dummett's formula; *bounded*
+with `α := std C` gives `¬¬C ↠ ◯C`; every schema of St under `nn` is a
+theorem of LC).  So ML ⊊ St₀ ⊊ LC.  Statements C1–C7 in
+`LaxLogic/PLL/PST/Closure/Statements.lean`; an Opus agent proves them
+(brief-5-9).  The paper (0.6) gets a subsection "Closure and core" in §8,
+the recursion-theoretic tie (ML co-r.e., so r.e.-axiomatisable iff
+decidable), the Lean status of the two undecidability preprints, and
+"members of ML" for "theorems of ML".  Whether to download and read the
+preprints' Lean is put to the reviewer (a download; building it runs
+untrusted code, which stays the reviewer's).  Cost to reverse: little.
