@@ -406,6 +406,39 @@ Checked by the operator, 2026-12-19, 03:10 to 03:28 GMT:
   `CutFreeO.Decides`, so the two could not be imported together; the
   definition of `Route.lean` is renamed `DecidesW`.
 
+## Stage 5, task 4: ingredients for the complexity of validity
+
+Statements: `LaxLogic/PLL/PST/Complexity/Statements.lean` (committed aa7c81ae,
+before any proof).  `φᴺ` (`nnAtoms`) replaces each atom `p` by `¬¬p`;
+`Tautology φ`: true under every `Bool` valuation, `◯` read as the identity.
+
+| | statement | status | axioms | where |
+|---|---|---|---|---|
+| X1 | `OrFree φ → ¬ UnboundedValid φ → ∃ 𝒞 ℰ, IsFrame 𝒞 ℰ ∧ (∀ X ∈ 𝒞, X ⊆ atoms φ) ∧ 𝒞.card ≤ #atoms φ + 1 ∧ ¬ TrueIn 𝒞 ℰ φ` | PROVED | [propext, Classical.choice, Quot.sound] | `Complexity.Small.smallCountermodels` |
+| X1, the check | `OrFree φ → IsFrame 𝒞 ℰ → ¬ TrueIn 𝒞 ℰ φ → ¬ UnboundedValid φ` | PROVED | [propext, Classical.choice, Quot.sound] | `Complexity.Small.countermodelSound` |
+| X2 | `Flat φ → (StD ∅ φᴺ ↔ Tautology φ)` | PROVED | [propext, Classical.choice, Quot.sound] | `Complexity.Glivenko.negTranslation`; also for every `∨`-free `φ` with `◯` (`negTranslation_orFree`) |
+| X2, the size | `size φᴺ ≤ 5 · size φ` | PROVED | [propext, Quot.sound] | `Complexity.Glivenko.negTranslationSize`; exactly `size φ + 4 · (occurrences of atoms)` |
+| | validity of `∨`-free formulas of St is coNP-complete | OPEN in the register (Lean has no complexity classes); on paper from X1, X2, polynomial evaluation of `Tr`, and the coNP-completeness of classical validity of `∨`-free formulas | | |
+
+Choice enters through the frame completeness of the library
+(`cirD_of_frames`, by Zorn's lemma), `cirD_iff`, `stComplete`.  Designed cells
+(`Complexity/Cells.lean`): the bound `n + 1` is attained with three atoms
+(`deep3`, true in every frame of at most three states, false on a chain of
+four); `p ∨ ¬p` is a tautology whose image is not valid, so X2 needs `∨`-free.
+
+Checked by the operator, 2026-12-19, 03:40 to 03:46 GMT: build by target of
+Small, Glivenko, Cells (exit 0); each theorem against the committed
+statement; `#print axioms` as in the table; two narrowed pins
+(`negTranslationSize` within `[propext]`, `negTranslation` within
+`[propext, Quot.sound]`) fail, as they should; own inputs: the tautology
+`(p ↠ q) ↠ (¬p ↠ q) ↠ q` (image derivable by X2, and valid by the frame
+decision), the non-tautology `((p ↠ q) ↠ r) ↠ p ↠ r` (image not derivable by
+X2, not valid by the frame decision), `¬¬p ↠ p` (false on the two-state
+chain, true on every one-state frame: the bound attained with one atom);
+the independent axiom walk (2883 constants, cone 20008): 235 outside
+`[propext, Quot.sound]` by the walk and by `collectAxioms`, 0 differ, 0
+false greens.
+
 ## Not goals
 
 | result | the reason |
@@ -427,3 +460,4 @@ Checked by the operator, 2026-12-19, 03:10 to 03:28 GMT:
 | of our own (S1, S2; S3: R1 to R6) | 8 | 0 | 0 |
 | of stage 5, task 1 (C1 to C5) | 5 | 0 | 0 |
 | of stage 5, task 2 (D1 to D5) | 3 | 0 | 2 |
+| of stage 5, task 4 (X1, X2 and their companions; the class itself OPEN) | 4 | 0 | 1 |

@@ -1,6 +1,6 @@
 # Brief: PST, stage 5, task 4: ingredients for the complexity of validity
 
-Written 2026-12-19, 03:40 GMT (the clock).  The target, the place of the
+Written 2026-12-19, committed 03:31 GMT (the time first written here, 03:40, was not read from the clock; corrected at 03:46).  The target, the place of the
 files and the rules of the project are in
 `LaxLogic/PLL/PST/campaign/decisions.md` (the first entry and the last
 four).  The "Rules for every task" of `brief-2-1.md` hold word for word,

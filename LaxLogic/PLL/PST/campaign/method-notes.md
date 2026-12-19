@@ -205,3 +205,12 @@ an error; a delaborator for a `Der` goal before the first move.
     validity was found.  The brief asked the agent to check it, which is
     how it was caught.  For the text: a brief marks each citation it gives
     from memory as such, so the agent checks it rather than builds on it.
+
+14. **Times written without the clock** (2026-12-19, stage 5).  The
+    operator wrote "03:40 GMT (the clock)" in the headers of `brief-5-3.md`
+    and `brief-5-4.md` without running `date`; the commit is 03:31, and the
+    agent of task 4 noticed that its own start, 03:37, came before the
+    brief's stated time.  The correction itself first carried a second
+    unclocked time.  Both fixed from `date`.  For the text: the briefs'
+    template could carry the header line as a command's output (`date`
+    pasted by the writer), not as a time typed by hand.
