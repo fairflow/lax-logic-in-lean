@@ -414,3 +414,171 @@ ClaimW2) stays OPEN, and with it D2 and D3 in general.
 written is the file's `#axioms_within_file` bound.)  Built oleans: Results,
 Decide, FlatCut (needed as imports); the others checked with
 `lake env lean -M 8000` under `gtimeout 900`.
+
+# Stage 5, task 3: completeness of the cut-free calculus, second attempt
+
+Brief: `brief-5-3.md`.  Same namespace and folder; new files only.
+
+## 2026-12-19 03:32 GMT: start
+
+## 2026-12-19 03:41 GMT: the design as fixed (commit f2a74fb): `H` unchanged
+
+Statements: `CutFreeO/Statements2.lean`.  The calculus is task 2's `H`, with
+no rule added or changed (`H₂ := H`); the goals D1₂ to D5₂ are D1 to D5 for
+it; the leaf statements are `LeafCounter` (an underivable `∨`-free leaf
+`F ⇒ ◯D` has a frame countermodel at a waiting point) and `LeafO`
+(completeness at those leaves, which is `OLeaf` of `Complete.lean`).
+
+The operator's change (*Delay* on pairs of `∨`-free formulas that need not
+be flat) is not adopted.  Reason: the planned completeness argument for the
+leaves does not go through PLL (task 2's `ClaimW2`), where the *Delay*
+comparisons had to order the non-flat formulas; it builds the frame directly
+from the sequents `H` does not derive:
+
+* *saturated sequent* (`node`): `N ⊆ U` (the `∨`-free part of `clO`), a goal
+  `δ` flat or `◯B`, `N ⇒ δ` not derivable, and `N, φ ⇒ δ` derivable for
+  every `φ ∈ U` not in `N`.  Then: `∧L`-closed; `A ↠ B ∈ N` and `N ⊢ A` give
+  `B ∈ N`; every *Lin* and *Delay* pair of `K` decided in `N`; for a flat
+  goal every `std c` (`c ∈ K'`) in `N` (*running*); for a goal `◯B`,
+  `◯A ∈ N → A ∈ N` (*waiting*); and, by flat cut, a flat member of `U` is in
+  `N` iff `N` derives it.
+* the frame: `𝒞` the atom sets of the nodes above a root (the saturation of
+  `F` for the goal `◯D`), `ℰ` those of the waiting nodes.  *Lin* in the root
+  makes the flat theories of the nodes above it a chain, and makes the flat
+  theory a monotone function of the atoms (as `flat_total`, `flat_mono` of
+  `CircuitFrames.lean`, with saturation and flat cut in place of maximal
+  theories).
+* truth lemma, for `φ ∈ cl₀`, by induction on `φ`, at every node `N` above
+  the root, at its point (atoms, running or waiting):
+  (a) `φ ∈ N` gives `φ` true; (b) `N ⇒ φ` not derivable gives `φ` false;
+  (c) `Γ ⇒ φ` not derivable gives a node above `Γ` where `φ` is false.
+  Running nodes: through `nn φ` (in `H`, `φ` and `nn φ` derive each other
+  from the `std c` and *NoFail*) and the flat chain.  Waiting nodes, `A ↠ B`:
+  the running half from `nn (A ↠ B) ∈ N` (a flat goal, so *Bounded* is
+  available) and flat monotonicity; the waiting half from
+  `exists_waiting`: a waiting node `N` and a waiting level `Y ⊇ atoms N`
+  give a waiting node `M' ⊇ N` with atoms `Y`.  Its proof uses *Delay* on
+  `ρ`, `β` only: `ρ` an atom that starts the level `Y`, `β` an atom that
+  starts the next level (or `⊥` at the top).
+* conclusion: the root is a waiting point where `F` is true and `◯D` false,
+  against `valid_of_cirD`.
+
+So only flat *Delay*, and on atoms and `⊥` at that, is used.  The design
+change would cost D1, D4, D5 again (new rule, new closure) for nothing the
+argument needs.  If the argument fails in Lean, the design is revisited.
+
+## 2026-12-19 03:56 GMT: D2₂ and D3₂ PROVED (completeness and cut admissibility of `H`)
+
+The argument of the 03:41 section went through in Lean as planned, with no
+change to the calculus.  Each check below printed nothing except where
+quoted; each file ends with `#axioms_within_file`.
+
+| file | content | pin |
+| --- | --- | --- |
+| `CutFreeO/Saturate.lean` | `iden` (identity), `nn_conv`, `nn_of_mem`, `Saturated`, `exists_sat`, the properties of a saturated sequent | `[propext, Classical.choice, Quot.sound]` |
+| `CutFreeO/Canonical.lean` | `Hyp`, nodes, the frame `cC`/`cE`, `isFrame`, `flat_chain`, `flat_mono`, `cap`, `exists_running`, `exists_waiting`, `truth_run`, `run_a`, `run_b`, `truth_wait`, `leaf_counter_abs` | `[propext, Classical.choice, Quot.sound]` |
+| `CutFreeO/Results2.lean` | `leafCounter`, `leaf_of_cirD`, `leafO`, `oleaf`, `d1₂`–`d5₂` | per theorem, below |
+
+Results (`#print axioms`, from a scratch file importing `Results2`):
+
+    d1₂ : D1₂   [propext, Classical.choice, Quot.sound]   (= task 2's d1)
+    d2₂ : D2₂   [propext, Classical.choice, Quot.sound]   := d2_of_oleaf oleaf
+    d3₂ : D3₂   [propext, Classical.choice, Quot.sound]   := d3_of_oleaf oleaf
+    d4₂ : D4₂   [propext, Quot.sound]                     (= task 2's d4)
+    d5₂ : D5₂   [propext, Quot.sound]                     (= task 2's Decide.d5)
+    leafCounter : LeafCounter   [propext, Classical.choice, Quot.sound]
+    leafO : LeafO               [propext, Classical.choice, Quot.sound]
+
+`Results2.lean` pins each of `d1₂`–`d4₂` within
+`[propext, Classical.choice, Quot.sound]` and `d5₂` within
+`[propext, Quot.sound]` with `#axioms_within`; the pins of `d2₂` and `d3₂`
+were watched to fail (on `sorryAx`) while `leaf_of_cirD` still had an error.
+
+So `H` (task 2's calculus, unchanged) is sound and complete for St, has cut
+admissible, is analytic (subformula property for `clO`) and is decidable.
+
+### What the proof uses of the rules
+
+* *Lin* on pairs of `compSet` (in the root only: the flat theories of the
+  nodes form a chain);
+* *Delay* on pairs `(ρ, β)` with `ρ` an atom of `compSet` and `β` an atom of
+  `compSet` or `⊥` (in the root only, in `exists_waiting`);
+* *Bounded* at flat goals, for every `c ∈ boundSet` (`exists_running`), and
+  for the bodies of the `◯`-subformulas of an `∨`-free member of `cl₀`
+  (`nn_of_mem`);
+* *NoFail* in `nn_conv` (`◯A ⇒ ¬¬ nn A`).
+
+So *Delay* is needed only for atoms and `⊥`; a restriction of `H` to those
+pairs would be complete by the same proof (not checked in Lean).
+
+### Design points of the formal proof
+
+* Nodes are lists `N` with `Saturated K K' U N δ`; the points are their atom
+  sets, `pts K N` (atoms of `K` in `N`), chosen with classical `Finset.filter`.
+  A point may come from several nodes; every statement is about "some node
+  with these atoms", and `flat_mono` makes the flat theory depend on the atoms
+  only.
+* `cap N`: the member of `K` whose absence keeps a node at or below the
+  level of `N`: the atom of least-card level strictly above (or `⊥`).
+* `exists_waiting` is the one place where *Delay* is used: with `ρ` an atom
+  in the level `Y` but not in the largest level below `Y`, and `β = cap Y`,
+  the root decides `◯ρ ↠ ◯β` or `(◯ρ ↠ ◯β) ↠ ◯ρ`.  The first is false at the
+  waiting node of level `Y` (it would put `β` in it); the second puts `ρ`
+  into `N` (so `N` is already at level `Y`) unless `N ⇒ ◯ρ ↠ ◯β` is not
+  derivable, and then saturating `◯ρ, N ⇒ ◯β` gives the node.
+* The truth lemma at running nodes goes through `nn` (`tr_nn` of
+  `CircuitFrames.lean` for the running part of the frame, which does not see
+  `ℰ`), so it needs only the flat truth lemma `truth_run` for `compSet`.
+
+## 2026-12-19 04:06 GMT: the refutation stage, and where things stand
+
+### Refutation stage (untrusted search, `_out/cutfreeo3/Search3.lean`)
+
+Designed cells: O6 and O8 (`Delay` on `c := p ↠ ◯q` against `r`, goal `◯s`,
+both orders), cell 2 of the brief (`A = ◯p`, `B = q ↠ ◯r`:
+`◯(A ↠ B) ↠ ◯s, ◯A ↠ ◯B, ◯nn(A ↠ B) ⇒ ◯s`), the `claimW_refuted` witness
+`std p ↠ q ⇒ ◯q`, `fm4`, and three controls.  Validity by `Run.validB`;
+the search derives in `H` with the sets of the end sequent (hints checked
+to lie in `compSet`/`boundSet`), eager saturation by `∧L`, `◯L`, *Bounded*,
+and branching on *Lin* and *Delay* pairs.
+
+* First run: no result; the interpreter hit deep recursion in the memo
+  table.  Cause: `Hashable Nat` keeps 64 bits, and the contexts are bit sets
+  over `|U| = 132` formulas, so contexts that differ above bit 64 collided
+  into one chain.  Fixed with a hash over all 64-bit words.
+* Second run: O6 and O8 valid (`valid=true`), hints inside the sets; the
+  budget of 5,000,000 nodes was spent at depth 3 (O6, 323 s) and depth 2
+  (O8, 358 s).  The eager branching on 72 *Lin* pairs is exponential, so the
+  search could not discriminate; the other cells were not reached.  Stopped
+  at 04:06.
+
+The cells are answered by the theorem instead: `d2₂` (kernel-checked) says
+every sequent valid in St is derivable in `H`, so O6, O8 and the other
+valid cells are derivable with flat *Delay*.  No variant of the calculus was
+refuted, and none was needed: the generalised *Delay* was not adopted.
+
+Order: the proofs were written while the search ran, since the planned
+argument did not depend on its outcome; the search never produced a verdict.
+
+### Status
+
+| goal | statement | verdict | theorem | axioms |
+| --- | --- | --- | --- | --- |
+| D1₂ | `H₂ Γ C → StD {x \| x ∈ Γ} C` | PROVED | `d1₂` | `[propext, Classical.choice, Quot.sound]` |
+| D2₂ | `StD {x \| x ∈ Γ} C → H₂ Γ C` | PROVED | `d2₂` | `[propext, Classical.choice, Quot.sound]` |
+| D3₂ | `H₂ Γ A → H₂ (A :: Γ) C → H₂ Γ C` | PROVED | `d3₂` | `[propext, Classical.choice, Quot.sound]` |
+| D4₂ | every derivation within `clO Γ C` | PROVED | `d4₂` | `[propext, Quot.sound]` |
+| D5₂ | `H₂` decidable by a Boolean function | PROVED | `d5₂` | `[propext, Quot.sound]` |
+| LeafCounter | frame countermodel of an underivable leaf | PROVED | `leafCounter` | `[propext, Classical.choice, Quot.sound]` |
+| LeafO | leaves complete | PROVED | `leafO` | `[propext, Classical.choice, Quot.sound]` |
+
+Task 2's `ClaimW2` (`Reduce.lean`) stays OPEN; it is no longer needed.
+
+### Files
+
+Committed: `CutFreeO/Statements2.lean` (f2a74fb).  Uncommitted, for the
+operator: `CutFreeO/Saturate.lean`, `CutFreeO/Canonical.lean`,
+`CutFreeO/Results2.lean`, and this notes file.  None is in the lakefile;
+their `.olean`s were built by target.  Last checks
+(`gtimeout 900 lake env lean -M 8000 <file>`) of the three files printed
+nothing.

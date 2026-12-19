@@ -553,3 +553,16 @@ fragment of Circuit-PLL (`brief-5-5.md`), the item of the 23:44 entry,
 begun beside task 3 since it shares no files with it.  Its definition is
 the word semantics of F&M's proof of their Proposition 7.3; the reduction
 from timing diagrams stays F&M's.  Cost to reverse: little.
+
+## 2026-12-19, 04:09 GMT — stage 5, task 3: completeness and cut PROVED
+
+The agent of `brief-5-3.md` proved D2 and D3 for the calculus `H` of task 2
+unchanged, by a canonical frame built from `H` itself (saturated
+underivable sequents; running nodes with flat goals, waiting nodes with
+goals `◯B`), not through PLL.  The operator's proposed generalisation of
+*Delay* was not adopted: the proof does not need it (the agent's choice,
+which the brief allowed; recorded in `Statements2.lean` and the notes).
+Checked by the operator (register: `statements.md`).  So the calculus `H`
+for St is sound, complete, cut-free with cut admissible, analytic, and
+decidable by a choice-free proof.  `ClaimW2` stays OPEN; nothing rests on
+it.

@@ -375,8 +375,8 @@ in the module docstring.
 | | statement | status | axioms | where |
 |---|---|---|---|---|
 | D1 | `H Γ C → StD Γ C` | PROVED | [propext, Classical.choice, Quot.sound] | `CutFreeO.d1` (Sound.lean); choice through `CirD.split_bigOr` |
-| D2 | `StD Γ C → H Γ C` | OPEN | | PROVED for goals with no strictly positive `◯` (`d2_noPosO`); PROVED from `ClaimW2` (`d2_of_claimW2`, Reduce.lean) |
-| D3 | `H Γ A → H (A :: Γ) C → H Γ C` | OPEN | | PROVED for `C` with no strictly positive `◯` (`d3_noPosO`); PROVED from `ClaimW2` (`d3_of_claimW2`) |
+| D2 | `StD Γ C → H Γ C` | PROVED (task 3) | [propext, Classical.choice, Quot.sound] | `CutFreeO.d2₂` (Results2.lean, statement `D2₂` of Statements2.lean, the same as `D2` with `H₂ := H`): an `H`-based canonical frame of saturated underivable sequents (Saturate.lean, Canonical.lean) |
+| D3 | `H Γ A → H (A :: Γ) C → H Γ C` | PROVED (task 3) | [propext, Classical.choice, Quot.sound] | `CutFreeO.d3₂`, through `d3_of_oleaf` and the leaf completeness `oleaf` |
 | D4 | every formula of a derivation of `Γ ⇒ C` is in `clO Γ C` | PROVED | [propext, Quot.sound] | `CutFreeO.d4` (Results.lean) |
 | D5 | a Boolean decision of `H` | PROVED | [propext, Quot.sound] | `CutFreeO.Decide.d5`; fuel the number of normalised sequents over `clO`: a decidability theorem, not a usable procedure |
 
@@ -386,7 +386,9 @@ Further results of the task:
 |---|---|---|---|
 | flat cut: `α` flat, `Der K K' Γ α`, `Der K K' (α :: Γ) C` give `Der K K' Γ C` (same `K`, `K'`) | PROVED | [propext, Quot.sound] | `CutFreeO.FlatCut.flat_cut` |
 | `ClaimW`: a decided leaf `F ⇒ ◯D` valid in St is derivable in PLL from `¬◯⊥`, the decisions `Θ` and `F` | REFUTED | [propext, Classical.choice, Quot.sound] | `CutFreeO.claimW_refuted` (Route.lean); witness `std p ↠ q ⇒ ◯q`, a two-world constraint model with `◯` the identity |
-| `ClaimW2`: the same with the flat St-consequences `Φ` of `F` in `K` added | OPEN | | `CutFreeO.ClaimW2` (Reduce.lean) |
+| `ClaimW2`: the same with the flat St-consequences `Φ` of `F` in `K` added | OPEN | | `CutFreeO.ClaimW2` (Reduce.lean); nothing rests on it since task 3 |
+| `LeafCounter`: an underivable leaf `F ⇒ ◯D` has a frame and a waiting point where `F` holds and `◯D` does not | PROVED (task 3) | [propext, Classical.choice, Quot.sound] | `CutFreeO.leafCounter` |
+| `LeafO`: completeness at the leaves `F ⇒ ◯D` | PROVED (task 3) | [propext, Classical.choice, Quot.sound] | `CutFreeO.leafO`; with it task 2's obligation `OLeaf` (`CutFreeO.oleaf`) |
 
 Checked by the operator, 2026-12-19, 03:10 to 03:28 GMT:
 - build by target of Reduce, Route, Decide, DecideG: exit 0;
@@ -405,6 +407,25 @@ Checked by the operator, 2026-12-19, 03:10 to 03:28 GMT:
 - One repair: `Route.lean` and `Reduce.lean` both defined
   `CutFreeO.Decides`, so the two could not be imported together; the
   definition of `Route.lean` is renamed `DecidesW`.
+
+Task 3 (`brief-5-3.md`; agent 03:37 to 04:06 GMT): the calculus was kept
+unchanged.  The operator's proposed generalisation of *Delay* to non-flat
+bodies was not needed: the proof uses *Lin* on pairs of `compSet` and
+*Delay* only on pairs of atoms of `compSet` (or an atom and `⊥`), both at
+the root of the canonical construction, and *Bounded*, *NoFail* through
+`nn` (the agent's account, `cutfreeo-notes.md`, 03:56 and 04:06; a calculus
+with *Delay* restricted to atoms and `⊥` would then be complete by the same
+proof, not checked in Lean).  Checked by the operator, 04:07 to 04:09 GMT:
+build by target of Results2 (exit 0); `example : D2 := d2₂`,
+`example : D3 := d3₂` (the statements committed in task 2) and the same for
+D1, D4, D5, `OLeaf`; `#print axioms` as in the table; two narrowed pins
+(`d2₂` within `[propext, Quot.sound]`, `d5₂` within `[propext]`) fail;
+own inputs through `Run.validB`, `stComplete` and `d2₂`: the witness of
+`claimW_refuted` (`(std p ↠ q) ↠ ◯q`), an instance of *wait* with a
+`◯`-goal, and the generalised *Delay* on `p ↠ ◯q`, `r` with goal `◯r`, all
+in `H`; the independent axiom walk (3030 constants, cone 20165): 276
+outside `[propext, Quot.sound]` by the walk and by `collectAxioms`, 0
+differ, 0 false greens.
 
 ## Stage 5, task 4: ingredients for the complexity of validity
 
@@ -459,5 +480,5 @@ false greens.
 | of the goals added in stage 2 (G7: 4, G8: 1, G9: 3) | 8 | 0 | 0 |
 | of our own (S1, S2; S3: R1 to R6) | 8 | 0 | 0 |
 | of stage 5, task 1 (C1 to C5) | 5 | 0 | 0 |
-| of stage 5, task 2 (D1 to D5) | 3 | 0 | 2 |
+| of stage 5, tasks 2 and 3 (D1 to D5) | 5 | 0 | 0 |
 | of stage 5, task 4 (X1, X2 and their companions; the class itself OPEN) | 4 | 0 | 1 |
