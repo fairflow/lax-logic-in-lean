@@ -1,6 +1,6 @@
 # Brief: PST, stage 5, task 8: the paper, version 0.5 (bounds)
 
-Header time from `date`: 2026-12-19 04:59 GMT.  As `brief-5-7.md` in every
+Header time from `date`: 2026-12-19 04:57 GMT (first written as 04:59, not read from the clock; corrected).  As `brief-5-7.md` in every
 rule (files you may edit: `PSTPaper/` only; commit nothing; build with
 `gtimeout 3600 scripts/pst-paper.sh`, the same checks, two pages looked
 at), with this content.  No other agent is running.

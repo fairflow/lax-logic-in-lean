@@ -577,7 +577,7 @@ obtained), the mechanisation of the reduction from timing diagrams to
 words, and all of Circuit-PLL with `◯` (F&M state its axiomatisation as
 open).  Next: the bounds calculus (Mendler's conjecture), then the paper.
 
-## 2026-12-19, 04:58 GMT — stage 5, task 6: bounds; the paper at 0.4
+## 2026-12-19, 04:57 GMT — stage 5, task 6: bounds; the paper at 0.4 (first written as 04:58, not read from the clock; corrected)
 
 Task 6 checked (`statements.md`, "Stage 5, task 6"): Mendler's conjecture
 PROVED for the Horn fragment by the calculus `BND` (PLL with *join* and

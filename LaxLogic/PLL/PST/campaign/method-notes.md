@@ -213,4 +213,10 @@ an error; a delaborator for a `Der` goal before the first move.
     brief's stated time.  The correction itself first carried a second
     unclocked time.  Both fixed from `date`.  For the text: the briefs'
     template could carry the header line as a command's output (`date`
-    pasted by the writer), not as a time typed by hand.
+    pasted by the writer), not as a time typed by hand.  The same slip
+    came back three times the same night (04:12 in `statements.md`, 04:58
+    in `decisions.md`, 04:59 in `brief-5-8.md`, all minutes after a `date`
+    that said otherwise, each caught and fixed).  A rule in the text did
+    not stop it; the remedy is mechanical: write the time into the file
+    with the command that writes the file (`$(date ...)` in the heredoc),
+    never by hand.
