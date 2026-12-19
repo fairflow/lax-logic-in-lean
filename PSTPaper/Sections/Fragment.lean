@@ -419,8 +419,10 @@ more for each further tile: the six pairs of distinct roles, four serial
 cuts, and for each tile and each pair of roles one horizontal and one
 vertical cut of compatibility.  Then
 $$`\rho_W = \mathrm{canon}(P_W, 0, D_W), \qquad \Phi(W) = \bigwedge_{\emptyset \neq s \subseteq W} \rho_{W|_s},`
-where $`W|_s` is the list of the tiles of $`W` at the positions in the mask
-$`s`.  These are definitions that use no axiom beyond propositional
+where $`s` ranges over $`\mathrm{masks}(|W|)`, the nonempty bit masks below
+$`2^{|W|}`, and $`W|_s` is the list of the tiles of $`W` at the positions
+in $`s`.  We write $`W \in \mathrm{PER}_{\mathrm{all}}` if $`W` tiles a
+torus using every one of its tiles.  These are definitions that use no axiom beyond propositional
 extensionality: a program from tile sets to formulas.  It is not one that
 can be run.  For one tile, $`P_W` has 23 points and 86,630 upsets, and the
 canonical formula has about $`1.5 \cdot 10^{10}` conjuncts.
