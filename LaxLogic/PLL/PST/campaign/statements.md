@@ -505,6 +505,63 @@ over `LaxLogic.PLL.PST` and `LaxLogic.PLL.CircuitPLL` (3328 constants,
 cone 20853): 321 outside `[propext, Quot.sound]` by the walk and by
 `collectAxioms`, 0 differ, 0 false greens.
 
+## Stage 5, task 6: bounds (Mendler's conjecture)
+
+Statements: `LaxLogic/PLL/PST/Bounds/Statements.lean` (committed alone,
+`8f5a95d3`); proofs: `Basic.lean`, `Cells.lean`, `Realisers.lean`,
+`Conjecture.lean`, `Horn.lean`; notes: `campaign/bounds-notes.md`.  The
+bounds are Mendler's (IGPL 2000, §2), `LSol`/`LSolves`; `UValid φ c` is
+"`c` is a bound of `φ` for every reading and every execution"; `c ⊑ d`
+(`Le`) is his order.  `BND` is natural deduction for PLL with two rules
+for `◯`: *join* (from `◯A`, `◯B` to `◯(A ∧ B)`, extracting the maximum of
+the delays) and *race* (from two derivations of `◯A`, extracting the
+earlier).
+
+| | statement | verdict | axioms | theorem |
+|---|---|---|---|---|
+| B0 | `⊑` is a preorder; `c ⊑ d → V ⊨ c : φ → V ⊨ d : φ` (Mendler, Prop. 2.1) | PROVED | [] ; [propext, Quot.sound] | `lePreorder`, `boundMono` |
+| B1 | extraction from `LaxND` is intensionally sound | PROVED | [propext, Quot.sound] | `extractSound` (`extract` within [propext]) |
+| B2 | `◯p ∧ ◯q ↠ ◯(p ∧ q)`: `max` is a uniformly valid bound | PROVED | [propext, Quot.sound] | `cellMaxValid` |
+| B2 | it is the least, for atoms on distinct signals (`p ≠ q`; and for one reading with distinct signals) | PROVED | [propext, Classical.choice, Quot.sound] | `cellMaxLeast`, `cellMaxLeastFor` |
+| B2 | the same for one injective reading (the brief's wording) | REFUTED | [propext, Classical.choice, Quot.sound] | `not_cellMaxLeastInjective`: `p`, `q` on one signal with values 1 and 0 |
+| B2 | the standard `LaxND` derivation extracts `s + t` | PROVED | [propext] | `cellExtractSum` |
+| B2 | no `LaxND` derivation extracts a bound `⊑ max` (`LaxND` is intensionally incomplete) | PROVED | [propext, Classical.choice, Quot.sound] | `cellLaxNDAboveMax`, through `extract_r3` (extraction is additive in the delays) |
+| B2 | Mendler's example `◯◯a`: an execution with valid bounds `(0, 10)` and `(10, 0)` and no valid bound below both | PROVED | [propext, Classical.choice, Quot.sound] | `mendlerNoMeet` |
+| B3 | realisers without choice for *noFail*, *orDist*, *linear*, *wait*, *bounded*, and *split* with a non-informative antecedent, sound | PROVED | [propext, Classical.choice, Quot.sound] (`rz` within [propext]) | `realiserSound` |
+| B3 | extraction for `CirND` with those schemas is intensionally sound | PROVED | [propext, Classical.choice, Quot.sound] (`extractC` within [propext]) | `extractCSound` |
+| B3 | *split* `(◯a ↠ p ∨ q) ↠ (◯a ↠ p) ∨ (◯a ↠ q)` has a valid bound whose choice of disjunct is continuous in its argument | REFUTED | [propext, Classical.choice, Quot.sound] | `not_splitContinuousRealiser` |
+| B3 | a realiser for *delay* | OPEN | | not attempted beyond a paper argument (`bounds-notes.md`) |
+| B4 | extraction from `BND` is intensionally sound | PROVED | [propext, Quot.sound] (`bext` within [propext]) | `bNDSound` |
+| B4 | `BND` is intensionally complete for `◯P₁ ↠ … ↠ ◯Pₙ ↠ ◯Q` (`Pᵢ`, `Q` conjunctions of atoms, the `Pᵢ` distinct): every valid bound has a derivation extracting a bound `⊑` it | PROVED | [propext, Classical.choice, Quot.sound] | `hornComplete` |
+| B4 | `◯a ↠ ◯(((b ↠ a) ↠ b) ↠ b)` is elementary, and `s ↦ s ∸ 1` is its least valid bound | PROVED | [propext, Classical.choice, Quot.sound] | `predCellValid`, `predCellLeast` |
+| B4 | `BND` is intensionally complete for Mendler's elementary formulas | REFUTED | [propext, Classical.choice, Quot.sound] | `not_elementaryComplete`: `BND` extraction is homogeneous in the delays (`bext_rh2`) and `s ↦ s ∸ 1` is not |
+
+What this settles of Mendler's conjecture: it is PROVED for the Horn
+fragment, by `BND`; and no calculus whose extraction is homogeneous in the
+delays, as `BND`'s is, is complete for his elementary formulas, which is
+REFUTED for `BND` in Lean (for other calculi it is the same argument, not
+stated in Lean).  The obstacle is discrete time: one step before `a`
+stabilises, Peirce's formula already holds.  A calculus complete for the
+elementary formulas would need a rule whose extraction subtracts a step;
+whether one exists is OPEN.  *Split* with an informative antecedent has no
+realiser that is continuous in the sense of `SplitContinuousRealiser`; that
+a realiser defined without choice must be continuous is a remark about
+computable functions, not a Lean statement.  So a calculus for all of St
+with extraction is OPEN, and so is a realiser for *delay*.
+
+Checked by the operator, 04:55 to 04:57 GMT: build by target of Realisers,
+Conjecture, Horn, Cells (exit 0, 0 sorry); `example` against each named
+statement; `#print axioms` as in the table; two narrowed pins
+(`hornComplete` within `[propext, Quot.sound]`, `bext` within `[]`) fail;
+own inputs: *join* on delays 3 and 7 extracts 7, *race* between `◯p` and
+`◯p` obtained from `◯(p ∧ q)` extracts 3 on (3, 7) and 2 on (9, 2), and
+`predBound` gives 0, 0, 9 at 0, 1, 10 (a first *race* test of mine was
+ill-posed: two copies of one hypothesis are looked up by formula, so both
+resolve to the first, the reason for the `Nodup` hypothesis of
+`HornComplete`); the independent axiom walk (cone with the bounds modules):
+345 outside `[propext, Quot.sound]` by the walk and by `collectAxioms`, 0
+differ, 0 false greens.
+
 ## Not goals
 
 | result | the reason |
@@ -528,3 +585,4 @@ cone 20853): 321 outside `[propext, Quot.sound]` by the walk and by
 | of stage 5, tasks 2 and 3 (D1 to D5) | 5 | 0 | 0 |
 | of stage 5, task 4 (X1, X2 and their companions; the class itself OPEN) | 4 | 0 | 1 |
 | of stage 5, task 5 (E1 to E6; E3 refutes *split* for Circuit-PLL) | 6 | 1 | 0 |
+| of stage 5, task 6 (B0 to B4: 15 statements, the realiser for *delay* OPEN) | 12 | 3 | 1 |

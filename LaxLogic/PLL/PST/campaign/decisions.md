@@ -576,3 +576,19 @@ of the `◯`-free fragment (F&M's "L* + ¬¬A ⊃ A for atoms", L* not
 obtained), the mechanisation of the reduction from timing diagrams to
 words, and all of Circuit-PLL with `◯` (F&M state its axiomatisation as
 open).  Next: the bounds calculus (Mendler's conjecture), then the paper.
+
+## 2026-12-19, 04:58 GMT — stage 5, task 6: bounds; the paper at 0.4
+
+Task 6 checked (`statements.md`, "Stage 5, task 6"): Mendler's conjecture
+PROVED for the Horn fragment by the calculus `BND` (PLL with *join* and
+*race*), and REFUTED for `BND` on his elementary formulas (discrete time:
+the least bound of `◯a ↠ ◯(((b ↠ a) ↠ b) ↠ b)` is `s ↦ s ∸ 1`).  Open: a
+calculus complete for the elementary formulas, a realiser for *delay*, a
+calculus with extraction for all of St.  The brief's phrase "for an
+injective reading" in B2 was too weak (REFUTED as worded); the agent
+proved the version with distinct signals, which is what was meant.
+
+The paper at 0.4 (`a4e3dac4`): two changes of the operator to the agent's
+text, Cook (1971) cited for the hardness argument, and the remark that
+*Delay* restricted to atoms suffices made OPEN (no Lean check).  The
+bounds results go into 0.5.  Cost to reverse: little.
