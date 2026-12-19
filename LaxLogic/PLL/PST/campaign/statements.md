@@ -740,18 +740,53 @@ tiling using every tile of a tile set `W` gives `E(P_W, D_W)`).  They are
 parameters of T6, and are derived from their Lean only in the local join
 (their code has no licence).
 
-| | statement | verdict | axioms (bound) | theorem |
+| | statement | verdict | axioms | theorem |
 |---|---|---|---|---|
-| T1 | `P_W` is a partial order with least element `0` | OPEN | [propext, Quot.sound] | `pwRooted` |
-| T2 | `D_W` relates upsets of `P_W` only (their Lemma 7.1) | OPEN | [propext, Quot.sound] | `dwUpsets` |
-| T3 | `¬ KripkeValid ρ_W ↔ E(P_W, D_W)` | OPEN | [propext, Classical.choice, Quot.sound] | `rhoCriterion` |
-| T4 | `¬ KripkeValid Φ(W) ↔ ∃ ∅ ≠ W' ⊆ W, ¬ KripkeValid ρ_{W'}` | OPEN | [propext, Classical.choice, Quot.sound] | `phiCriterion` |
-| T5 | `W` tiles a torus iff some nonempty `W' ⊆ W` tiles one using every tile of `W'` (their Lemma 6.1) | OPEN | [propext, Quot.sound] | `surjRange` |
-| T6 | `Prop85 → Prop94 → (W.Nodup → (W ∈ PER ↔ ¬ KripkeValid Φ(W)))` (their Theorem 10.1, as a program) | OPEN | [propext, Classical.choice, Quot.sound] | `reduction` |
-| T7 | `W ∈ PER ↔ ∃ m l g, checkGrid W m l g = true` (`PER` is `Σ⁰₁` with a decidable matrix) | OPEN | [propext, Quot.sound] | `perSigma1` |
+| T1 | `P_W` is a partial order with least element `0` | PROVED | [propext, Quot.sound] | `pwRooted` (`Effective/TilingFormula.lean`) |
+| T2 | `D_W` relates upsets of `P_W` only (their Lemma 7.1) | PROVED | [propext, Quot.sound] | `dwUpsets` (`TilingFormula`) |
+| T3 | `¬ KripkeValid ρ_W ↔ E(P_W, D_W)` | PROVED | [propext, Classical.choice, Quot.sound] | `rhoCriterion` (`TilingFormula`) |
+| T4 | `¬ KripkeValid Φ(W) ↔ ∃ ∅ ≠ W' ⊆ W, ¬ KripkeValid ρ_{W'}` | PROVED | [propext, Classical.choice, Quot.sound] | `phiCriterion` (`TilingFormula`) |
+| T5 | `W` tiles a torus iff some nonempty `W' ⊆ W` tiles one using every tile of `W'` (their Lemma 6.1) | PROVED | [propext, Quot.sound] | `surjRange` (`Effective/TilingGrid.lean`) |
+| T6 | `Prop85 → Prop94 → (W.Nodup → (W ∈ PER ↔ ¬ KripkeValid Φ(W)))` (their Theorem 10.1, as a program) | PROVED | [propext, Classical.choice, Quot.sound] | `reduction` (`Effective/TilingResults.lean`) |
+| T7 | `W ∈ PER ↔ ∃ m l g, checkGrid W m l g = true` (`PER` is `Σ⁰₁` with a decidable matrix) | PROVED | [propext, Quot.sound] | `perSigma1` (`TilingGrid`) |
 
 Screened on three designed cells (`decisions.md`, entry of 15:31).  `Φ(W)`
 cannot be evaluated: for one tile, `ρ_W` has about `1.5 · 10¹⁰` conjuncts.
+
+Proved by two Opus agents from brief 5-12 (A: T1 to T4; B: T5, T7, and the
+lemmas `subTiles_sub`, `subTiles_nodup`, `tiles_mono`); T6 is the operator's,
+the join of T3, T4 and T5.  Both agents had proved `testBit_maskOf` and
+`maskOf_lt` (the same statements); the operator kept B's and made
+`TilingFormula` import `TilingGrid`.  So the tile side of Almeida and
+Knudstorp's reduction is ours, as a program, except their Propositions 8.5 and
+9.4, which T6 takes as hypotheses.  T1, T2, T5 and T7 are free of choice; T3,
+T4 and T6 carry it from M1 (and T4 from `¬ ∀ → ∃` over the sub-lists).
+
+Checked by the operator, by 15:43 GMT: build by target of the three modules,
+then `lake build PSTUndec` (exit 0); no `sorry`, `native_decide`, `axiom`,
+`implemented_by`, `extern` or `unsafe` (a byte-level scan; `Classical` only in
+T4's proof, `Fin` only inside `KripkeValid`); `example` against each named
+statement; `#print axioms` as in the table; six narrowed pins fail (T1 against
+[propext], T2 against [Quot.sound], T5 against [propext], T7 against
+[Quot.sound], T3 and T6 against [propext, Quot.sound]).  Own inputs: T7 turns
+the 2 × 1 rectangle of the two-tile cell (checked by `decide`) into a tiling,
+and T5 then gives a sub-list tiled surjectively; the tile with west 0 and east
+1 has no tiling (proved from the definition), so by T7 no rectangle checks; T2
+on the pair-filling cut `({H₀}, {H₁})` of the one-tile cell (its membership in
+`D_W` by `decide`); T4 gives `Φ([])` in ML; T6, in both directions on the
+designed cells, given `Prop85` and `Prop94` as hypotheses: the 1 × 1 tiling
+puts `Φ` of the tile coloured 0 outside ML, and `Φ` of the tile with west 0 and
+east 1 is in ML.  The independent axiom walk over `LaxLogic.PLL.PST.Effective`
+(497 constants, 39 outside [propext, Quot.sound] by the walk and by
+`collectAxioms`, 0 differ, 0 false greens) and over
+`LaxLogic.PLL.Semantics.Circuits` (132 constants, 19 and 19, 0 differ, 0 false
+greens).
+
+Choice found in core and Mathlib on the way, and avoided (the agents'
+`#axiom_path` reports): core `List.pairwise_lt_range`; Mathlib
+`List.Nodup.filterMap`; `omega` on a goal that is a conjunction (it draws in
+`Classical.propDecidable`: split first); `beq_self_eq_true` at `Nat` (through
+`Nat.instTransOrd`, `not_not`).
 
 ## Not goals
 
@@ -780,4 +815,4 @@ cannot be evaluated: for one tile, `ρ_W` has about `1.5 · 10¹⁰` conjuncts.
 | of stage 5, task 9 (L1 to L7: closure and core under substitution) | 7 | 0 | 0 |
 | of stage 5, task 10 (U1: the canonical-formula criterion; U2: the tiling reduction for our ML, locally) | 2 | 0 | 0 |
 | of stage 5, task 11 (M1 to M5: effective versions; M2 within [propext, Quot.sound]) | 5 | 0 | 0 |
-| of stage 5, task 12 (T1 to T7) | 0 | 0 | 7 |
+| of stage 5, task 12 (T1 to T7: the tiling reduction as a program; Propositions 8.5 and 9.4 as hypotheses of T6) | 7 | 0 | 0 |

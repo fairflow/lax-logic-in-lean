@@ -307,7 +307,8 @@ globs = ["LaxLogic.PLL.PST.Undecidability.Statements",
          "LaxLogic.PLL.PST.Undecidability.Results",
          "LaxLogic.PLL.PST.Effective.Statements", "LaxLogic.PLL.PST.Effective.Check",
          "LaxLogic.PLL.PST.Effective.Search", "LaxLogic.PLL.PST.Effective.Canon",
-         "LaxLogic.PLL.PST.Effective.Tiling"]
+         "LaxLogic.PLL.PST.Effective.Tiling", "LaxLogic.PLL.PST.Effective.TilingFormula",
+         "LaxLogic.PLL.PST.Effective.TilingGrid", "LaxLogic.PLL.PST.Effective.TilingResults"]
 
 # pstrun: the producer of stage 3 of the PST campaign (2026-12-18), a program
 # of its own in core Lean: it imports nothing of the library, searches the
