@@ -33,6 +33,7 @@ Brought up to date on 2026-12-18 after 17:34 GMT.
 | the paper, again | version 0.5 built from `e825ca38` and sent to the reviewer, 2026-12-19 05:29 GMT | 52 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/` |
 | 6. Closure and core | done, 2026-12-19 09:44 GMT (the reviewer's question on St and Medvedev's logic; [decisions.md](decisions.md), entry of 2026-12-19 09:26) | L1 to L7 PROVED, checked by the operator (own inputs, narrowed pins failing, the independent axiom walk: 0 under-reports); [statements.md](statements.md), "Stage 5, task 9" | `LaxLogic/PLL/PST/Closure/`, brief 5-9 |
 | the paper, 0.6 | built from `9f708722` and sent to the reviewer, 2026-12-19 09:44 GMT | 55 pages; TeX errors 0, missing glyphs 0, unresolved links 0 | `PSTPaper/` |
+| 7. Undecidability of ML | begun 2026-12-19 11:56 GMT (the reviewer's word; [decisions.md](decisions.md), entry of 2026-12-19 11:56): U1, the canonical-formula criterion for our ML, stated (`5276b82b`) and with an Opus agent (brief 5-10); joining it to Almeida and Knudstorp's Lean waits for the reviewer (building their code; their licence) | U1 OPEN | `LaxLogic/PLL/PST/Undecidability/`, brief 5-10 |
 
 ## Files here
 
