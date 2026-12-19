@@ -622,3 +622,65 @@ decidable), the Lean status of the two undecidability preprints, and
 "members of ML" for "theorems of ML".  Whether to download and read the
 preprints' Lean is put to the reviewer (a download; building it runs
 untrusted code, which stays the reviewer's).  Cost to reverse: little.
+
+## 2026-12-19, 11:56 GMT — stage 5, task 10: the undecidability of ML (the reviewer's word)
+
+The reviewer's words (2026-12-19, copied), answering "Want me to download
+Pawłowski's Lean repository from GitHub, and the Almeida–Knudstorp
+documentation zip from Almeida's website, and read them (not build them)?":
+"Yes read and if possible build on the formalisation you have already built
+this should be a relatively small modification and may just go via an
+intermediate correspondence theorem. That would be best. Simplify the
+original proof as far as you can. Use the Utrecht code"
+
+Downloaded, 2026-12-19 11:47 GMT, into
+`/Users/matthew/Downloads/papers/pst-campaign/` (outside the repository;
+nothing run from there):
+
+| file | source | size |
+|---|---|---|
+| `abs/2609.13359.pdf` | arxiv.org/pdf/2609.13359 (Almeida, Knudstorp, v1) | 284382 |
+| `abs/2609.11576.pdf` | arxiv.org/pdf/2609.11576 (Pawłowski, v1) | 553244 |
+| `abs/*.html`, `abs/undmed.html` | the two arXiv abstract pages; rodrigonalmeida.github.io/blog/undmed | 39673, 40661, 15763 |
+| `almeida-knudstorp-zip/Undecidability_of_Medvedev_documentation.zip` | rodrigonalmeida.github.io/projects/Undecidability_Documentation/ | 1765170 |
+| `medvedev-lean-src/medvedev-lean/` | git clone of github.com/Haptism89/medvedev-lean, head `516e30a2` (2026-09-11) | 716K |
+
+The zip holds notes, two transcripts and `medvedev-undecidability-lean.tar.gz`
+(13 Lean files, 4339 lines, Lean v4.33.0, core only, no Mathlib), unpacked
+into `almeida-knudstorp-zip/lean/ml/`.
+
+* **"The Utrecht code"** is read as Almeida and Knudstorp's.  Neither
+  preprint is from Utrecht: Almeida and Knudstorp are at the ILLC,
+  University of Amsterdam (the Dutch one); Pawłowski is at Ghent.  Cost to
+  reverse: little.
+* **What their Lean proves.**  For a tile set `W`: `W` tiles a torus iff
+  some nonempty `W' ⊆ W` has `NotML (P_{W'}) (D_{W'})`, where `NotML` is an
+  opaque predicate and the canonical-formula criterion (their Theorem 2.16,
+  from Bezhanishvili–Bezhanishvili, their Theorem 2.12) is a hypothesis
+  `IsCanonicalCriterion NotML`.  No formulas, no ML, no computability.  The
+  missing piece is exactly the correspondence theorem the reviewer
+  expected: U1, `¬ KripkeValid α(P, r, D) ↔ Cover P D`, for our ML.
+* **Scan of their files** (bytes read by a script, not grep): UTF-8, no NUL
+  bytes; the only executable construct is a `by_contra` tactic macro; no
+  `#eval`, `IO`, `elab`, `initialize`, `sorry`, `axiom`, `native_decide`.
+* **Licence.**  None in the archive; the project page says "All right
+  reserved".  Pawłowski's repository is Apache-2.0.  So their files are not
+  put into this public repository, and nothing derived from them is pushed,
+  until the reviewer decides (asking the authors is the reviewer's act).
+  U1 and its proof are ours and are pushed.  Cost to reverse: little.
+* **Building their code** was refused by the session's permission check
+  (11:52 GMT): building downloaded code stays the reviewer's.  It is put to
+  the reviewer; nothing that needs it is started before the answer.
+* **The simplification asked for**, in the part that is ours: U1 goes from a
+  countermodel straight to a cover on a whole Medvedev frame (a countermodel
+  at a world `E` is cut down to the frame on the points of `E`), so their
+  closed upset `S`, Theorem 2.12 in its general form, Lemma 4.1 and
+  Corollary 4.2 are not needed.  Simplifying their tiling proof waits for
+  their code to be built.
+* **The reduction to one formula.**  With U1, Theorem 10.1 reads: `W` tiles a
+  torus iff `⋀_{∅≠W'⊆W} α(P_{W'}, D_{W'}) ∉ ML` (ML is closed under ∧ both
+  ways).  Its computability, and Gurevich–Koryakov's undecidability of
+  periodic tiling, stay unmechanised.
+
+Statement U1 in `LaxLogic/PLL/PST/Undecidability/Statements.lean`; an Opus
+agent proves it (brief-5-10).
