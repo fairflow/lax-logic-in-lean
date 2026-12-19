@@ -24,8 +24,10 @@ what it leaves open.
 circuits (§7).  In the first (§7.1) a constraint model is built from a
 single timing diagram, with intervals of time as its worlds.  The theory of
 those models is called Circuit-PLL there, and the authors ask whether it
-has a complete axiomatisation.  That question is about a different logic,
-and nothing in this paper bears on it.  In the second (§7.2) a model is
+has a complete axiomatisation.  That question is about a different logic.
+Section 11 treats its fragment without $`\bigcirc` in the semantics by
+words of the authors' proof that the fragment is decidable, and leaves the
+question open.  In the second (§7.2) a model is
 built from a set of waveforms closed under shifts: these are the circuit
 models of Section 2.  For them the earlier paper observes that
 $`\lnot\bigcirc\bot` and
@@ -33,7 +35,7 @@ $`\bigcirc(\varphi \lor \psi) \twoheadrightarrow \bigcirc\varphi \lor \bigcirc\p
 hold, states the two propositions on bounded transitions (here
 Propositions 2.10 and 2.11), announces the reading of forcing by bounds
 (here Theorem 2.7), and identifies the theory of the constant circuits
-with Medvedev's logic of singleton problems (here Theorem 9.2, where the
+with Medvedev's logic of singleton problems (here Theorem 10.2, where the
 translation of the constants is made explicit).  The two formulas are the
 schemas _noFail_ and _orDist_, and correspond to the two frame conditions
 of its Theorem 4.5.  Two further remarks of that section, that a single
@@ -52,13 +54,13 @@ here, each with a proof from the axiomatisation or from the frames:
 
 * the disjunction property, and that $`\bigcirc\varphi \in \mathrm{PST}`
   implies $`\varphi \in \mathrm{PST}` (his Proposition 4.1; here
-  Corollary 5.16 and Proposition 6.5);
+  Corollary 5.16 and Proposition 7.5);
 * that $`\bigcirc\varphi \twoheadrightarrow \lnot\lnot\varphi` is in PST,
   and that $`\bigcirc` is trivial once $`\lnot\lnot\varphi \twoheadrightarrow \varphi`
   is assumed (his Proposition 4.2 and its proof; here Proposition 3.4);
 * that the formulas of the $`\bigcirc`-free fragment all of whose instances
   are in PST are the theorems of Medvedev's logic of finite problems (his
-  Theorem 4.10; here Theorem 7.7), with the consequence, drawn there from
+  Theorem 4.10; here Theorem 8.7), with the consequence, drawn there from
   the theorem of {cite}`MaksimovaSkvortsovShehtman1979`, that these
   formulas have no finite axiomatisation.
 
@@ -69,14 +71,16 @@ of them are equivalent exactly when they are forced at the same worlds of
 one finite model; we have not compared that model, for one signal, with his
 description.  His results on the fragments determined by linear behaviours
 and by constant behaviours (his Propositions 4.6 to 4.9) are not mechanised,
-except for what Section 9 has on constant circuits.
+except for what Section 10 has on constant circuits.
 
 Two questions of that paper are answered here.  It conjectures an
 axiomatisation of the $`\bigcirc`-free fragment by two schemes and the
-exclusion axioms: this is Theorem 7.5.  Its conclusion names a complete
+exclusion axioms: this is Theorem 8.5.  Its conclusion names a complete
 axiomatisation of PST, and the complexity of its decision problem, as
-future work: Corollary 6.3 is such an axiomatisation, and by Theorem 6.4
-the problem is decidable.  Its complexity remains open (below).  The
+future work: Corollary 7.3 is such an axiomatisation, and by Theorem 7.4
+the problem is decidable.  Its complexity remains open (below).  For St,
+validity of formulas without $`\lor` is coNP-complete, by the argument
+after Theorem 5.21, which is not mechanised.  The
 companion paper {pcite}`Mendler2000a` gives a proof system that is sound
 for a timing interpretation of intuitionistic propositional logic, and
 leaves completeness open; we have not compared that system with St.
@@ -124,12 +128,12 @@ Medvedev's logic of finite problems
 was studied by {cite}`MiglioliEtAl1989`: {cite}`FairtloughMendler1997`
 refer to them for its axiomatisation, and {cite}`Mendler2000` for the
 theorem that Medvedev's logic is its substitution-closed part.  We have
-used that theorem in the form in which it is mechanised here (Section 9).
+used that theorem in the form in which it is mechanised here (Section 10).
 
 The logic of singleton problems is now known as inquisitive logic
 {pcite}`CiardelliRoelofsen2011`.  The support relation of inquisitive
 semantics, between a set of valuations and a formula, is forcing in the
-lattices $`L_n` of Section 9 under regular valuations, with the empty set
+lattices $`L_n` of Section 10 under regular valuations, with the empty set
 as the fallible world; this is a comparison of definitions, and is not
 part of the mechanisation.  {cite}`CiardelliRoelofsen2011` axiomatise the
 logic by the Kreisel–Putnam schema together with
@@ -143,35 +147,45 @@ Inquisitive logic over intuitionistic Kripke models is axiomatised by
 {cite}`CiardelliIemhoffYang2020`, with a schema of the same form, and
 {cite}`Holliday2020` translates it into PLL.  Inquisitive extensions of
 other logics are studied by {cite}`Puncochar2016`, {cite}`Puncochar2019`
-and {cite}`FergusonPuncochar2023`.  We have not determined whether
-Theorem 7.5 is an instance of results in those papers, with Dummett's logic
-as the base.  The modality is what St adds to the pattern: _delay_ and
+and {cite}`FergusonPuncochar2023`; beside Theorem 8.7 we place the
+$`\bigcirc`-free fragment of St between two of the logics of the last.  We
+have not determined whether Theorem 8.5 is an instance of results in those
+papers, with Dummett's logic as the base.  The modality is what St adds to the pattern: _delay_ and
 _bounded_ relate bounded stabilisation to stabilisation.
 
 # Open problems
 
 * _Complexity._  The procedure of Theorem 5.15 examines every frame on the
   atoms of a formula, and their number is doubly exponential in the number
-  of atoms.  The complexity of validity in St, and in PST, is OPEN.
-* _A calculus without cut._  PLL has a cut-free sequent calculus
-  ({ncite}`FairtloughMendler1997`, Theorem 2.6).  St is PLL with axioms; a
-  sequent calculus for it in which cut is admissible, or any calculus that
-  gives proof search, is OPEN.
+  of atoms.  For formulas without $`\lor`, Theorems 5.20 and 5.21 give
+  coNP-completeness by an argument on paper.  With $`\lor` the normal form
+  can be exponentially long, and the complexity of validity in St, and in
+  PST, is OPEN.
+* _Proof search._  The decision procedures of the sequent calculi of
+  Section 6 search for derivations up to the number of sequents over a
+  finite set of formulas; they show decidability and are not meant to be
+  run.  A calculus for St in which backward search terminates without such
+  a bound, in the manner of the contraction-free calculus of
+  {cite}`Dyckhoff1992` for intuitionistic logic, is OPEN.
 * _Bounds from proofs._  A calculus for St whose proofs compute bounds,
   and which is complete for them in the sense of
   {cite}`FairtloughMendler2003` or of the conjecture of
   {cite}`Mendler2000`, is OPEN.
 * _Substitution._  The logic of the formulas all of whose instances are
-  valid has a finite Kripke semantics (Section 7), and its
+  valid has a finite Kripke semantics (Section 8), and its
   $`\bigcirc`-free part is Medvedev's logic.  Whether it is decidable is
   OPEN here, and so is an axiomatisation of it relative to Medvedev's
   logic.  The decidability of Medvedev's logic is an old question.  Two
-  recent preprints announce that it is undecidable
-  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`; we have not
-  examined them.  If it is, the logic of this item is undecidable as well,
-  by Theorem 7.7.
-* _Circuit-PLL._  The question of {cite}`FairtloughMendler1997` about the
-  models of single timing diagrams is untouched.
+  preprints of September 2026 claim that it is undecidable
+  {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`; neither has been peer
+  reviewed, and we have not examined them.  If the claim holds, the logic
+  of this item is undecidable as well, by Theorem 8.7.
+* _Circuit-PLL._  A complete axiomatisation of the logic of the models of
+  single timing diagrams {pcite}`FairtloughMendler1997`, with or without
+  $`\bigcirc`, is OPEN.  Section 11 decides the fragment without
+  $`\bigcirc` in the semantics by words; the reduction from timing diagrams
+  to words, the argument of {cite}`FairtloughMendler1997`, is not
+  mechanised, and the logic with $`\bigcirc` is not treated.
 * _Other delay models._  Time here is discrete, and a circuit is any set of
   executions closed under shifts.  The logics of narrower classes of
   circuits, such as those built from gates with bounded delays, extend St

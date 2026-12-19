@@ -26,7 +26,7 @@ finite problems.
 
 # The fragment
 
-*Definition 7.1.*  Let $`\mathsf{I}` be the set of the $`\bigcirc`-free
+*Definition 8.1.*  Let $`\mathsf{I}` be the set of the $`\bigcirc`-free
 instances of _split_ and _linear_ in which the formulas restricted by the
 schemas are flat.  We write $`\Gamma \vdash_{\mathrm{IPC}+\mathsf{I}} \varphi`
 when $`\varphi` is derivable in intuitionistic propositional logic from
@@ -36,7 +36,7 @@ $`\Gamma` and members of $`\mathsf{I}`.
 
 {stmt}`IpcD`
 
-*Theorem 7.2* (Conservativity).  For $`\bigcirc`-free hypotheses and
+*Theorem 8.2* (Conservativity).  For $`\bigcirc`-free hypotheses and
 conclusion, derivability in St is derivability in
 $`\mathrm{IPC}+\mathsf{I}`.  PROVED.
 
@@ -54,7 +54,7 @@ instance of a schema is derivable there; $`T` is the identity on
 $`\bigcirc`-free formulas.  The proof is syntactic and does not use the
 completeness theorem.  $`\square`
 
-*Corollary 7.3.*  $`\mathrm{IPC}+\mathsf{I}` is sound and complete for the
+*Corollary 8.3.*  $`\mathrm{IPC}+\mathsf{I}` is sound and complete for the
 $`\bigcirc`-free valid formulas, and with the hypotheses of a reading for
 the $`\bigcirc`-free formulas valid under it.  PROVED.
 
@@ -77,12 +77,12 @@ the form of a case distinction, like _linear_, with any two formulas for
 the cases and a flat conclusion, where _linear_ has flat cases and an
 $`\lor`-free conclusion.
 
-*Theorem 7.4.*  The two sets of schemes derive the same formulas.
+*Theorem 8.4.*  The two sets of schemes derive the same formulas.
 PROVED.
 
 {stmt}`mendlerSchemes`
 
-*Theorem 7.5* (Mendler's conjecture).  For an injective reading, the
+*Theorem 8.5* (Mendler's conjecture).  For an injective reading, the
 $`\bigcirc`-free formulas valid under it are those derivable in
 intuitionistic propositional logic from the two schemes and the exclusion
 hypotheses.  PROVED.
@@ -111,7 +111,7 @@ $`\emptyset`.
 
 # Substitution and the logic of finite problems
 
-*Definition 7.6.*  A formula is _schematically valid_ if all its
+*Definition 8.6.*  A formula is _schematically valid_ if all its
 substitution instances are valid.
 
 {stmt}`SchemValid`
@@ -141,7 +141,7 @@ equivalence).
 
 {stmt}`finiteProblem_iff_kripke`
 
-*Theorem 7.7* ({ncite}`Mendler2000`, Theorem 4.10).  A $`\bigcirc`-free
+*Theorem 8.7* ({ncite}`Mendler2000`, Theorem 4.10).  A $`\bigcirc`-free
 formula is schematically valid if and only if it is in ML.  The
 $`\bigcirc`-free instances are enough; and the same holds under every
 reading that gives infinitely many atoms pairwise different signals.
@@ -157,7 +157,7 @@ PROVED.
 
 _Proof._  Left to right: the instances of the formula are valid in the
 constant circuits, whose logic is that of Medvedev's singleton problems
-(Section 9), and a formula all of whose instances hold for singleton
+(Section 10), and a formula all of whose instances hold for singleton
 problems is in ML (a theorem of {cite}`MiglioliEtAl1989` that
 {cite}`Mendler2000` uses; mechanised here as `finiteProblem_iff_schematic`).
 Right to left: fix a substitution $`\sigma`.  The worlds of all frames on
@@ -175,13 +175,28 @@ a theorem of {cite}`MiglioliEtAl1989` on singleton problems over arbitrary
 Kripke models.  The proof above uses the frames of Section 5 and no result
 on ML beyond its definition.
 
+The $`\bigcirc`-free fragment of St also has a place among the
+inquisitive logics of {cite}`FergusonPuncochar2023`: sets of formulas that
+contain intuitionistic logic and the instances of _split_ with a flat
+antecedent, are closed under modus ponens and under the substitution of
+flat formulas for atoms, do not contain $`\bot`, and have the disjunction
+property.  The fragment is one: substituting flat formulas for atoms keeps
+flat formulas flat, so that instances of the schemas go to instances, and
+the disjunction property follows from Corollary 5.16 with Theorems 5.13
+and 8.2.  It therefore lies
+between the weakest and the strongest of them: InqIL, intuitionistic logic
+with those instances of _split_, and InqB, inquisitive logic.  The
+schematic fragments of InqIL and of InqB are both ML, as recorded there, so
+the $`\bigcirc`-free case of Theorem 8.7 also follows from published
+results.  This comparison is not mechanised.
+
 For formulas with $`\bigcirc`, schematic validity has a Kripke semantics
 on the finite constraint frames of Theorem 5.17, now with every valuation
 that is hereditary.  PROVED.
 
 {stmt}`schemValid_iff_frames`
 
-*Theorem 7.8.*  If a set of schemas axiomatises the schematically valid
+*Theorem 8.8.*  If a set of schemas axiomatises the schematically valid
 formulas over PLL, the schemas with $`\bigcirc` erased axiomatise ML over
 intuitionistic propositional logic.  PROVED.
 
@@ -199,7 +214,11 @@ theorem on ML as a hypothesis; that theorem is not mechanised.
 A formula fails to be schematically valid exactly if some instance is not
 valid, and validity of an instance is decidable; so the complement is
 recursively enumerable.  Whether schematic validity is decidable is OPEN.
-For $`\bigcirc`-free formulas the question is the decidability of ML.
+For $`\bigcirc`-free formulas the question is the decidability of ML.  Two
+preprints of September 2026 {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`
+claim that ML is undecidable; neither has been peer reviewed, and we have
+not examined their proofs.  If the claim holds, schematic validity is
+undecidable, by Theorem 8.7, while validity is decidable (Theorem 5.15).
 
 {stmt}`not_schemValid_iff`
 

@@ -18,7 +18,7 @@ set_option paperkit.pins true
 No schema of St can be left out.  We compare each with all the others,
 the derived schema _wait_ included.
 
-*Definition 8.1.*  A formula is _derivable without_ a schema $`s` if it is
+*Definition 9.1.*  A formula is _derivable without_ a schema $`s` if it is
 derivable in PLL from instances of the schemas other than $`s`, among the
 six of St and _wait_.  The schema $`s` is _independent_ if one of its
 instances is not derivable without it.
@@ -27,7 +27,7 @@ instances is not derivable without it.
 
 {stmt}`Independent`
 
-*Theorem 8.2* (Independence).  Each of the six schemas of St is
+*Theorem 9.2* (Independence).  Each of the six schemas of St is
 independent, and _wait_ is not.  PROVED.
 
 {stmt}`independenceClassified`

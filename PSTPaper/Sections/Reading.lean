@@ -22,7 +22,7 @@ for the signals $`a`: a fixed reading, under which
 $`\lnot(a = 1 \land a = 0)` holds.  This section shows that a reading adds
 to St nothing but hypotheses of this kind.
 
-*Definition 6.1.*  For a reading $`\mathit{lit}`, let
+*Definition 7.1.*  For a reading $`\mathit{lit}`, let
 $`\mathsf{Excl}_{\mathit{lit}}` be the set of the formulas
 $`\lnot(p \land q)` for constants $`p`, $`q` read as statements that give
 one signal different values, and $`\mathsf{Same}_{\mathit{lit}}` the set of
@@ -33,7 +33,7 @@ statement.
 
 {stmt}`Same`
 
-*Theorem 6.2* (Completeness for a reading).  The formulas valid under a
+*Theorem 7.2* (Completeness for a reading).  The formulas valid under a
 reading are the formulas derivable in St from its hypotheses.  PROVED.
 
 {stmt}`pstComplete`
@@ -62,7 +62,7 @@ $`V`.  $`\square`
 The hypotheses $`\mathsf{Same}_{\mathit{lit}}` are needed only because a
 reading may give two names to one statement.
 
-*Corollary 6.3* (PST).  For an injective reading, the valid formulas are
+*Corollary 7.3* (PST).  For an injective reading, the valid formulas are
 those derivable in St from the exclusion hypotheses.  PROVED.
 
 {stmt}`pstCompleteInjective`
@@ -72,7 +72,7 @@ axioms $`\lnot(a = 1 \land a = 0)`.  {cite}`Mendler2000` names a complete
 axiomatisation of PST, and the complexity of its decision problem, as work
 to be done.
 
-*Theorem 6.4.*  Validity under a reading reduces to validity: a formula is
+*Theorem 7.4.*  Validity under a reading reduces to validity: a formula is
 valid under $`\mathit{lit}` if and only if the implication from the
 hypotheses on its atoms is valid, or equivalently is a theorem of St.  So
 validity under a reading of signals with decidable equality is decidable.
@@ -82,7 +82,7 @@ PROVED.
 
 {stmt}`pstLocal`
 
-*Proposition 6.5* ({ncite}`Mendler2000`, Proposition 4.1).  The formulas
+*Proposition 7.5* ({ncite}`Mendler2000`, Proposition 4.1).  The formulas
 valid under a reading have the disjunction property, and
 $`\bigcirc\varphi` is valid under it only if $`\varphi` is.  PROVED.
 

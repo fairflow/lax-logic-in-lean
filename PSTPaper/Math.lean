@@ -5,7 +5,10 @@ Stabilisation Theory", for `{stmt}` and the tables: the shared notation table
 the modules whose declarations the paper displays.  All are library modules:
 the semantics, the calculus and its completeness
 (`LaxLogic/PLL/Semantics/Circuit*.lean`), and the campaign's statements,
-clauses and results (`LaxLogic/PLL/PST/`).
+clauses and results (`LaxLogic/PLL/PST/`).  Version 0.4 (2026-12-19) adds
+the cut-free calculi (`PST/CutFree/`, `PST/CutFreeO/`), the ingredients of
+the complexity of validity (`PST/Complexity/`) and the `◯`-free fragment of
+Circuit-PLL (`LaxLogic/PLL/CircuitPLL/`).
 -/
 import PaperKit.Math
 import LaxLogic.PLL.Semantics.CircuitSchematicFrames
@@ -16,3 +19,14 @@ import LaxLogic.PLL.PST.Run.Complete
 import LaxLogic.PLL.PST.Run.Decide
 import LaxLogic.PLL.PST.Run.Facts
 import LaxLogic.PLL.PST.Run.Stated
+import LaxLogic.PLL.PST.CutFree.Results
+import LaxLogic.PLL.PST.CutFree.Decide
+import LaxLogic.PLL.PST.CutFreeO.Results2
+import LaxLogic.PLL.PST.CutFreeO.DecideG
+import LaxLogic.PLL.PST.CutFreeO.FlatCut
+import LaxLogic.PLL.PST.Complexity.Small
+import LaxLogic.PLL.PST.Complexity.Glivenko
+import LaxLogic.PLL.PST.Complexity.Cells
+import LaxLogic.PLL.CircuitPLL.Results
+import LaxLogic.PLL.CircuitPLL.Decide
+import LaxLogic.PLL.CircuitPLL.Cells

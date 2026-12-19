@@ -51,7 +51,7 @@ constants are themselves the statements $`a = 1` and $`a = 0`, for signals
 $`a`: there the reading is fixed, and no two constants are read alike.  We
 keep the reading as a parameter.  Validity under all readings is the logic
 axiomatised in Sections 3 to 5; the theory of one reading is obtained from it
-in Section 6.
+in Section 7.
 
 *Definition 2.3* (Stabilisation bounds).  Every formula $`\varphi` has a set
 $`|\varphi|` of _bounds_, where $`\mathbf{1}` is a set with one element:
@@ -236,7 +236,7 @@ gives a formula that is not valid.  PROVED.
 
 This is why the axiom schemas of Section 3 carry conditions on the shape of
 the formulas that may be substituted in them.  The part of the logic that is
-closed under substitution is the subject of Section 7.
+closed under substitution is the subject of Section 8.
 
 # Supporting declarations
 

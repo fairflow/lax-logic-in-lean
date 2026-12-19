@@ -287,7 +287,7 @@ $`\bigcirc\varphi` is valid only if $`\varphi` is.  PROVED.
 
 These are (i) and (ii) of Proposition 4.1 of {cite}`Mendler2000`, for the
 logic of all circuits.  Both follow from Corollary 5.14: for one reading
-they are immediate from the definition of validity (Section 6).
+they are immediate from the definition of validity (Section 7).
 
 # The finite model property
 
@@ -364,6 +364,115 @@ in which $`\emptyset` is running refutes $`\bigcirc p \twoheadrightarrow p`:
 
 {stmt}`Run.Corpus.exSomehowElim_refutable`
 
+# The complexity of validity
+
+For $`\lor`-free formulas the frames of Theorem 5.15 can be taken small.
+
+*Theorem 5.20* (Small countermodels).  An $`\lor`-free formula with $`n`
+distinct atoms that is not valid is false in a frame whose states are sets
+of its atoms and which has at most $`n + 1` states; and an $`\lor`-free
+formula that is false in some frame is not valid.  PROVED.
+
+{stmt}`Complexity.SmallCountermodels`
+
+{leanStmt Complexity.Small.smallCountermodels}
+
+{stmt}`Complexity.CountermodelSound`
+
+{leanStmt Complexity.Small.countermodelSound}
+
+_Proof._  By Theorem 5.9 and Theorem 5.13, a formula that is not valid is
+false in a frame whose states are sets of its atoms; the states form a
+chain, and distinct members of a chain of subsets of an $`n`-element set
+have distinct sizes.  The second part is Corollary 5.12, with
+Corollary 2.8.  $`\square`
+
+The bound $`n + 1` is attained.  With
+$`F(A, x) = ((x \twoheadrightarrow A) \twoheadrightarrow x) \twoheadrightarrow x`,
+the formula $`F(F(F(\bot, p), q), r)` on three atoms is not valid, is false
+at the root of the frame with the four states
+$`\emptyset \subset \{r\} \subset \{r, q\} \subset \{r, q, p\}` and no
+waiting world, and is true in every frame on its atoms with at most three
+states.  The three facts are decided by the kernel, by the Boolean
+functions of Theorem 5.19 ($`\mathit{trueInB}(C, E, \varphi)` decides truth in
+the frame with the states $`C` and the waiting states $`E`, and
+$`\mathit{chains}` lists the chains of a list of states).  PROVED.
+
+{stmt}`Complexity.Cells.peirceStep`
+
+{stmt}`Complexity.Cells.deep3`
+
+{stmt}`Complexity.Cells.deep3_not_valid`
+
+{stmt}`Complexity.Cells.deep3_four`
+
+{stmt}`Complexity.Cells.deep3_three`
+
+Classical validity reduces to validity in St by double negation of the
+atoms, in the manner of Glivenko's theorem.  Let $`\varphi^{N}` be
+$`\varphi` with every atom $`p` replaced by $`\lnot\lnot p`, and let a
+_tautology_ be a formula true under every valuation in the two truth values,
+$`\bigcirc` being read as the identity.
+
+{stmt}`Complexity.nnAtoms`
+
+{stmt}`Complexity.cval`
+
+{stmt}`Complexity.Tautology`
+
+*Theorem 5.21* (Negative translation).  For a flat formula $`\varphi`, and
+more generally for an $`\lor`-free one, $`\varphi^{N}` is a theorem of St if
+and only if $`\varphi` is a tautology; and $`\varphi^{N}` is at most five
+times as large as $`\varphi`, the size of a formula being the number of its
+nodes.  PROVED.
+
+{stmt}`Complexity.NegTranslation`
+
+{leanStmt Complexity.Glivenko.negTranslation}
+
+{stmt}`Complexity.Glivenko.negTranslation_orFree`
+
+{stmt}`Complexity.size`
+
+{stmt}`Complexity.Glivenko.size_nnAtoms`
+
+{stmt}`Complexity.NegTranslationSize`
+
+{leanStmt Complexity.Glivenko.negTranslationSize}
+
+_Proof._  In a frame whose largest state is $`T`, at every world
+$`\lnot p` is true exactly when $`p \notin T`, since the running world of
+$`T` lies above every world; so $`\lnot\lnot p` is true exactly when
+$`p \in T`, and by induction on $`\varphi`, $`\varphi^{N}` is true at a
+world exactly when $`\varphi` is true under the valuation $`T`.  So
+$`\varphi^{N}` is true in every frame when $`\varphi` is a tautology, and is
+then a theorem by Theorem 5.9; conversely, a theorem is true in the frame
+with the single state $`\{p \mid v(p)\}` for each valuation $`v`.  The size
+is $`\varphi` with four nodes added for each occurrence of an atom.
+$`\square`
+
+The hypothesis that $`\varphi` have no $`\lor` is needed: $`p \lor \lnot p`
+is a tautology, and its translation is not valid.  PROVED.
+
+{stmt}`Complexity.Cells.exclMid_taut`
+
+{stmt}`Complexity.Cells.exclMid_nn_not_valid`
+
+The two theorems give the complexity of validity for $`\lor`-free
+formulas, by an argument that is not mechanised: the mechanisation has no
+notion of complexity class, and in its register the statement is OPEN.
+Validity of $`\lor`-free formulas is coNP-complete.  It is in coNP: by
+Theorem 5.20 a formula that is not valid has a refutation of size
+polynomial in the formula, a frame of at most $`n + 1` states with its
+waiting states, and truth in a frame is computed in time polynomial in the
+frame and the formula, by the clauses of Definition 5.3, one subformula at
+a time.  It is coNP-hard: by the theorem of {cite}`Cook1971` the classical tautologies form
+a coNP-complete set, and so do those built from $`\twoheadrightarrow`,
+$`\land` and $`\bot`, since $`A \lor B` may be written
+$`(A \twoheadrightarrow \bot) \twoheadrightarrow B`; and by Theorem 5.21 the map $`\varphi \mapsto \varphi^{N}`, computed in
+linear time, reduces it to validity.  For formulas with $`\lor` the normal
+form can be exponentially long, and the complexity of validity is OPEN.
+
 # Supporting declarations
 
-{lemmaTable nf_ne nf_orFree nf_atoms Tr.mono exists_avoids World.cases World.linear World.running_or_waiting World.imp_counter drop_std flat_total can_isFrame exists_running exists_waiting truth_running truth_waiting force_iff_tr frameCircuit_represents trueIn_of_force exists_derivable cirD_iff unboundedValid_iff_universal unboundedValid_iff_frames Circuits.disjunction_property somehowAdmissible canonicalModel Examples.notValidSomehowElim Examples.notValidStd Examples.validNotNotStd Examples.notValidSomehowImp Examples.notValidEM Examples.notValidWEM Examples.notValidLinear}
+{lemmaTable nf_ne nf_orFree nf_atoms Tr.mono exists_avoids World.cases World.linear World.running_or_waiting World.imp_counter drop_std flat_total can_isFrame exists_running exists_waiting truth_running truth_waiting force_iff_tr frameCircuit_represents trueIn_of_force exists_derivable cirD_iff unboundedValid_iff_universal unboundedValid_iff_frames Circuits.disjunction_property somehowAdmissible canonicalModel Examples.notValidSomehowElim Examples.notValidStd Examples.validNotNotStd Examples.notValidSomehowImp Examples.notValidEM Examples.notValidWEM Examples.notValidLinear Complexity.Small.smallCountermodels Complexity.Small.countermodelSound Complexity.Cells.deep3_not_valid Complexity.Cells.deep3_four Complexity.Cells.deep3_three Complexity.nnAtoms Complexity.Glivenko.negTranslation Complexity.Glivenko.negTranslation_orFree Complexity.Glivenko.size_nnAtoms Complexity.Glivenko.negTranslationSize Complexity.Cells.exclMid_nn_not_valid}
