@@ -5845,3 +5845,33 @@ validity; a proof system that computes bounds.  Not goals of the campaign.
 
 The session paused at 17:56 when Fable credits ran out and resumed on Opus
 5.5; `campaign/PAUSED.md` is the note of that pause, now historical.
+
+## 2026-12-19, 17:36 GMT — PST: effective versions, the tiling reduction as a program, paper 0.8
+
+Branch `medvedev-circuits`.  Records: `LaxLogic/PLL/PST/campaign/`
+(`decisions.md`, `statements.md`, stage 5, tasks 10 to 12).
+
+- **Task 10**: the canonical-formula criterion of Almeida and Knudstorp
+  (their Theorem 2.16) PROVED for our ML, `Undec.canon_criterion`.
+- **Task 11** (`PST/Effective/`): ML is `Π⁰₁` with a decidable matrix
+  (`Eff.ml_pi1`); a refutation is checked by a program whose soundness is
+  within `[propext, Quot.sound]` (`Eff.check_sound`); a producer of
+  certificates (`Effective/Search.lean`).
+- **Task 12**: their reduction from periodic tiling as our own program
+  `Φ(W)` (`Effective/Tiling*.lean`, `Effective/Results.lean`); PER is
+  `Σ⁰₁` (`Tiling.per_sigma1`); Theorem 10.1 PROVED given their
+  Propositions 8.5 and 9.4 as hypotheses (`Tiling.tiling_reduction`).
+  Those two propositions are derived for our objects LOCALLY ONLY
+  (`_out/akbridge/TilingBridge.lean`, copy in
+  `~/Downloads/papers/pst-campaign/ak-bridge/`): it imports their Lean,
+  which has no licence; tracking it is Matthew's decision.
+- **`atomName`** (`Semantics/Circuits.lean`) rebuilt by `++`: within
+  [propext] (was choice-tainted through core's `String.toList`).
+- **Paper 0.8** (`PSTPaper/`, `scripts/pst-paper.sh`): Section 8,
+  "Axiomatisation and decision", now Theorems 8.12 to 8.16; notation for
+  `Φ`, `ρ_W`, `P_W` in `PaperKit/Math.lean` (`pstCase?`).
+- **Not sent**: the draft to Paweł Pawłowski,
+  `~/Lean/built/pawlowski-ghent/pawlowski-ghent.eml` (dates to fill;
+  Matthew sends).
+- **Still OPEN**: the undecidability of ML as a Lean statement (needs
+  Gurevich–Koryakov); a constructive core of U1.

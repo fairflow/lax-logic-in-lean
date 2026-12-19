@@ -8,7 +8,7 @@ import PSTPaper.Blocks
 open Verso.Genre
 open Verso.Genre.Manual
 open CLPPaper CLPPaper.Cite PaperKit.Math PaperKit.Blocks
-open PLLND PLLND.Circuits PLLND.PST
+open PLLND PLLND.Circuits PLLND.PST PLLND.PST.Eff
 
 set_option paperkit.notation "pst"
 set_option paperkit.pins true
@@ -168,7 +168,12 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   rule of substitution: the closure is Dummett's LC with the modality read
   as double negation (Theorem 8.10).  Medvedev's logic has an axiomatisation
   of any effective kind only if it is decidable, which two recent preprints
-  deny.
+  deny.  For our Medvedev's logic we prove the criterion on which one of
+  them rests (Theorem 8.12), show the logic $`\Pi^0_1` with a decidable
+  matrix, with refutations checked by a program whose soundness does not
+  use choice (Theorem 8.13), and give its reduction from periodic tiling as
+  a program of ours, proved correct given two of its propositions
+  (Theorem 8.16).
 * _Independence_ (Section 9).  None of the six schemas is derivable from
   the other five (Theorem 9.2).
 * _Special classes of circuits_ (Section 10).  For circuits in which no
@@ -319,7 +324,19 @@ which each constant is one of the statements $`a = 1`, $`a = 0`.
   * PROVED
   * {pinsOf}`Undec.canon_criterion`
   * 8
-* * It is undecidable whether all instances of a formula are valid, and the core of St has no recursively enumerable axiomatisation: through the criterion above, the reduction from periodic tiling of {cite}`AlmeidaKnudstorp2026` holds for our Medvedev's logic (PROVED, by a file outside our development that imports their Lean, which has no licence); with the theorem of {cite}`GurevichKoryakov1972`, not mechanised, Medvedev's logic is undecidable, and so, by Theorem 8.7, is the core of St
+* * Medvedev's logic is $`\Pi^0_1` with a decidable matrix, and a refutation is checked by a program whose soundness does not use choice
+  * PROVED
+  * {pinsOf}`Eff.ml_pi1 Eff.check_sound`
+  * 8
+* * The periodic tiling problem is $`\Sigma^0_1` with a decidable matrix
+  * PROVED
+  * {pinsOf}`Tiling.per_sigma1`
+  * 8
+* * The reduction from periodic tiling of {cite}`AlmeidaKnudstorp2026`, as a program of ours: given their Propositions 8.5 and 9.4, a tile set tiles a torus exactly when $`\Phi(W)` is outside Medvedev's logic
+  * PROVED
+  * {pinsOf}`Tiling.tiling_reduction`
+  * 8
+* * It is undecidable whether all instances of a formula are valid, and the core of St has no recursively enumerable axiomatisation: their Propositions 8.5 and 9.4 hold for our $`P_W` and $`D_W` (PROVED, by a file outside our development that imports their Lean, which has no licence), so the reduction holds with nothing assumed; with the theorem of {cite}`GurevichKoryakov1972`, not mechanised, Medvedev's logic is undecidable, and so, by Theorem 8.7, is the core of St
   * OPEN
   * –
   * 8
@@ -452,7 +469,13 @@ definitions that do not use choice (pin
 soundness of extraction from PLL and from BND does not use it either; the
 soundness of the realisers, the completeness of BND for the Horn fragment,
 the leastness of bounds and the validity of the bound of Proposition 12.18
-do.
+do.  In Section 8 the check of a refutation of Medvedev's logic, the matrix
+of its $`\Pi^0_1` form, the map from tile sets to formulas and the matrix
+of the $`\Sigma^0_1` form of periodic tiling are definitions that do not
+use choice, and the soundness of the check, the $`\Sigma^0_1` form, the
+order $`P_W` and Lemma 6.1 of {cite}`AlmeidaKnudstorp2026` do not use it
+either; the passage from Medvedev frames on sets to frames on bit masks,
+and the criterion, do.
 
 The proofs in the text are outlines of the mechanised proofs.  Each section
 ends with a table of the declarations it rests on.  Results of

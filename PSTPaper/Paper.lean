@@ -62,7 +62,11 @@ are valid are exactly the members of Medvedev's logic of finite problems, a
 theorem of Mendler which we prove anew.  So Medvedev's logic is the largest
 logic inside St that is closed under substitution, and by the theorem of
 Maksimova, Skvortsov and Shehtman this core has no finite axiomatisation by
-schemas.  What St derives when the rule of substitution is added is a
+schemas.  Medvedev's logic is $`\Pi^0_1`, and we give the reduction of
+Almeida and Knudstorp from periodic tiling to its complement as a program
+of ours, proved correct given two of their propositions, which their Lean
+proves for our objects; with the theorem of Gurevich and Koryakov, which is
+not mechanised, Medvedev's logic and the core of St are undecidable.  What St derives when the rule of substitution is added is a
 different logic, the least one containing St: Dummett's LC, with the
 modality read as double negation.  Each of
 the six schemas is independent of the others.
@@ -82,8 +86,9 @@ a case of a conjecture of Mendler, and is not complete for his elementary
 formulas; and with a comparison of St and the calculus iLC-h of Fairtlough
 and Mendler, in which proofs compute bounds.  The results are mechanised in
 Lean 4, with these exceptions: the theorem of Maksimova, Skvortsov and
-Shehtman, which enters as a hypothesis; the complexity class, which is
-argued on paper; the reduction of Circuit-PLL to words, which is Fairtlough
+Shehtman, which enters as a hypothesis; the two propositions of Almeida and
+Knudstorp, which enter as hypotheses, and the theorem of Gurevich and
+Koryakov; the complexity class, which is argued on paper; the reduction of Circuit-PLL to words, which is Fairtlough
 and Mendler's; and two remarks on bounds, which are argued on paper.
 The statements displayed in the paper are printed from the checked
 development.

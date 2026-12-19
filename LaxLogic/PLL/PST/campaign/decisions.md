@@ -898,3 +898,21 @@ local join uses their Propositions 8.5 and 9.4 and nothing else (not their
 `P_W`, `D_W`, Lemma 6.1, Lemma 7.1, Corollary 4.2 or the criterion).
 Tracking the join waits, as before, on their licence (the reviewer's).  Still
 not mechanised: the undecidability of `PER` (Gurevich and Koryakov 1972).
+
+## 2026-12-19, 17:36 GMT — paper 0.8 (the reviewer's word)
+
+The reviewer's words, to "Shall I add this to the paper as version 0.8?":
+"Y, make it 0.8".
+
+Decided: the results of tasks 11 and 12 enter Section 8, "Axiomatisation
+and decision", as Theorems 8.12 (the criterion, numbered now), 8.13 (ML is
+`Π⁰₁`; the check), Proposition 8.14 (PER is `Σ⁰₁`), Proposition 8.15 (the
+lemmas of the reduction) and Theorem 8.16 (their Theorem 10.1 given 8.5 and
+9.4); the local join is described and not printed, as in 0.7.  The theorems
+are restated with their types written out in `Effective/Results.lean`
+(for `{stmt}`, as `Undecidability/Results.lean`), each with an `example`
+against the named statement and its pin.  The paper's notation table
+(`PaperKit/Math.lean`, `pstCase?`, under `"pst"` only) prints `Φ(W)`,
+`ρ_W`, `P_W`, `Cover(P_W, D_W)`, `W ∈ PER`, `W|_s`.  Abstract, table of
+results, the paragraph on choice and "Related work" brought into line.
+Cost to reverse: little (text).

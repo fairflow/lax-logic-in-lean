@@ -983,6 +983,29 @@ partial def pstCase? (st : St) (p : Nat) (e : Expr) : MetaM (Option String) := d
     return some ("\\mathcal{M}" ++ sub (← generic st 0 lit) ++ "(" ++ (← generic st 0 C) ++ ")")
   | (`PLLND.Circuits.UM, #[_, lit]) => return some ("\\mathcal{U}" ++ sub (← generic st 0 lit))
   | (`PLLND.PST.canonModel, #[V]) => return some ("\\mathcal{K}" ++ sub (← generic st 0 V))
+  -- the tiling reduction as a program (`PST/Effective/Tiling.lean`, paper v0.8):
+  -- the notation of Almeida and Knudstorp
+  | (`PLLND.PST.Eff.Tiling.Phi, #[W]) => return some ("\\Phi(" ++ (← generic st 0 W) ++ ")")
+  | (`PLLND.PST.Eff.Tiling.rhoW, #[W]) => return some ("\\rho" ++ sub (← generic st 0 W))
+  | (`PLLND.PST.Eff.Tiling.PW, #[W]) => return some ("P" ++ sub (← generic st 0 W))
+  | (`PLLND.PST.Eff.Tiling.CoverW, #[W, _]) =>
+    let w ← generic st 0 W
+    return some ("\\mathit{Cover}(P" ++ sub w ++ ", D" ++ sub w ++ ")")
+  | (`PLLND.PST.Eff.Tiling.Tiles, #[W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ " \\in \\mathrm{PER}"))
+  | (`PLLND.PST.Eff.Tiling.SurjTiles, #[W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ " \\in \\mathrm{PER}_{\\mathrm{all}}"))
+  | (`PLLND.PST.Eff.Tiling.subTiles, #[W, s]) =>
+    return some ((← generic st 9 W) ++ "|" ++ sub (← generic st 0 s))
+  | (`PLLND.PST.Eff.worlds, #[n]) =>
+    let m ← match n.getAppFnArgs with
+      | (``List.length, #[_, W]) => pure ("|" ++ (← generic st 0 W) ++ "|")
+      | _ => generic st 0 n
+    return some ("\\mathrm{masks}(" ++ m ++ ")")
+  | (`PLLND.PST.Eff.FinPO.IsPO, #[Q]) =>
+    return some (wrap 5 ((← generic st 6 Q) ++ "\\ \\text{is a partial order}"))
+  | (``List.Nodup, #[_, W]) =>
+    return some (wrap 5 ((← generic st 6 W) ++ "\\ \\text{has no repetition}"))
   | (``Set.univ, #[_]) => return some "\\mathsf{all}"
   | (``HasSSubset.SSubset, #[_, _, a, b]) =>
     return some (wrap 5 ((← generic st 6 a) ++ " \\subsetneq " ++ (← generic st 6 b)))

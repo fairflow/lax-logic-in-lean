@@ -199,10 +199,14 @@ _bounded_ relate bounded stabilisation to stabilisation.
   Two preprints of September 2026 prove that it is undecidable
   {pcite}`Pawlowski2026 AlmeidaKnudstorp2026`, with formalisations in
   Lean; neither has been peer reviewed.  Section 8 joins the formalisation
-  of Almeida and Knudstorp to our ML: the reduction from periodic tiling is
-  PROVED for it, and with the theorem of Gurevich and Koryakov, not
-  mechanised, the core of St is undecidable, by Theorem 8.7, and has no
-  axiomatisation of any effective kind.
+  of Almeida and Knudstorp to our ML: their criterion is PROVED for it, the
+  reduction from periodic tiling is a program of ours, PROVED correct given
+  their Propositions 8.5 and 9.4, and those two hold for our objects by
+  their Lean.  With the theorem of Gurevich and Koryakov, not mechanised,
+  the core of St is undecidable, by Theorem 8.7, and has no axiomatisation
+  of any effective kind.  Pawłowski's repository {pcite}`MedvedevLean2026`
+  also treats the side of computability, with Mathlib; we have not
+  compared the two constructions.
 * _Circuit-PLL._  A complete axiomatisation of the logic of the models of
   single timing diagrams {pcite}`FairtloughMendler1997`, with or without
   $`\bigcirc`, is OPEN.  Section 11 decides the fragment without

@@ -12,7 +12,8 @@ Circuit-PLL (`LaxLogic/PLL/CircuitPLL/`).  Version 0.5 (2026-12-19) adds
 Mendler's bounds (`PST/Bounds/`), and `LaxLogic/PLL/PST/Bounds/Clauses.lean`, the
 clauses of the definitions of `PST/Bounds/Statements.lean` that the section
 "Bounds" prints, one lemma each: the one module of the paper that is not a
-library module (see its header).
+library module (see its header).  Version 0.8 (2026-12-19) adds the effective
+versions and the tiling reduction as a program (`PST/Effective/Results.lean`).
 -/
 import PaperKit.Math
 import LaxLogic.PLL.Semantics.CircuitSchematicFrames
@@ -40,3 +41,4 @@ import LaxLogic.PLL.PST.Bounds.Realisers
 import LaxLogic.PLL.PST.Bounds.Clauses
 import LaxLogic.PLL.PST.Closure.Results
 import LaxLogic.PLL.PST.Undecidability.Results
+import LaxLogic.PLL.PST.Effective.Results

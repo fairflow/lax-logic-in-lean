@@ -8,7 +8,7 @@ import PSTPaper.Blocks
 open Verso.Genre
 open Verso.Genre.Manual
 open CLPPaper CLPPaper.Cite PaperKit.Math PaperKit.Blocks
-open PLLND PLLND.Circuits PLLND.PST
+open PLLND PLLND.Circuits PLLND.PST PLLND.PST.Eff
 
 set_option paperkit.notation "pst"
 set_option paperkit.pins true
@@ -328,10 +328,12 @@ canonical-formula criterion for ML as a hypothesis, and a public repository
 {pcite}`MedvedevLean2026` for Pawłowski's paper, with Mathlib and with the
 periodic domino theorem among its hypotheses.  Neither preprint has been
 peer reviewed.  We have joined the first formalisation to the ML of this
-paper, in two steps.
+paper: the criterion on which it rests, proved for our ML; the two
+problems it connects, each in effective form; and the reduction, as a
+program of ours, for which their Lean supplies two propositions.
 
-The first step is the criterion itself, for our ML (Theorem 2.16 of
-{cite}`AlmeidaKnudstorp2026`).  Let $`P` be a finite partial order with
+*Theorem 8.12* (The criterion; {ncite}`AlmeidaKnudstorp2026`, Theorem 2.16).
+Let $`P` be a finite partial order with
 least element $`r`, and $`D` a relation between upsets of $`P`.  Write
 $`\mathrm{canon}(P, r, D)` for their canonical formula $`\alpha(P, D)`
 (their Definition 2.7), over one atom $`p_a` for each subset $`a` of
@@ -352,28 +354,128 @@ criterion of Bezhanishvili and Bezhanishvili for closed upsets of a frame,
 and a normalisation to principal cones (its Theorem 3.3, Lemma 4.1 and
 Corollary 4.2); neither is needed here.
 
-The second step uses their Lean, which builds unchanged under our
-toolchain.  Its Theorem 10.1 takes the criterion as a hypothesis; with the
-criterion above in its place, and their Lemmas 6.1 and 7.1 and
-Propositions 8.5 and 9.4, it holds for our ML: a finite set of tiles tiles
-a torus if and only if, for some nonempty subset, the canonical formula of
-the poset of that subset is not in ML.  PROVED, with the axioms
-$`\{\mathsf{propext}, \mathsf{Classical.choice}, \mathsf{Quot.sound}\}`,
-by a file that imports their code; their code carries no licence, so that
-file is not yet part of our development, and the statement is not printed
-here.
+_Both sides are effective._  Before the reduction, the two classes it
+connects are put in the form that makes it a reduction between problems.
+A world of a Medvedev frame on $`n` points is a nonempty subset of them,
+which is coded by a bit mask below $`2^n`; $`\mathit{mlCheckN}(n, \varphi)`
+evaluates $`\varphi` at every such world under every hereditary valuation of
+its atoms, and is a program.  A refutation is a finite object, a number of
+points, a valuation given as a table, and a world, and
+$`\mathit{checkCounter}` is its check.
 
-The periodic tiling problem is r.e.-complete
-{pcite}`GurevichKoryakov1972`, and the map from tile sets to formulas is
-computable.  So ML is undecidable, indeed $`\Pi^0_1`-complete, and by
-Theorem 8.7 so is the core of St.  Neither the theorem of Gurevich and
-Koryakov nor the computability of the map is mechanised, so the
-undecidability is not a statement in Lean, and is OPEN in the sense of
-this paper.  With the previous paragraph: ML and the core of St have no
+*Theorem 8.13* (ML is $`\Pi^0_1`).  A formula is in ML if and only if it is
+valid in the Medvedev frame on $`n` points, as decided by
+$`\mathit{mlCheckN}`, for every $`n`; validity in the frames on bit masks,
+$`\mathit{MaskValid}`, is validity in the Medvedev frames; a refutation
+that passes the check refutes, and every formula outside ML has one.
+PROVED.
+
+{stmt}`Eff.ml_pi1`
+
+{stmt}`Eff.mask_bridge`
+
+{stmt}`Eff.check_sound`
+
+{stmt}`Eff.check_complete`
+
+The definitions use no axiom beyond propositional extensionality, and the
+soundness of the check uses no choice: a refutation is checked by a program
+whose correctness is constructive.  The other three use choice, at the
+places the statements fix: a world of a Medvedev frame is an arbitrary set
+of points, and relating it to a mask decides membership point by point
+(the second); from "not valid" to a refutation is a step from
+$`\lnot\forall` to $`\exists` (the fourth).  So the step from a passed
+check to $`\lnot ({} \Vdash_{\mathrm{Med}} \varphi)` uses choice, though the
+check does not.
+
+A tile is a quadruple of colours, its west, east, south and north edges,
+and a tile set $`W` is a finite list of tiles; $`W \in \mathrm{PER}` if
+for some $`m, l > 0` a map from $`\mathbb{Z}_m \times \mathbb{Z}_l` to the
+tiles of $`W` matches the east edge of each tile with the west edge of its
+neighbour to the east, and the north edge with the south edge of its
+neighbour to the north (the periodic tiling problem).  It is
+$`\Sigma^0_1` with a decidable matrix: a rectangle $`g` of tiles passes
+$`\mathit{checkGrid}(W, m, l, g)` when its tiles are in $`W` and its edges
+match, the last row and column against the first.
+
+*Proposition 8.14* (PER is $`\Sigma^0_1`).  PROVED, without choice.
+
+{stmt}`Tiling.per_sigma1`
+
+_The reduction, as a program._  We define the reduction of
+{cite}`AlmeidaKnudstorp2026` from tile sets to formulas ourselves.  The
+construction is that of their Lean and of the notes that accompany it,
+which place a point for every tile below each pair of a horizontal and a
+vertical role, where Section 3 of the preprint places points only for the
+tiles of a subset that depends on the pair.  For a tile
+set $`W`, the partial order $`P_W` has $`19 + 4|W|` points, given as a
+Boolean table: a root $`0`; four roles, two horizontal and two vertical;
+below each role a chain of two points; three points below the two
+horizontal roles and three below the two vertical ones; and for each tile
+and each pair of a horizontal and a vertical role, one point below the
+two.  The relation
+$`D_W` is a list of pairs of bit masks, eighteen for one tile and eight
+more for each further tile: the six pairs of distinct roles, four serial
+cuts, and for each tile and each pair of roles one horizontal and one
+vertical cut of compatibility.  Then
+$$`\rho_W = \mathrm{canon}(P_W, 0, D_W), \qquad \Phi(W) = \bigwedge_{\emptyset \neq s \subseteq W} \rho_{W|_s},`
+where $`W|_s` is the list of the tiles of $`W` at the positions in the mask
+$`s`.  These are definitions that use no axiom beyond propositional
+extensionality: a program from tile sets to formulas.  It is not one that
+can be run.  For one tile, $`P_W` has 23 points and 86,630 upsets, and the
+canonical formula has about $`1.5 \cdot 10^{10}` conjuncts.
+
+*Proposition 8.15.*  $`P_W` is a partial order with least element $`0`,
+and $`D_W` relates upsets only ({ncite}`AlmeidaKnudstorp2026`, Lemma 7.1).
+So Theorem 8.12 applies: $`\rho_W` is outside ML if and only if $`P_W` has
+a cover, and $`\Phi(W)` is outside ML if and only if some $`\rho_{W|_s}` is.
+A tile set tiles a torus if and only if some nonempty part of it tiles one
+using all its tiles (their Lemma 6.1).  PROVED; the first and the last
+without choice.
+
+{stmt}`Tiling.pw_rooted`
+
+{stmt}`Tiling.rho_criterion`
+
+{stmt}`Tiling.phi_criterion`
+
+{stmt}`Tiling.surj_range`
+
+Their Propositions 8.5 and 9.4 are the combinatorial core of the
+reduction: a cover of $`P_W` gives a tiling, and a tiling that uses every
+tile gives a cover.
+
+*Theorem 8.16* ({ncite}`AlmeidaKnudstorp2026`, Theorem 10.1).  Given their
+Propositions 8.5 and 9.4 for $`P_W` and $`D_W`, a tile set without
+repetitions tiles a torus if and only if $`\Phi(W)` is not in ML.  PROVED.
+
+{stmt}`Tiling.tiling_reduction`
+
+The two propositions are proved in their Lean, for their own poset and
+relation.  A file of ours translates between the two: an isomorphism of
+partial orders between their points and ours, under which their order is
+the table of $`P_W`; the transport of covers along an isomorphism; and
+their relation matched with $`D_W` cut by cut, in both directions.  With
+it the two hypotheses of Theorem 8.16 hold, and the theorem holds for our
+$`\Phi` with nothing assumed: PROVED, with the axioms
+$`\{\mathsf{propext}, \mathsf{Classical.choice}, \mathsf{Quot.sound}\}`,
+by a file that imports their code.  Their code carries no licence, so that
+file is not yet part of our development, and the statement is not printed
+here.  Of their work it uses the two propositions and nothing else.
+
+The periodic tiling problem is r.e.-complete {pcite}`GurevichKoryakov1972`.
+By Theorem 8.16 and its two hypotheses, the map $`W \mapsto \Phi(W)` reduces
+it to the complement of ML, and by Theorem 8.13 ML is $`\Pi^0_1`.  So ML is
+$`\Pi^0_1`-complete, and by Theorem 8.7 the core of St is undecidable.  The
+theorem of Gurevich and Koryakov is not mechanised, and Lean has no notion
+of a computable function: what is mechanised is that the map is a
+definition without choice, and the two quantifier forms.  So the
+undecidability is not a statement in Lean, and is OPEN in the sense of this
+paper.  With the previous paragraphs: ML and the core of St have no
 axiomatisation of any effective kind, and can be given only by a
 definition: by finite problems, by Medvedev frames, or as the core of St.
 St and its closure LC remain finitely axiomatised and decidable.
 
 # Supporting declarations
 
-{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises SubstClosure.closure_iff_lc SubstClosure.closure_iff_lc_frag SubstClosure.derives_cax_iff_closure SubstClosure.closure_somehow_nn SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid schemValid_not_finitely_axiomatised not_schemValid_iff Undec.canon_criterion}
+{lemmaTable fragmentComplete fragmentCompleteFor mendlerSchemes mendlerLinDerivable mendlerLinSound Examples.notValidLinModal schemValid_noFail schemValid_orDist finiteProblem_iff_kripke finiteProblem_iff_schematic schemValid_iff_finiteProblem instancesIffFiniteProblem schemValid_iff_frames erase_axiomatises SubstClosure.closure_iff_lc SubstClosure.closure_iff_lc_frag SubstClosure.derives_cax_iff_closure SubstClosure.closure_somehow_nn SubstClosure.finiteProblem_valid SubstClosure.linear_valid_not_ML SubstClosure.dummett_closure_not_valid schemValid_not_finitely_axiomatised not_schemValid_iff Undec.canon_criterion Eff.ml_pi1 Eff.mask_bridge Eff.check_sound Eff.check_complete Tiling.per_sigma1 Tiling.pw_rooted Tiling.rho_criterion Tiling.phi_criterion Tiling.surj_range Tiling.tiling_reduction Tiling.Phi Tiling.rhoW Tiling.Tiles}
