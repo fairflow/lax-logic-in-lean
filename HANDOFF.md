@@ -5710,3 +5710,168 @@ was pinned here: `Certify.Fixpoint`, and lint rules R3 and R4 as revised).
   view where `impR` and `boxR` drop formulas; a countermodel of the current
   goal from `solve`, from the tactic; the tutorial.  Not started.
 * `ofCert (cert d) s _ = d`, the other round trip: OPEN, not attempted.
+
+## 2026-12-17 — constant circuits and Medvedev's logic of singleton problems (F&M 1997, §7.2)
+
+Branch `medvedev-circuits` (durable, by agreement with Matthew the same day).
+
+**What.**  `LaxLogic/PLL/Semantics/Circuits.lean`, in the library.  The last
+paragraph of §7.2 says, without proof, that in a constant circuit `◯M` is
+equivalent to `M`, and that validity in all constant circuits, and in the
+lattices `(℘(𝔹ⁿ), ⊇)` under regular valuations, is Medvedev's logic of
+singleton problems.
+
+PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the file:
+* `constant_somehow_iff`: `◯M` and `M` hold at the same worlds of a constant
+  circuit.
+* `lattices_iff_singleton`: the claim for the lattices, as printed.
+* `constantCircuits_iff_singleton`: the claim for circuits, with `a = 0` read
+  as `¬(a = 1)`.
+* `constantCircuits_of_singleton`: one inclusion, for every reading.
+* `finiteProblem_iff_schematic`: a formula is in `ML` (finite problems) iff all
+  its substitution instances are in the singleton logic.
+* `finiteProblem_iff_kripke`: `ML` is the logic of the frames of nonempty
+  subsets of a finite set, ordered by `⊇`, under all persistent valuations
+  (Medvedev 1966, as reported by Ciardelli 2009).
+* `finiteProblem_of_derivable`: `ML` contains every theorem of PLL with `◯` read
+  as the identity, so every theorem of IPC.
+
+`LaxLogic/PLL/Semantics/CircuitsLax.lean` does the rest of §7.2, with time:
+the refinement semantics and Propositions 7.4 and 7.5 (`circuitValid_iff`,
+`prop_7_4`, `prop_7_5`); `◯A` is `∃ t ∀ V` and `¬¬A` is `∀ V ∃ t`; `◯` is
+eliminable when there are finitely many executions (`somehow_eliminable`) and
+not definable once a step can come arbitrarily late (`somehow_not_definable`);
+of the three schemas of Figure 3, circuits validate two and refute the third
+(`unitDelay_refutes`).
+
+REFUTED: the claim for circuits with `a = 1` and `a = 0` as independent
+constants `p`, `q`.  `¬(p ∧ q)` is valid in all constant circuits and is not in
+the singleton logic (`literal_reading_refuted`).
+
+**Sources.**  The Bamberg preprint of the 1997 paper.  The definition of a
+finite problem is from secondary sources: Medvedev 1966 and Miglioli et al.
+1989 were not consulted, and nothing here concerns the axiomatisation `F_cl`.
+
+## 2026-12-17 (afternoon) — the logic of all circuits
+
+Same branch.  Request: define the semantics with unbounded delays, find an
+axiomatisation or show there is none, settle completeness and decidability.
+
+**Definition.**  `UnboundedValid φ` (`CircuitLogic.lean`): one solution of `φ`,
+delays included, works for every execution.  Equivalently `φ` is valid in all
+circuits (`unboundedValid_iff`).  `SchemValid φ` (`CircuitSchematic.lean`): all
+substitution instances of `φ` are `UnboundedValid`.  The two differ
+(`not_substitution_closed`), and they behave in opposite ways.
+
+PROVED, within `[propext, Classical.choice, Quot.sound]`, pins in the files:
+* `cirD_iff`: PLL with the seven axiom schemas `CAx` (side conditions: no `∨`,
+  or no `∨` and no `◯`) is sound and complete for `UnboundedValid`.
+* `unboundedValid_iff_frames`, `decUnboundedValid`: finite frames, and a decision
+  procedure that runs.
+* `unboundedValid_iff_universal`: one circuit, all executions, is enough.
+* `disjunction_property`.
+* `unboundedValid_subst`: `UnboundedValid` is closed under substitution of formulas
+  without `∨` and `◯`.  With `∨` or `◯` it is not (`not_substitution_closed`,
+  `not_somehow_substitution`).
+* `schemValid_iff_finiteProblem`: on `◯`-free formulas `SchemValid` is `ML`.
+* `schemValid_iff_frames` (`CircuitSchematicFrames.lean`): `SchemValid`, with
+  `◯`, is the logic of the finite models `upModel 𝒱`.
+* `erase_axiomatises`: erasing `◯` turns axiom schemas for `SchemValid` over PLL
+  into axiom schemas for `ML` over IPC.
+* `not_schemValid_iff`: `φ` fails iff some instance fails, and validity of an
+  instance is decidable.
+
+CONDITIONAL on cited theorems that are not in Lean:
+* `SchemValid` has no finite list of axiom schemas over PLL
+  (`schemValid_not_finitely_axiomatised`; hypothesis `mss` is Maksimova,
+  Skvortsov and Shehtman, Dokl. Akad. Nauk 245.5 (1979)).
+* `SchemValid` is undecidable and has no r.e. axiomatisation, if `ML` is
+  undecidable (arXiv 2609.11576, Pawlowski; arXiv 2609.13359, Almeida and
+  Knudstorp; both preprints of September 2026, not checked here).  The reduction
+  is the identity on `◯`-free formulas; this step is on paper only.
+
+OPEN: whether the seven schemas are independent; the complexity of
+`UnboundedValid` (the procedure runs through all pairs of sets of subsets of the
+atoms); an explicit infinite axiomatisation of `SchemValid`, if `ML` has one.
+
+## 2026-12-18 — the PST campaign: St axiomatised, independent, decided with certificates; the paper
+
+Branch `medvedev-circuits` (pull request 132).  The command
+`/calculus-campaign` on the logic of all circuits with unbounded delays, and
+a paper in the style of Fairtlough and Mendler 1997.  The record is
+`LaxLogic/PLL/PST/campaign/`; read `report.md` (the closing page) first.
+
+**The logic.**  `UnboundedValid` is M. Mendler's Propositional Stabilisation
+Theory (Logic J. IGPL 8(6), 2000) without his exclusion axiom.  The
+calculus of the paper, St, is `LaxND` with six axiom schemas (`StD`,
+`PST/StatementsSix.lean`): the seventh schema of 2026-12-17, *wait*, is
+derivable from *bounded*.
+
+PROVED (statements in `PST/Statements*.lean` committed before their proofs,
+theorems joined in `PST/Results.lean`, every one in
+`campaign/statements.md` with its axioms): completeness of St
+(`stComplete`); PST with exclusion axiomatised (`pstComplete`,
+`pstCompleteInjective`; Mendler asks for this in his §5); the ◯-free
+fragment axiomatised over IPC and Mendler's conjecture (`fragmentComplete`,
+`mendlerConjecture`); Mendler's Theorem 4.10 (`mendlerStandard`); the finite
+model property; his Propositions 4.1 and 4.2; each of the six schemas
+independent of the others, and *wait* not (`independenceClassified`,
+`waitNotIndependent`, REFUTED form of the first statement).
+
+**The explorer.**  St as an instance of proof-tools' explorer: the tactic
+`pst` (library `PSTExplore`), `Play/PST.lean`, and a tutorial page held to
+100 pins by `scripts/pst-tutorial-pins.py` (`campaign/tutorial.md`, 20
+exercises in `Play/PSTExercises.lean`, solutions in
+`PST/TutorialTest.lean`), with a user's guide.
+
+**What runs** (library `PSTRun`, `PST/Run/`): a certifier of countermodels
+`Run.no` within `[propext, Quot.sound]`, a decision `Run.validB` that the
+kernel runs, and the theorem that one of the two always answers
+(`oneSideAnswers`).  The producer is `pstrun` (`tools/PSTRun.lean`, core
+Lean).  Frontier: `campaign/measurements.md`.
+
+**The paper**: `PSTPaper/`, "An Axiomatisation of Propositional
+Stabilisation Theory", by Matthew Fairtlough and Michael Mendler (authors at
+Matthew's word), version 0.2, built with `scripts/pst-paper.sh`.  Contact
+with Mendler is Matthew's.
+
+**Axioms.**  `collectAxioms` can under-report from Lean v4.30 (lean4 issue
+15226).  An independent walk without a cache agreed with it on every
+constant of `LaxLogic.PLL.PST.*` (1704), `LaxLogic.PLL.Semantics.*` (772)
+and `LaxLogic.PLL.Syntax.FinsetKit` (55).
+
+**Open**: a cut-free calculus and proof search for St; the complexity of
+validity; a proof system that computes bounds.  Not goals of the campaign.
+
+The session paused at 17:56 when Fable credits ran out and resumed on Opus
+5.5; `campaign/PAUSED.md` is the note of that pause, now historical.
+
+## 2026-12-19, 17:36 GMT — PST: effective versions, the tiling reduction as a program, paper 0.8
+
+Branch `medvedev-circuits`.  Records: `LaxLogic/PLL/PST/campaign/`
+(`decisions.md`, `statements.md`, stage 5, tasks 10 to 12).
+
+- **Task 10**: the canonical-formula criterion of Almeida and Knudstorp
+  (their Theorem 2.16) PROVED for our ML, `Undec.canon_criterion`.
+- **Task 11** (`PST/Effective/`): ML is `Π⁰₁` with a decidable matrix
+  (`Eff.ml_pi1`); a refutation is checked by a program whose soundness is
+  within `[propext, Quot.sound]` (`Eff.check_sound`); a producer of
+  certificates (`Effective/Search.lean`).
+- **Task 12**: their reduction from periodic tiling as our own program
+  `Φ(W)` (`Effective/Tiling*.lean`, `Effective/Results.lean`); PER is
+  `Σ⁰₁` (`Tiling.per_sigma1`); Theorem 10.1 PROVED given their
+  Propositions 8.5 and 9.4 as hypotheses (`Tiling.tiling_reduction`).
+  Those two propositions are derived for our objects LOCALLY ONLY
+  (`_out/akbridge/TilingBridge.lean`, copy in
+  `~/Downloads/papers/pst-campaign/ak-bridge/`): it imports their Lean,
+  which has no licence; tracking it is Matthew's decision.
+- **`atomName`** (`Semantics/Circuits.lean`) rebuilt by `++`: within
+  [propext] (was choice-tainted through core's `String.toList`).
+- **Paper 0.8** (`PSTPaper/`, `scripts/pst-paper.sh`): Section 8,
+  "Axiomatisation and decision", now Theorems 8.12 to 8.16; notation for
+  `Φ`, `ρ_W`, `P_W` in `PaperKit/Math.lean` (`pstCase?`).
+- **Not sent**: the draft to Paweł Pawłowski,
+  `~/Lean/built/pawlowski-ghent/pawlowski-ghent.eml` (dates to fill;
+  Matthew sends).
+- **Still OPEN**: the undecidability of ML as a Lean statement (needs
+  Gurevich–Koryakov); a constructive core of U1.
